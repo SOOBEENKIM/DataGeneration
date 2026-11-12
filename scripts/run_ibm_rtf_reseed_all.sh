@@ -1,28 +1,48 @@
 #!/bin/bash
 # ibm_rtf_reseed_v1: the comparator RTF + transition table (existing fits, unchanged generation code) for the same 24 generation seeds as
-# RA, on the GPUs that are free (other users' jobs are never touched), then the evaluations into docs/ibm_rtf_reseed_v1/. Earlier outputs stay.
+# RA, then the evaluations into docs/ibm_rtf_reseed_v1/. Earlier outputs stay.
+# GPU use: one generation per GPU, started only on a GPU that shows NO compute process of anyone on two polls 60 s apart (a first
+# version checked memory only and started next to another user's small-memory jobs; it was stopped by hand before anything finished).
 set -u
 W=/home/ssd-990/soobeenkim/DataGeneration/workspace/research-argn-state-first
 cd /home/ssd-990/soobeenkim/DataGeneration || exit 1
 LOG="$W/logs/rtf_reseed_all.log"; RTF=environments/realtabformer/bin/python; RUNS="$W/artifacts/ibm_realtabformer_v1/runs"
 S08=(20261100 20261101 20261102 20261103 20261200 20261201 20261202 20261203 20261204 20261205 20261206 20261207)
 S09=(20261110 20261111 20261112 20261113 20261300 20261301 20261302 20261303 20261304 20261305 20261306 20261307)
-pick() { nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits | awk -F', ' '$2 < 4000 {print $1}' | head -n 3 | tr '\n' ' '; }
-echo "WAITING $(date)" >> "$LOG"
-while true; do G=($(pick)); if [ "${#G[@]}" -ge 1 ]; then sleep 30; G2=($(pick)); if [ "${#G2[@]}" -ge 1 ]; then G=("${G2[@]}"); break; fi; fi; sleep 120; done
-N=${#G[@]}; echo "START gpus ${G[*]} $(date)" >> "$LOG"
-worker() {  # $1 worker index, $2 gpu: every N-th seed of each fit
-  local a=() b=() i
-  for i in "${!S08[@]}"; do [ $((i % N)) -eq "$1" ] && a+=("${S08[$i]}"); done
-  for i in "${!S09[@]}"; do [ $((i % N)) -eq "$1" ] && b+=("${S09[$i]}"); done
-  [ "${#a[@]}" -gt 0 ] && CUDA_VISIBLE_DEVICES="$2" $RTF "$W/scripts/run_realtabformer_ibm.py" generate --fit 20261108 --arm rtf_table --seeds "${a[@]}" >> "$W/logs/rtf_reseed_gen_$1.log" 2>&1
-  [ "${#b[@]}" -gt 0 ] && CUDA_VISIBLE_DEVICES="$2" $RTF "$W/scripts/run_realtabformer_ibm.py" generate --fit 20261109 --arm rtf_table --seeds "${b[@]}" >> "$W/logs/rtf_reseed_gen_$1.log" 2>&1
+free_gpus() {  # indices of GPUs with no compute process at all
+  local busy; busy=$(nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | sort -u)
+  nvidia-smi --query-gpu=index,uuid,memory.used --format=csv,noheader,nounits | while IFS=', ' read -r idx uuid mem; do
+    if ! grep -q "$uuid" <<< "$busy" && [ "$mem" -lt 1500 ]; then echo "$idx"; fi
+  done
 }
-for k in "${!G[@]}"; do worker "$k" "${G[$k]}" & done
-wait
-C=0; for s in "${S08[@]}"; do [ -f "$RUNS/rtf_table_20261108/generated_validation_$s.parquet" ] && C=$((C + 1)); done
-for s in "${S09[@]}"; do [ -f "$RUNS/rtf_table_20261109/generated_validation_$s.parquet" ] && C=$((C + 1)); done
-echo "GENERATED $C/24 $(date)" >> "$LOG"
+missing() {  # "fit seed" lines whose generation does not exist yet
+  local s
+  for s in "${S08[@]}"; do [ -f "$RUNS/rtf_table_20261108/generated_validation_$s.parquet" ] || echo "20261108 $s"; done
+  for s in "${S09[@]}"; do [ -f "$RUNS/rtf_table_20261109/generated_validation_$s.parquet" ] || echo "20261109 $s"; done
+}
+dispatch() {  # one pass over the missing generations
+  local JOBS=() next=0 g fit seed alive; declare -A PID=() SEEN=()
+  mapfile -t JOBS < <(missing)
+  while true; do
+    alive=0; for g in "${!PID[@]}"; do kill -0 "${PID[$g]}" 2>/dev/null && alive=1; done
+    [ "$next" -ge "${#JOBS[@]}" ] && [ "$alive" -eq 0 ] && break
+    FREE=" $(free_gpus | tr '\n' ' ')"
+    for g in 0 1 2; do
+      if [[ "$FREE" == *" $g "* ]] && ! { [ -n "${PID[$g]:-}" ] && kill -0 "${PID[$g]}" 2>/dev/null; }; then
+        if [ "${SEEN[$g]:-0}" -ge 1 ] && [ "$next" -lt "${#JOBS[@]}" ]; then
+          read -r fit seed <<< "${JOBS[$next]}"; next=$((next + 1)); SEEN[$g]=0
+          CUDA_VISIBLE_DEVICES="$g" $RTF "$W/scripts/run_realtabformer_ibm.py" generate --fit "$fit" --arm rtf_table --seeds "$seed" >> "$W/logs/rtf_reseed_gen_gpu$g.log" 2>&1 &
+          PID[$g]=$!; echo "LAUNCH gpu $g fit $fit seed $seed ($next/${#JOBS[@]}) $(date)" >> "$LOG"
+        else SEEN[$g]=$(( ${SEEN[$g]:-0} + 1 )); fi
+      else SEEN[$g]=0; fi
+    done
+    sleep 60
+  done
+}
+echo "WAITING (strict: no compute process on the GPU) $(date)" >> "$LOG"
+dispatch
+if [ -n "$(missing)" ]; then echo "RETRY $(missing | wc -l) missing $(date)" >> "$LOG"; dispatch; fi
+C=$((24 - $(missing | wc -l))); echo "GENERATED $C/24 $(date)" >> "$LOG"
 [ "$C" -eq 24 ] || { echo "GENERATE_INCOMPLETE $(date)" >> "$LOG"; exit 1; }
 export CUDA_VISIBLE_DEVICES=
 export OMP_NUM_THREADS=8
