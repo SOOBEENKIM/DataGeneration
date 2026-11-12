@@ -1,0 +1,90 @@
+{
+ "arm": "S",
+ "fit_seed": 20261108,
+ "generation_seed": 20261200,
+ "device": "cpu",
+ "seconds": 186.1,
+ "events": 275542,
+ "customers": 240,
+ "frauds": 309,
+ "fraud_customers": 25,
+ "merchants_per_customer_median": 93.5,
+ "novel_merchant_normal": 0.08194511559297032,
+ "same_merchant_gap_lt_10min": 0.6718394077448747,
+ "same_merchant_gap_ge_1h": 0.06784637319727958,
+ "same_merchant_as_previous": 0.15797420458059705,
+ "rare_rows_named": 4381,
+ "base_weights_sha256": "b0b1f46a977d4e7eb35e6b665538b7ae0b5c5dd118565d69e22d19410059603f",
+ "heads_sha256": "94d23b571a57f528404eb964a9fbf9e04751569a177cbd1817dd10c8f6ae69f7",
+ "modules": {
+  "base": {
+   "label_key": "tgt:t5/c5__cat",
+   "label_first": true,
+   "transition": true,
+   "retrained_heads": true,
+   "attached": true
+  },
+  "merchant": {
+   "arm": "full",
+   "lam": 1.0,
+   "pi": 0.9318181818181818,
+   "merchant_key": "tgt:t1/c1__cat",
+   "counter": {
+    "merchant_steps": 3911,
+    "rows": 370908,
+    "repeat_mass": 345622.72919811093,
+    "novel_mass": 25285.270801877374,
+    "pool_mass": 290.3910644266931
+   },
+   "sticky": false,
+   "category_first": true
+  },
+  "stay": {
+   "stay": [
+    0.8035615171137835,
+    0.7693010785448784,
+    0.7006713399267244,
+    0.44129696716802913,
+    0.17177290065785836,
+    0.05865882435811644,
+    0.06374940538702123,
+    0.10258641893553819
+   ],
+   "merchant_key": "tgt:t1/c1__cat",
+   "gap_key": "tgt:t0/c0__bin",
+   "counter": {
+    "merchant_steps": 3911,
+    "eligible_rows": 364754,
+    "raised_rows": 315224,
+    "target_mass": 60216.40412803311,
+    "pointer_mass": 14367.784327966576
+   }
+  },
+  "gap": {
+   "arm": "table_kind",
+   "gap_key": "tgt:t0/c0__bin",
+   "counter": {
+    "gap_steps": 3911,
+    "onset": 224,
+    "cont": 343,
+    "exit": 224
+   }
+  },
+  "attr": {
+   "arm": "attr_all",
+   "keys": {
+    "label": "tgt:t5/c5__cat",
+    "merchant": "tgt:t1/c1__cat",
+    "category": "tgt:t3/c3__cat",
+    "channel": "tgt:t4/c4__cat"
+   },
+   "counter": {
+    "category_rows": 370872,
+    "channel_rows": 370288,
+    "channel_state_rows": 567,
+    "steps": 7822
+   }
+  }
+ },
+ "sha256": "bc2a6927263cc5373541015072b185eb891c504b0c387f3589711dc63b8baebf"
+}
