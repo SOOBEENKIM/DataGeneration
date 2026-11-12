@@ -117,6 +117,9 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
     cat_of_m = torch.tensor(cal["cat_of_m"], dtype=torch.long) if cal.get("p_cat_novel") is not None else None
     p_cat = torch.tensor(cal["p_cat_novel"], dtype=torch.float64) if cal.get("p_cat_novel") is not None else None
     pool = torch.tensor(params["pool"], dtype=torch.float64); edges = torch.tensor(params["position_edges"], dtype=torch.float64)
+    # ibm_merchant_gate_v1 (2026-11-12), optional: the gate table may use its own, finer position edges. Absent = the registered six bins.
+    gate_edges = torch.tensor(params.get("gate_position_edges", params["position_edges"]), dtype=torch.float64)
+    assert gate.shape[1] == len(gate_edges) + 1, "gate table does not match its position edges"
     parent_model = generation.SequentialModel
     counter = dict(merchant_steps=0, rows=0, repeat_mass=0.0, novel_mass=0.0, pool_mass=0.0)
 
@@ -124,6 +127,7 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self.mm_gate = gate.to(self.device); self.mm_gate_blind = gate_blind.to(self.device); self.mm_pool = pool.to(self.device); self.mm_edges = edges.to(self.device)
+            self.mm_gate_edges = gate_edges.to(self.device)
             self.mm_label = None
             self.mm_stick = stick.to(self.device) if stick is not None else None
             self.mm_prior = prior.to(self.device) if prior is not None else None
@@ -145,8 +149,9 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             backbone = torch.softmax(output[:, -1, :].double(), -1)           # (B,V)
             has_past = counts.gt(0)
             # gate
-            b = torch.bucketize(n, self.mm_edges, right=True)
-            g = self.mm_gate_blind[b] if arm == "repeat_blind" else self.mm_gate[self.mm_label, b]
+            b = torch.bucketize(n, self.mm_edges, right=True)                # coarse bins: still used by the first-visit category table
+            bg = torch.bucketize(n, self.mm_gate_edges, right=True)          # the gate's own bins (identical to b unless finer edges are given)
+            g = self.mm_gate_blind[b] if arm == "repeat_blind" else self.mm_gate[self.mm_label, bg]
             g = torch.where(n.gt(0), g, torch.ones_like(g))
             # repeat branch
             freq = counts / counts.sum(1, keepdim=True).clamp(min=1)

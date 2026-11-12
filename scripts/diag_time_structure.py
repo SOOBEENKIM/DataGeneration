@@ -17,6 +17,7 @@ import benchmarks.fraud_utility as fu  # noqa: E402
 import diag_utility_gap as dg  # noqa: E402
 
 OUT = ROOT / "docs/ibm_time_diag_v1"; RUNS = ROOT / "artifacts/ibm_normal_impl_v1/runs"; ARMS = ("B", "RA"); DAY = 86400.0
+T4_ARM = "RA"
 GENS = [(fs, gs) for fs, seeds in {20261108: [*range(20261100, 20261104), *range(20261200, 20261208)], 20261109: [*range(20261110, 20261114), *range(20261300, 20261308)]}.items() for gs in seeds]
 TRAIN = None; IDS = None; TEST = None
 
@@ -95,7 +96,7 @@ def _t4(i):
     from threadpoolctl import threadpool_limits
     t0 = time.time(); cols = dg.cols_all(); rows = []
     with threadpool_limits(4):
-        F = dict(real=fu.features(load("real", i)), RA=fu.features(load("RA", i)))
+        F = dict(real=fu.features(load("real", i)), RA=fu.features(load(T4_ARM, i)))      # the key stays "RA": it means "the synthetic arm"
         for kind, (fs, ns) in dict(RR=("real", "real"), SS=("RA", "RA"), SfRn=("RA", "real"), RfSn=("real", "RA")).items():
             tr = pd.concat([F[fs][F[fs].y.eq(1)], F[ns][F[ns].y.eq(0)]], ignore_index=True)
             for name, use in (("all", cols), ("no_position", [c for c in cols if c != "log_position"])):
@@ -140,7 +141,7 @@ def main_t5(a):
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:
         res = pd.concat(list(ex.map(_t5, [(s, i) for i in range(a.limit) for s in ("real", *ARMS)])), ignore_index=True)
     res.to_csv(OUT / "T5_PROFILE_BY_GENERATION.csv", index=False); long = res.melt(id_vars=["source", "draw", "band"], var_name="stat"); g = long.groupby(["stat", "band", "source"], observed=True).value
-    tab = pd.DataFrame(dict(sub_min=g.min().xs("real", level="source"), sub_max=g.max().xs("real", level="source"), sub_mean=g.mean().xs("real", level="source"), B=g.mean().xs("B", level="source"), RA=g.mean().xs("RA", level="source")))
+    tab = pd.DataFrame(dict(sub_min=g.min().xs("real", level="source"), sub_max=g.max().xs("real", level="source"), sub_mean=g.mean().xs("real", level="source"), **{m: g.mean().xs(m, level="source") for m in ARMS}))
     width = (tab.sub_max - tab.sub_min).replace(0, np.nan)
     for m in ARMS:
         tab[f"{m}_dist_in_ranges"] = (np.maximum(tab.sub_min - tab[m], tab[m] - tab.sub_max).clip(lower=0) / width).round(2); tab[f"{m}_minus_real"] = tab[m] - tab.sub_mean
@@ -154,7 +155,10 @@ def contrast(d):
 
 def main():
     global TRAIN, IDS, TEST
-    ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=10); ap.add_argument("--limit", type=int, default=24); ap.add_argument("--t4", action="store_true"); ap.add_argument("--t5", action="store_true"); a = ap.parse_args(); t0 = time.time(); OUT.mkdir(parents=True, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=10); ap.add_argument("--limit", type=int, default=24); ap.add_argument("--t4", action="store_true"); ap.add_argument("--t5", action="store_true")
+    ap.add_argument("--arms", nargs="*"); ap.add_argument("--t4-arm", default="RA"); ap.add_argument("--out"); a = ap.parse_args()      # ibm_merchant_gate_v1: the same T4 / T5 for another arm, into another folder
+    global OUT, ARMS, T4_ARM
+    OUT = ROOT / a.out if a.out else OUT; ARMS = tuple(a.arms) if a.arms else ARMS; T4_ARM = a.t4_arm; t0 = time.time(); OUT.mkdir(parents=True, exist_ok=True)
     if a.t4:
         return main_t4(a)
     if a.t5:

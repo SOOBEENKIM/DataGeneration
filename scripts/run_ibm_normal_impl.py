@@ -5,6 +5,8 @@ next to the adopted stack itself (arm B), 8 independent dev generations each (di
     ./run python scripts/run_ibm_normal_impl.py measure                                             # normal-row structure, discriminator, fraud-like share
 Amendment 1 (seed extension, registered before running): `--set a1` generates / decodes the 16 new seeds per arm and measures all 24;
 `summary` computes the paired utility contrasts. The first 8 generations and their outputs stay as they are.
+ibm_merchant_gate_v1 (registered before running): `--set g1 --arms S` generates arm S (= R + the merchant gate at 26 position bins) for
+all 24 seeds, `decode --set g1 --arms SA` adds the amount stage, `measure --set g1 --arms RA SA` writes docs/ibm_merchant_gate_v1/MEASURE.json.
 No training; backbone weights, heads and every existing table are the frozen ones. Never reads a test file.
 """
 import argparse, json, logging, os, sys, time
@@ -25,16 +27,17 @@ OUT = ROOT / "artifacts/ibm_normal_impl_v1"; DOCS = ROOT / "docs/ibm_normal_impl
 FITS = [20261108, 20261109]
 SEEDS = {fs: [20261100 + 10 * i + j for j in range(4)] for i, fs in enumerate(FITS)}      # distinct seeds per fit (ibm_eval_frame_v2 amendment 1)
 SEEDS_A1 = {fs: [20261200 + 100 * i + j for j in range(8)] for i, fs in enumerate(FITS)}  # amendment 1: 16 more per arm (the old formula would collide across fits for j >= 4)
-ENGINE_ARMS = ("B", "R"); DECODED = {"BA": "B", "RA": "R"}; ALL_ARMS = ("B", "R", "BA", "RA")
+ENGINE_ARMS = ("B", "R"); DECODED = {"BA": "B", "RA": "R", "SA": "S"}; ALL_ARMS = ("B", "R", "BA", "RA")
+GATE_FINE = ROOT / "artifacts/ibm_merchant_gate_v1/merchant_memory_fine.json"; GATE_DOCS = ROOT / "docs/ibm_merchant_gate_v1"      # ibm_merchant_gate_v1: arm S / SA
 assert len({g for fs in FITS for g in SEEDS[fs] + SEEDS_A1[fs]}) == 24
 
 
 def new_seeds(a, fs):          # what generate / decode produce for the chosen set
-    return SEEDS_A1[fs] if a.set == "a1" else SEEDS[fs]
+    return SEEDS[fs] + SEEDS_A1[fs] if a.set == "g1" else SEEDS_A1[fs] if a.set == "a1" else SEEDS[fs]
 
 
 def all_seeds(a, fs):          # what measure / summary read for the chosen set
-    return SEEDS[fs] + SEEDS_A1[fs] if a.set == "a1" else SEEDS[fs]
+    return SEEDS[fs] + SEEDS_A1[fs] if a.set in ("a1", "g1") else SEEDS[fs]
 
 
 def path(arm, fs, gs):
@@ -58,6 +61,7 @@ def cmd_generate(a):
     calib = dict(cat_of_m=cal["cat_of_m"], p_cat_novel=cal["p_cat_novel_pos"], rare_no_repeat=True, prior=(kappa * rho[np.asarray(cal["cat_of_m"])]).tolist(), lam=lam)
     ctx = pd.read_parquet(NATIVE / "prepared/validation_context.parquet"); device = "cuda" if torch.cuda.is_available() else "cpu"
     head_path = ROUTED_HEADS / f"routed_subst_{fs}" / "heads.pt"; head_state = torch.load(head_path, map_location="cpu")
+    mm_fine = json.loads(GATE_FINE.read_text()) if "S" in (a.arms or ()) else None      # same parameters, the gate table at 26 position bins (normal rows)
     for arm in (a.arms or ENGINE_ARMS):
         for gs in new_seeds(a, fs):
             dest = path(arm, fs, gs); dest.parent.mkdir(parents=True, exist_ok=True)
@@ -66,8 +70,8 @@ def cmd_generate(a):
             seed(gs); t0 = time.monotonic(); infos = {}
             with ExitStack() as st:
                 infos["base"] = st.enter_context(generation_module(stats, table, label_first=True, head_state=head_state, attach=lambda m: attach_routed_heads(m, stats)))
-                infos["merchant"] = st.enter_context(merchant_module(stats, mm, arm="full", calibration=calib))
-                if arm == "R":
+                infos["merchant"] = st.enter_context(merchant_module(stats, mm_fine if arm == "S" else mm, arm="full", calibration=calib))
+                if arm in ("R", "S"):
                     infos["stay"] = st.enter_context(stay_module(stats, stay))
                 infos["gap"] = st.enter_context(gap_module(stats, gap_params, "table_kind"))
                 infos["attr"] = st.enter_context(attr_module(stats, tables, state_table, "attr_all"))
@@ -90,6 +94,8 @@ def cmd_decode(a):
     from sim_normal_rows_v2 import apply_amt3, TABLES, TABLES3
     T = json.loads(TABLES.read_text()); T["map"] = json.loads(TABLES3.read_text()); log = {}
     for new, src in DECODED.items():
+        if (a.arms and new not in a.arms) or (not a.arms and new == "SA"):
+            continue
         for fs in FITS:
             for gs in new_seeds(a, fs):
                 raw = pd.read_parquet(path(src, fs, gs)); ref = raw.sort_values(["entity_id", "event_index"], kind="stable").reset_index(drop=True); d, used = apply_amt3(base_frame(raw), T, np.random.default_rng([20261115, fs, gs]))
@@ -99,7 +105,7 @@ def cmd_decode(a):
                 assert np.allclose(pd.to_numeric(out.gap, errors="coerce").to_numpy(dtype=float), pd.to_numeric(ref.gap, errors="coerce").to_numpy(dtype=float), equal_nan=True), "gap changed"
                 assert np.allclose(pd.to_numeric(out.loc[fr, "amount_or_numeric_value"]).to_numpy(dtype=float), pd.to_numeric(ref.loc[fr, "amount_or_numeric_value"]).to_numpy(dtype=float), equal_nan=True), "fraud amounts changed"
                 dest = path(new, fs, gs); dest.parent.mkdir(parents=True, exist_ok=True); out.to_parquet(dest, index=False); log[f"{new}_{fs}_{gs}"] = used; print("DECODED", new, fs, gs, used, flush=True)
-    write(DOCS / ("DECODE_A1.json" if a.set == "a1" else "DECODE.json"), log)
+    write(GATE_DOCS / "DECODE.json" if a.set == "g1" else DOCS / ("DECODE_A1.json" if a.set == "a1" else "DECODE.json"), log)
 
 
 def cmd_measure(a):
@@ -118,7 +124,8 @@ def cmd_measure(a):
         dets.append((clf, thr, float((clf.predict_proba(hn[cols].to_numpy())[:, 1] >= thr).mean())))
     rng = np.random.default_rng(0); rn = ftrain[ftrain.y.eq(0)]; rn = rn.iloc[rng.choice(len(rn), 50000, replace=False)]
     res = dict(real_train=dict(structure=structure(train), extra=extra(train), fraud_amount_vs_med20=float(ftrain[ftrain.y.eq(1)].amount_vs_med20.mean()), fraudlike_normal_share=float(np.mean([x[2] for x in dets]))))
-    for arm in ALL_ARMS:
+    arms = tuple(a.arms) if a.arms else ALL_ARMS
+    for arm in arms:
         frames = [pd.read_parquet(path(arm, fs, gs)) for fs in FITS for gs in all_seeds(a, fs)]; feats = [fu.features(f).assign(src=f"{arm}{i}_") for i, f in enumerate(frames)]; st = [structure(f) for f in frames]; ex = [extra(f) for f in frames]
         s = pd.concat(feats, ignore_index=True); sn = s[s.y.eq(0)]; sn = sn.iloc[rng.choice(len(sn), 50000, replace=False)]; cons = [consistency(f, att) for f in frames]
         fl = [float(np.mean([(c.predict_proba(f[f.y.eq(0)][cols].to_numpy())[:, 1] >= thr).mean() for c, thr, _ in dets])) for f in feats]
@@ -127,10 +134,10 @@ def cmd_measure(a):
                         normal_channel_matches_merchant=float(np.mean([x["normal"]["channel_matches_merchant"] for x in cons])), events=float(np.mean([len(f) for f in frames])), frauds=[int(f.y.sum()) for f in feats])
         print(arm, "fraud-like", round(res[arm]["fraudlike_normal_share"], 4), "disc AUC", round(res[arm]["normal_discriminator"]["auc"], 3), {k: round(v, 3) for k, v in res[arm]["normal_discriminator"]["permutation_auc_drop"].items()},
               "fraud amt", round(res[arm]["fraud_amount_vs_med20"], 3), "cons", round(res[arm]["normal_category_matches_merchant"], 4), round(res[arm]["normal_channel_matches_merchant"], 4), "frauds", res[arm]["frauds"], flush=True)
-    res["seconds"] = round(time.time() - t0, 1); res["test_read"] = False; res["generations_per_arm"] = sum(len(all_seeds(a, fs)) for fs in FITS); write(DOCS / ("MEASURE_A1.json" if a.set == "a1" else "MEASURE.json"), res)
+    res["seconds"] = round(time.time() - t0, 1); res["test_read"] = False; res["generations_per_arm"] = sum(len(all_seeds(a, fs)) for fs in FITS); write(GATE_DOCS / "MEASURE.json" if a.set == "g1" else DOCS / ("MEASURE_A1.json" if a.set == "a1" else "MEASURE.json"), res)
     keys = ["amount_sd", "amount_sd_within_category", "amount_sd_within_customer_category", "abs_dlog_amount_vs_previous_visit_same_merchant_median", "same_merchant_as_previous", "same_merchant_within_5", "share_rows_top3_merchants",
             "same_category_as_previous", "distinct_merchants_per_customer_median"]
-    pd.set_option("display.width", 250); arms = ["real_train", *ALL_ARMS]; print(pd.concat([pd.DataFrame({k: res[k]["structure"] for k in arms}).loc[keys], pd.DataFrame({k: res[k]["extra"] for k in arms})]).round(3).to_string())
+    pd.set_option("display.width", 250); arms = ["real_train", *arms]; print(pd.concat([pd.DataFrame({k: res[k]["structure"] for k in arms}).loc[keys], pd.DataFrame({k: res[k]["extra"] for k in arms})]).round(3).to_string())
 
 
 def cmd_summary(a):
@@ -168,5 +175,5 @@ def cmd_summary(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["generate", "decode", "measure", "summary"]); ap.add_argument("--fit", type=int, default=FITS[0]); ap.add_argument("--arms", nargs="*")
-    ap.add_argument("--set", choices=["v1", "a1"], default="v1"); a = ap.parse_args()
+    ap.add_argument("--set", choices=["v1", "a1", "g1"], default="v1"); a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"); {"generate": cmd_generate, "decode": cmd_decode, "measure": cmd_measure, "summary": cmd_summary}[a.command](a)
