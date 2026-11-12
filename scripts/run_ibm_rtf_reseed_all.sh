@@ -4,6 +4,7 @@
 # GPU use: one generation per GPU, started only on a GPU that shows NO compute process of anyone on two polls 60 s apart (a first
 # version checked memory only and started next to another user's small-memory jobs; it was stopped by hand before anything finished).
 set -u
+GPUS="${GPUS:-0 1 2}"      # run note 2: GPUS="0 1" leaves one GPU to another user
 W=/home/ssd-990/soobeenkim/DataGeneration/workspace/research-argn-state-first
 cd /home/ssd-990/soobeenkim/DataGeneration || exit 1
 LOG="$W/logs/rtf_reseed_all.log"; RTF=environments/realtabformer/bin/python; RUNS="$W/artifacts/ibm_realtabformer_v1/runs"
@@ -27,8 +28,9 @@ dispatch() {  # one pass over the missing generations
     alive=0; for g in "${!PID[@]}"; do kill -0 "${PID[$g]}" 2>/dev/null && alive=1; done
     [ "$next" -ge "${#JOBS[@]}" ] && [ "$alive" -eq 0 ] && break
     FREE=" $(free_gpus | tr '\n' ' ')"
-    for g in 0 1 2; do
+    for g in $GPUS; do
       if [[ "$FREE" == *" $g "* ]] && ! { [ -n "${PID[$g]:-}" ] && kill -0 "${PID[$g]}" 2>/dev/null; }; then
+        while [ "$next" -lt "${#JOBS[@]}" ]; do read -r fit seed <<< "${JOBS[$next]}"; [ -f "$RUNS/rtf_table_$fit/generated_validation_$seed.parquet" ] || break; next=$((next + 1)); done
         if [ "${SEEN[$g]:-0}" -ge 1 ] && [ "$next" -lt "${#JOBS[@]}" ]; then
           read -r fit seed <<< "${JOBS[$next]}"; next=$((next + 1)); SEEN[$g]=0
           CUDA_VISIBLE_DEVICES="$g" $RTF "$W/scripts/run_realtabformer_ibm.py" generate --fit "$fit" --arm rtf_table --seeds "$seed" >> "$W/logs/rtf_reseed_gen_gpu$g.log" 2>&1 &
@@ -39,7 +41,11 @@ dispatch() {  # one pass over the missing generations
     sleep 60
   done
 }
-echo "WAITING (strict: no compute process on the GPU) $(date)" >> "$LOG"
+if [ -n "${OLDPID:-}" ]; then  # run note 2: take over from a frozen earlier launcher once its running generations have finished
+  while pgrep -u "$(id -un)" -f "run_realtabformer_ibm[.]py generate" > /dev/null; do sleep 20; done
+  kill -KILL "$OLDPID" 2>/dev/null; echo "TOOK_OVER from launcher $OLDPID $(date)" >> "$LOG"
+fi
+echo "WAITING (strict: no compute process on the GPU; gpus $GPUS) $(date)" >> "$LOG"
 dispatch
 if [ -n "$(missing)" ]; then echo "RETRY $(missing | wc -l) missing $(date)" >> "$LOG"; dispatch; fi
 C=$((24 - $(missing | wc -l))); echo "GENERATED $C/24 $(date)" >> "$LOG"
