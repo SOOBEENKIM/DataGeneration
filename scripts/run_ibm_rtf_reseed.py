@@ -98,5 +98,31 @@ def cmd_summary(_):
     print("M6", {g: (round(x["real"]["mean"], 4), round(x["RA"]["mean"], 4), round(x["RTF"]["mean"], 4)) for g, x in res["M6_feature_groups"].items()}); print("frame", {k: round(v, 4) for k, v in res["frame_planning"].items() if isinstance(v, float)})
 
 
+def cmd_fitvar(_):
+    """Post hoc (added after the registered summary was read): fit-to-fit component of the dev utility. Reads SUMMARY.json only.
+    One-way random effects, 2 fits x 12 generations per arm. With 2 fits the between-fit variance has ONE degree of freedom."""
+    s = json.loads((DOCS / "SUMMARY.json").read_text(encoding="utf-8")); res = dict(post_hoc=True, note="between-fit variance estimated from 2 fits (1 degree of freedom): order of magnitude only")
+    alt = {"registered frame: ours 5 fits x 2, comparator 3 fits x 2": (5, 2, 3, 2), "comparator 3 fits x 4": (5, 2, 3, 4), "comparator 6 fits x 2": (5, 2, 6, 2), "comparator 10 fits x 2": (5, 2, 10, 2)}
+    for det in ("stable", "logistic"):
+        pg = s[det]["per_generation"]; r = {}
+        for m in ("RA", "rtf_table"):
+            g = {fs: np.array([pg[f"{fs}_{gs}"][m] for gs in seeds]) for fs, seeds in SEEDS.items()}; k = 12; means = np.array([v.mean() for v in g.values()])
+            msb = float(k * means.var(ddof=1)); msw = float(np.mean([v.var(ddof=1) for v in g.values()])); F = msb / msw
+            r[m] = dict(fit_means={str(fs): float(v.mean()) for fs, v in g.items()}, fit_difference=welch(*g.values()), ms_between=msb, ms_within=msw, F=F, p_F=float(ss.f.sf(F, 1, 2 * (k - 1))),
+                        var_between_fit=float(max(0., (msb - msw) / k)), sd_between_fit=float(np.sqrt(max(0., (msb - msw) / k))), sd_within_fit=float(np.sqrt(msw)),
+                        se_of_arm_mean_with_fit_as_unit=float(means.std(ddof=1) / np.sqrt(2)))
+        ra = np.array([v["RA"] for v in pg.values()])
+        r["RA_minus_each_comparator_fit"] = {str(fs): welch(ra, np.array([pg[f"{fs}_{gs}"]["rtf_table"] for gs in seeds])) for fs, seeds in SEEDS.items()}
+        r["frame_planning_with_fit_component"] = {}
+        for name, (fa, ga, fb, gb) in alt.items():
+            va = r["RA"]["var_between_fit"] / fa + r["RA"]["ms_within"] / (fa * ga); vb = r["rtf_table"]["var_between_fit"] / fb + r["rtf_table"]["ms_within"] / (fb * gb); se4 = float(np.sqrt(va + vb) / np.sqrt(FRAME["years"]))
+            r["frame_planning_with_fit_component"][name] = dict(se_one_year=float(np.sqrt(va + vb)), se_four_year_mean=se4, difference_with_ci_lower_bound_at_zero=1.96 * se4, difference_for_80_percent_power=2.8 * se4)
+        res[det] = r
+        print(det, {m: ({k2: round(v, 4) for k2, v in r[m]["fit_means"].items()}, "F", round(r[m]["F"], 2), "p", round(r[m]["p_F"], 5), "sd_b", round(r[m]["sd_between_fit"], 4), "sd_w", round(r[m]["sd_within_fit"], 4)) for m in ("RA", "rtf_table")})
+        print("  RA - each comparator fit", {fs: (round(v["mean"], 4), [round(z, 4) for z in v["ci95"]]) for fs, v in r["RA_minus_each_comparator_fit"].items()})
+        print("  frame", {n: (round(v["se_four_year_mean"], 4), round(v["difference_with_ci_lower_bound_at_zero"], 4), round(v["difference_for_80_percent_power"], 4)) for n, v in r["frame_planning_with_fit_component"].items()})
+    (DOCS / "FIT_COMPONENTS.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["summary"]); a = ap.parse_args(); {"summary": cmd_summary}[a.command](a)
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["summary", "fitvar"]); a = ap.parse_args(); {"summary": cmd_summary, "fitvar": cmd_fitvar}[a.command](a)
