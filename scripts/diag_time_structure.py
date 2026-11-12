@@ -149,13 +149,88 @@ def main_t5(a):
     pd.set_option("display.width", 250); pd.set_option("display.max_rows", 300); print(tab.round(4).to_string(index=False)); print("done", round(time.time() - t0), "s")
 
 
+T6_VARIANTS = [("all", None), ("no_position", None), ("lo50", ("lo", 50)), ("lo200", ("lo", 200)), ("lo400", ("lo", 400)), ("hi200", ("hi", 200)), ("hi800", ("hi", 800)), ("dropfraud200", ("drop", 200)), ("dropfraud400", ("drop", 400))]
+
+
+def _t6(i):
+    """Amendment 3: blunt the position feature below / above a cut (train and test alike), or remove early fraud rows from the training table."""
+    from threadpoolctl import threadpool_limits
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    t0 = time.time(); cols = dg.cols_all(); ip = cols.index("log_position"); Xte = TEST[cols].to_numpy(dtype=float); te_idx = TEST.event_index.to_numpy(dtype=float); rows = []
+    with threadpool_limits(4):
+        for src in ("real", T4_ARM):
+            f = fu.features(load(src, i)); idx = f.event_index.to_numpy(dtype=float); y = f.y.to_numpy(); X = f[cols].to_numpy(dtype=float)
+            for name, spec in T6_VARIANTS:
+                Xtr, ytr, Xt, use = X, y, Xte, list(range(len(cols)))
+                if name == "no_position":
+                    use = [k for k in use if k != ip]
+                elif spec and spec[0] in ("lo", "hi"):
+                    fn = np.maximum if spec[0] == "lo" else np.minimum; Xtr = X.copy(); Xtr[:, ip] = np.log1p(fn(idx, spec[1])); Xt = Xte.copy(); Xt[:, ip] = np.log1p(fn(te_idx, spec[1]))
+                elif spec and spec[0] == "drop":
+                    keep = ~((y == 1) & (idx < spec[1])); Xtr, ytr = X[keep], y[keep]
+                clf = HistGradientBoostingClassifier(random_state=20261108, **fu.DETECTORS["stable"]).fit(Xtr[:, use], ytr)
+                rows.append(dict(test="T6", source="real" if src == "real" else "synth", draw=i, variant=name, history_auprc=float(average_precision_score(TEST.y, clf.predict_proba(Xt[:, use])[:, 1])), train_fraud=int(ytr.sum()),
+                                 fraud_before_200=int(((y == 1) & (idx < 200)).sum()), fraud_before_400=int(((y == 1) & (idx < 400)).sum()), seconds=round(time.time() - t0, 1)))
+    return rows
+
+
+def main_t6(a):
+    global TRAIN, IDS, TEST
+    t0 = time.time(); dev = pd.read_parquet(dg.PREP / "validation.parquet"); fu.configure(dev); TEST = fu.features(dev); TRAIN = pd.read_parquet(dg.PREP / "train.parquet"); IDS = np.sort(TRAIN.entity_id.unique()); rows = []
+    with ProcessPoolExecutor(max_workers=a.jobs) as ex:
+        for k, out in enumerate(ex.map(_t6, range(a.limit))):
+            rows += out; print(f"{k + 1}/{a.limit}", {(r["source"], r["variant"]): round(r["history_auprc"], 4) for r in out if r["variant"] in ("all", "no_position", "lo200", "hi800", "dropfraud200")}, f"({time.time() - t0:.0f}s)", flush=True)
+    res = pd.DataFrame(rows); res.to_csv(OUT / "T6_FITS.csv", index=False); w = res.pivot(index="draw", columns=["source", "variant"], values="history_auprc").sort_index(); S = dict(generations=a.limit, arm=T4_ARM, detector="stable", test_read=False)
+    one = res[res.variant.eq("all")]; S["fraud_rows"] = {s: dict(total=float(v.train_fraud.mean()), before_200=float(v.fraud_before_200.mean()), before_400=float(v.fraud_before_400.mean())) for s, v in one.groupby("source")}
+    for s in ("real", "synth"):
+        x = w[s]; S[s] = dict(means={k: float(x[k].mean()) for k, _ in T6_VARIANTS}, gain_over_all={k: contrast(x[k] - x["all"]) for k, _ in T6_VARIANTS if k != "all"})
+    g = S["synth"]["gain_over_all"]; ref = g["no_position"]["mean"]; hit = lambda k: bool(g[k]["mean"] >= .5 * ref and g[k]["ci95"][0] > 0)
+    early, late = hit("lo200"), hit("hi800"); S["J4"] = dict(reference_gain_no_position=ref, early=early, late=late, where="양쪽" if early and late else "앞쪽" if early else "뒤쪽" if late else "구간으로 갈리지 않음", early_synthetic_fraud_is_the_cause=hit("dropfraud200"))
+    S["seconds"] = round(time.time() - t0, 1); (OUT / "T6_SUMMARY.json").write_text(json.dumps(S, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"); print("fraud rows", S["fraud_rows"])
+    for s in ("real", "synth"):
+        print(s, {k: round(v, 4) for k, v in S[s]["means"].items()}); print("   gain over all", {k: (round(v["mean"], 4), round(v["se"], 4)) for k, v in S[s]["gain_over_all"].items()})
+    print("J4", {k: (v if not isinstance(v, float) else round(v, 4)) for k, v in S["J4"].items()}, "done", round(time.time() - t0), "s")
+
+
+def _t7(i):
+    """Amendment 4: synthetic + synthetic for the four arms of ibm_normal_impl_v1 with all features, without position, and with position capped at 200."""
+    from threadpoolctl import threadpool_limits
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    t0 = time.time(); cols = dg.cols_all(); ip = cols.index("log_position"); Xte = TEST[cols].to_numpy(dtype=float); Xcap = Xte.copy(); Xcap[:, ip] = np.log1p(np.minimum(TEST.event_index.to_numpy(dtype=float), 200)); rows = []
+    with threadpool_limits(4):
+        for arm in ("B", "R", "BA", "RA"):
+            f = fu.features(load(arm, i)); idx = f.event_index.to_numpy(dtype=float); y = f.y.to_numpy(); X = f[cols].to_numpy(dtype=float); Xc = X.copy(); Xc[:, ip] = np.log1p(np.minimum(idx, 200)); nop = [k for k in range(len(cols)) if k != ip]
+            for name, Xtr, Xt, use in (("all", X, Xte, list(range(len(cols)))), ("no_position", X, Xte, nop), ("hi200", Xc, Xcap, list(range(len(cols))))):
+                clf = HistGradientBoostingClassifier(random_state=20261108, **fu.DETECTORS["stable"]).fit(Xtr[:, use], y)
+                rows.append(dict(test="T7", arm=arm, draw=i, variant=name, history_auprc=float(average_precision_score(TEST.y, clf.predict_proba(Xt[:, use])[:, 1])), seconds=round(time.time() - t0, 1)))
+    return rows
+
+
+def main_t7(a):
+    global TRAIN, IDS, TEST
+    t0 = time.time(); dev = pd.read_parquet(dg.PREP / "validation.parquet"); fu.configure(dev); TEST = fu.features(dev); TRAIN = pd.read_parquet(dg.PREP / "train.parquet"); IDS = np.sort(TRAIN.entity_id.unique()); rows = []
+    with ProcessPoolExecutor(max_workers=a.jobs) as ex:
+        for k, out in enumerate(ex.map(_t7, range(a.limit))):
+            rows += out; print(f"{k + 1}/{a.limit}", {(r["arm"], r["variant"]): round(r["history_auprc"], 4) for r in out if r["variant"] != "hi200"}, f"({time.time() - t0:.0f}s)", flush=True)
+    res = pd.DataFrame(rows); res.to_csv(OUT / "T7_FITS.csv", index=False); w = res.pivot(index="draw", columns=["arm", "variant"], values="history_auprc").sort_index(); S = dict(generations=a.limit, detector="stable", test_read=False); arms = ("B", "R", "BA", "RA")
+    gain = {m: w[m]["no_position"] - w[m]["all"] for m in arms}; S["means"] = {m: {v: float(w[m][v].mean()) for v in ("all", "no_position", "hi200")} for m in arms}
+    S["gain_no_position"] = {m: contrast(gain[m]) for m in arms}; S["gain_hi200"] = {m: contrast(w[m]["hi200"] - w[m]["all"]) for m in arms}; S["gain_no_position_vs_B"] = {m: contrast(gain[m] - gain["B"]) for m in ("R", "BA", "RA")}
+    S["no_position_level_vs_B"] = {m: contrast(w[m]["no_position"] - w["B"]["no_position"]) for m in ("R", "BA", "RA")}; S["hi200_level_vs_B"] = {m: contrast(w[m]["hi200"] - w["B"]["hi200"]) for m in ("R", "BA", "RA")}
+    d = S["gain_no_position_vs_B"]; ref = d["RA"]; hit = lambda m: bool(d[m]["mean"] >= .5 * ref["mean"] and d[m]["ci95"][0] > 0)
+    S["J5"] = "부품이 손실을 키웠다는 증거 없음" if ref["ci95"][0] <= 0 else "둘 다" if hit("BA") and hit("R") else "금액 단계" if hit("BA") else "머무름" if hit("R") else "둘의 결합 또는 갈리지 않음"
+    S["seconds"] = round(time.time() - t0, 1); (OUT / "T7_SUMMARY.json").write_text(json.dumps(S, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8")
+    for k in ("means", "gain_no_position", "gain_hi200", "gain_no_position_vs_B", "no_position_level_vs_B", "hi200_level_vs_B"):
+        print(k, {m: ({q: round(x, 4) for q, x in v.items()} if k == "means" else (round(v["mean"], 4), round(v["se"], 4))) for m, v in S[k].items()})
+    print("J5", S["J5"], "done", round(time.time() - t0), "s")
+
+
 def contrast(d):
     d = np.asarray(d, float); n = len(d); m = float(d.mean()); se = float(d.std(ddof=1) / np.sqrt(n)); h = float(ss.t.ppf(.975, n - 1) * se); return dict(n=n, mean=m, se=se, ci95=[m - h, m + h], positive=int((d > 0).sum()))
 
 
 def main():
     global TRAIN, IDS, TEST
-    ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=10); ap.add_argument("--limit", type=int, default=24); ap.add_argument("--t4", action="store_true"); ap.add_argument("--t5", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=10); ap.add_argument("--limit", type=int, default=24); ap.add_argument("--t4", action="store_true"); ap.add_argument("--t5", action="store_true"); ap.add_argument("--t6", action="store_true"); ap.add_argument("--t7", action="store_true")
     ap.add_argument("--arms", nargs="*"); ap.add_argument("--t4-arm", default="RA"); ap.add_argument("--out"); a = ap.parse_args()      # ibm_merchant_gate_v1: the same T4 / T5 for another arm, into another folder
     global OUT, ARMS, T4_ARM
     OUT = ROOT / a.out if a.out else OUT; ARMS = tuple(a.arms) if a.arms else ARMS; T4_ARM = a.t4_arm; t0 = time.time(); OUT.mkdir(parents=True, exist_ok=True)
@@ -163,6 +238,10 @@ def main():
         return main_t4(a)
     if a.t5:
         return main_t5(a)
+    if a.t6:
+        return main_t6(a)
+    if a.t7:
+        return main_t7(a)
     dev = pd.read_parquet(dg.PREP / "validation.parquet"); fu.configure(dev); TEST = fu.features(dev); TRAIN = pd.read_parquet(dg.PREP / "train.parquet"); IDS = np.sort(TRAIN.entity_id.unique()); n = a.limit
     jobs = [("ablate", i, s) for i in range(n) for s in ("real", *ARMS)] + [("control", i, v) for i in range(n) for v in ("real_perm", "real_marg", "real_both", "RA_marg")]; rows = []
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:      # forked after TRAIN / TEST are set
