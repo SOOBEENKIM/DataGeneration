@@ -5,6 +5,7 @@
 # version checked memory only and started next to another user's small-memory jobs; it was stopped by hand before anything finished).
 set -u
 GPUS="${GPUS:-0 1 2}"      # run note 2: GPUS="0 1" leaves one GPU to another user
+SHARE="${SHARE:-}"         # run note 3: SHARE="0" = the user allowed running next to another user's job on GPU 0
 W=/home/ssd-990/soobeenkim/DataGeneration/workspace/research-argn-state-first
 cd /home/ssd-990/soobeenkim/DataGeneration || exit 1
 LOG="$W/logs/rtf_reseed_all.log"; RTF=environments/realtabformer/bin/python; RUNS="$W/artifacts/ibm_realtabformer_v1/runs"
@@ -15,6 +16,10 @@ free_gpus() {  # indices of GPUs with no compute process at all
   nvidia-smi --query-gpu=index,uuid,memory.used --format=csv,noheader,nounits | while IFS=', ' read -r idx uuid mem; do
     if ! grep -q "$uuid" <<< "$busy" && [ "$mem" -lt 1500 ]; then echo "$idx"; fi
   done
+}
+share_ok() {  # run note 3: on a GPU listed in SHARE, start next to another user's job when that job is small (GPU memory in use < 3 GB)
+  [[ " $SHARE " == *" $1 "* ]] || return 1
+  [ "$(nvidia-smi -i "$1" --query-gpu=memory.used --format=csv,noheader,nounits | tr -d ' ')" -lt 3000 ]
 }
 missing() {  # "fit seed" lines whose generation does not exist yet
   local s
@@ -29,7 +34,7 @@ dispatch() {  # one pass over the missing generations
     [ "$next" -ge "${#JOBS[@]}" ] && [ "$alive" -eq 0 ] && break
     FREE=" $(free_gpus | tr '\n' ' ')"
     for g in $GPUS; do
-      if [[ "$FREE" == *" $g "* ]] && ! { [ -n "${PID[$g]:-}" ] && kill -0 "${PID[$g]}" 2>/dev/null; }; then
+      if { [[ "$FREE" == *" $g "* ]] || share_ok "$g"; } && ! { [ -n "${PID[$g]:-}" ] && kill -0 "${PID[$g]}" 2>/dev/null; }; then
         while [ "$next" -lt "${#JOBS[@]}" ]; do read -r fit seed <<< "${JOBS[$next]}"; [ -f "$RUNS/rtf_table_$fit/generated_validation_$seed.parquet" ] || break; next=$((next + 1)); done
         if [ "${SEEN[$g]:-0}" -ge 1 ] && [ "$next" -lt "${#JOBS[@]}" ]; then
           read -r fit seed <<< "${JOBS[$next]}"; next=$((next + 1)); SEEN[$g]=0
@@ -45,7 +50,7 @@ if [ -n "${OLDPID:-}" ]; then  # run note 2: take over from a frozen earlier lau
   while pgrep -u "$(id -un)" -f "run_realtabformer_ibm[.]py generate" > /dev/null; do sleep 20; done
   kill -KILL "$OLDPID" 2>/dev/null; echo "TOOK_OVER from launcher $OLDPID $(date)" >> "$LOG"
 fi
-echo "WAITING (strict: no compute process on the GPU; gpus $GPUS) $(date)" >> "$LOG"
+echo "WAITING (strict: no compute process on the GPU; gpus $GPUS; shared with others: ${SHARE:-none}) $(date)" >> "$LOG"
 dispatch
 if [ -n "$(missing)" ]; then echo "RETRY $(missing | wc -l) missing $(date)" >> "$LOG"; dispatch; fi
 C=$((24 - $(missing | wc -l))); echo "GENERATED $C/24 $(date)" >> "$LOG"
