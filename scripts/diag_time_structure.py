@@ -25,6 +25,8 @@ TRAIN = None; IDS = None; TEST = None
 def load(src, i):
     if src == "real":
         pick = np.random.default_rng(dg.SEED + i).choice(IDS, size=dg.N_DEV, replace=False); d = TRAIN[TRAIN.entity_id.isin(pick)]
+    elif src == "RTF":      # ibm_rtf_reseed_v1: the comparator RTF + table at the same (fit, generation seed)
+        fs, gs = GENS[i]; d = pd.read_parquet(ROOT / "artifacts/ibm_realtabformer_v1/runs" / f"rtf_table_{fs}" / f"generated_validation_{gs}.parquet")
     else:
         fs, gs = GENS[i]; d = pd.read_parquet(RUNS / f"{src}_{fs}" / f"generated_validation_{gs}.parquet")
     return d.sort_values(["entity_id", "event_index"], kind="stable").reset_index(drop=True)
@@ -224,13 +226,24 @@ def main_t7(a):
     print("J5", S["J5"], "done", round(time.time() - t0), "s")
 
 
+def main_t1(a):
+    """ibm_rtf_reseed_v1: the T1 feature-group ablation and the T3 time statistics for the arms in --arms only (no T2 controls)."""
+    global TRAIN, IDS, TEST
+    t0 = time.time(); dev = pd.read_parquet(dg.PREP / "validation.parquet"); fu.configure(dev); TEST = fu.features(dev); TRAIN = pd.read_parquet(dg.PREP / "train.parquet"); IDS = np.sort(TRAIN.entity_id.unique()); rows = []
+    with ProcessPoolExecutor(max_workers=a.jobs) as ex:
+        for k, out in enumerate(ex.map(_job, [("ablate", i, s) for i in range(a.limit) for s in ARMS])):
+            rows += out; r = out[0]; print(f"{k + 1} T1 {r['source']:6s} draw={r['draw']} auprc={r['history_auprc']:.4f} ({time.time() - t0:.0f}s)", flush=True)
+    res = pd.DataFrame(rows); res[res.test.eq("T1")][["test", "source", "draw", "features", "history_auprc"]].to_csv(OUT / "T1_FITS.csv", index=False)
+    stat_cols = [c for c in res.columns if c not in ("test", "source", "draw", "features", "history_auprc", "seconds")]; res[res.test.eq("T3")][["source", "draw", *stat_cols]].to_csv(OUT / "TIME_STATS_BY_GENERATION.csv", index=False); print("done", round(time.time() - t0), "s")
+
+
 def contrast(d):
     d = np.asarray(d, float); n = len(d); m = float(d.mean()); se = float(d.std(ddof=1) / np.sqrt(n)); h = float(ss.t.ppf(.975, n - 1) * se); return dict(n=n, mean=m, se=se, ci95=[m - h, m + h], positive=int((d > 0).sum()))
 
 
 def main():
     global TRAIN, IDS, TEST
-    ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=10); ap.add_argument("--limit", type=int, default=24); ap.add_argument("--t4", action="store_true"); ap.add_argument("--t5", action="store_true"); ap.add_argument("--t6", action="store_true"); ap.add_argument("--t7", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("--jobs", type=int, default=10); ap.add_argument("--limit", type=int, default=24); ap.add_argument("--t4", action="store_true"); ap.add_argument("--t5", action="store_true"); ap.add_argument("--t6", action="store_true"); ap.add_argument("--t7", action="store_true"); ap.add_argument("--t1", action="store_true")
     ap.add_argument("--arms", nargs="*"); ap.add_argument("--t4-arm", default="RA"); ap.add_argument("--out"); a = ap.parse_args()      # ibm_merchant_gate_v1: the same T4 / T5 for another arm, into another folder
     global OUT, ARMS, T4_ARM
     OUT = ROOT / a.out if a.out else OUT; ARMS = tuple(a.arms) if a.arms else ARMS; T4_ARM = a.t4_arm; t0 = time.time(); OUT.mkdir(parents=True, exist_ok=True)
@@ -242,6 +255,8 @@ def main():
         return main_t6(a)
     if a.t7:
         return main_t7(a)
+    if a.t1:
+        return main_t1(a)
     dev = pd.read_parquet(dg.PREP / "validation.parquet"); fu.configure(dev); TEST = fu.features(dev); TRAIN = pd.read_parquet(dg.PREP / "train.parquet"); IDS = np.sort(TRAIN.entity_id.unique()); n = a.limit
     jobs = [("ablate", i, s) for i in range(n) for s in ("real", *ARMS)] + [("control", i, v) for i in range(n) for v in ("real_perm", "real_marg", "real_both", "RA_marg")]; rows = []
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:      # forked after TRAIN / TEST are set
