@@ -73,6 +73,16 @@ def dataset(name):
                          for arm in ["full", "fraud_only", "fraud_only_chan"]]  # H5 (2026-11-10); fraud_only = amendment 2
         return dict(train=train, dev=dev, ctx=ctx, numeric=numeric, gens=gens, n_dev=240, n_train=1000,
                     sources=dict(train=str(IBM / "prepared/train.parquet"), dev=str(IBM / "prepared/validation.parquet")))
+    if name == "ibm_rtf":  # ibm_rtf_reseed_v1 (2026-11-12): 2013 dev, the comparator RTF + table on the same 24 independent seeds as RA
+        roles = pd.read_parquet(IBM / "prepared/roles.parquet")
+        train = ibm_timestamps(pd.read_parquet(IBM / "prepared/train.parquet"), roles); dev = ibm_timestamps(pd.read_parquet(IBM / "prepared/validation.parquet"), roles)
+        ctx = pd.concat([pd.read_parquet(IBM / "prepared/train_context.parquet"), pd.read_parquet(IBM / "prepared/validation_context.parquet")]); gens = []
+        for fs, seeds in {20261108: [*range(20261100, 20261104), *range(20261200, 20261208)], 20261109: [*range(20261110, 20261114), *range(20261300, 20261308)]}.items():
+            for gs in seeds:
+                gens.append(dict(model="RA", role="rtf_reseed", fit=fs, draw=gs, path=SF / f"ibm_normal_impl_v1/runs/RA_{fs}/generated_validation_{gs}.parquet"))
+                gens.append(dict(model="rtf_table", role="rtf_reseed", fit=fs, draw=gs, path=SF / f"ibm_realtabformer_v1/runs/rtf_table_{fs}/generated_validation_{gs}.parquet"))
+        return dict(train=train, dev=dev, ctx=ctx, numeric=["cards_before", "events_per_year_before", "first_year"], gens=gens, n_dev=240, n_train=1000,
+                    sources=dict(train=str(IBM / "prepared/train.parquet"), dev=str(IBM / "prepared/validation.parquet")))
     if name == "ibm_gate":  # ibm_merchant_gate_v1 (2026-11-12): 2013 dev, RA vs SA, 24 paired generations
         roles = pd.read_parquet(IBM / "prepared/roles.parquet")
         train = ibm_timestamps(pd.read_parquet(IBM / "prepared/train.parquet"), roles); dev = ibm_timestamps(pd.read_parquet(IBM / "prepared/validation.parquet"), roles)
@@ -186,8 +196,8 @@ def scalar_part(s):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--dataset", required=True, choices=["ibm", "sparkov", "ibm_test", "ibm_episode", "ibm_normal", "ibm_normal2", "ibm_normal3", "ibm_normal4", "ibm_impl", "ibm_impl_a1", "ibm_gate"]); ap.add_argument("--floor-draws", type=int, default=FLOOR_DRAWS)
-    a = ap.parse_args(); ds = dataset(a.dataset); out = ROOT / "docs/ibm_sealed_test_v1/structure" if a.dataset == "ibm_test" else ROOT / "docs/ibm_episode_state_v1/structure" if a.dataset == "ibm_episode" else ROOT / "docs/ibm_normal_rows_v1/structure" if a.dataset == "ibm_normal" else ROOT / "docs/ibm_normal_rows_v1/v2/structure" if a.dataset == "ibm_normal2" else ROOT / "docs/ibm_normal_rows_v1/v3/structure" if a.dataset == "ibm_normal3" else ROOT / "docs/ibm_normal_rows_v1/v4/structure" if a.dataset == "ibm_normal4" else ROOT / "docs/ibm_normal_impl_v1/structure" if a.dataset == "ibm_impl" else ROOT / "docs/ibm_normal_impl_v1/a1/structure" if a.dataset == "ibm_impl_a1" else ROOT / "docs/ibm_merchant_gate_v1/structure" if a.dataset == "ibm_gate" else OUT / a.dataset; out.mkdir(parents=True, exist_ok=True); t0 = time.time()
+    ap = argparse.ArgumentParser(); ap.add_argument("--dataset", required=True, choices=["ibm", "sparkov", "ibm_test", "ibm_episode", "ibm_normal", "ibm_normal2", "ibm_normal3", "ibm_normal4", "ibm_impl", "ibm_impl_a1", "ibm_gate", "ibm_rtf"]); ap.add_argument("--floor-draws", type=int, default=FLOOR_DRAWS)
+    a = ap.parse_args(); ds = dataset(a.dataset); out = ROOT / "docs/ibm_sealed_test_v1/structure" if a.dataset == "ibm_test" else ROOT / "docs/ibm_episode_state_v1/structure" if a.dataset == "ibm_episode" else ROOT / "docs/ibm_normal_rows_v1/structure" if a.dataset == "ibm_normal" else ROOT / "docs/ibm_normal_rows_v1/v2/structure" if a.dataset == "ibm_normal2" else ROOT / "docs/ibm_normal_rows_v1/v3/structure" if a.dataset == "ibm_normal3" else ROOT / "docs/ibm_normal_rows_v1/v4/structure" if a.dataset == "ibm_normal4" else ROOT / "docs/ibm_normal_impl_v1/structure" if a.dataset == "ibm_impl" else ROOT / "docs/ibm_normal_impl_v1/a1/structure" if a.dataset == "ibm_impl_a1" else ROOT / "docs/ibm_merchant_gate_v1/structure" if a.dataset == "ibm_gate" else ROOT / "docs/ibm_rtf_reseed_v1/structure" if a.dataset == "ibm_rtf" else OUT / a.dataset; out.mkdir(parents=True, exist_ok=True); t0 = time.time()
     train, dev = ds["train"], ds["dev"]
     assert not set(train.entity_id) & set(dev.entity_id)
     s_train = structure_stats(train, ds["ctx"], ds["numeric"]); s_dev = structure_stats(dev, ds["ctx"], ds["numeric"])
