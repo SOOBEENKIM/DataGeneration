@@ -60,7 +60,19 @@ def dataset(name):
     if name == "ibm_rtf":  # ibm_rtf_reseed_v1 (2026-11-12): the comparator RTF + table re-measured on the same 24 independent seeds as RA
         return dict(real_dev=IBM / "prepared/validation.parquet", real_train=IBM / "prepared/train.parquet",
                     out=ROOT / "docs/ibm_rtf_reseed_v1/stage1", registry=registry_ibm_rtf, n_dev=240, n_train=1000)
+    if name == "ibm_rtf_fits":  # ibm_rtf_fits_v1 (2026-11-15): six more comparator fits (3 dev generations each) next to the 24 + 24 of ibm_rtf_reseed_v1
+        return dict(real_dev=IBM / "prepared/validation.parquet", real_train=IBM / "prepared/train.parquet",
+                    out=ROOT / "docs/ibm_rtf_fits_v1/stage1", registry=registry_ibm_rtf_fits, n_dev=240, n_train=1000)
     raise ValueError(name)
+
+
+def registry_ibm_rtf_fits():
+    rows = []
+    for i in range(2, 8):  # fit number i: fit seed 20261500 + i, generation seeds 20261100 + 10 i + j (frame amendment 1)
+        for j in range(3):
+            fs, gs = 20261500 + i, 20261100 + 10 * i + j
+            rows.append(dict(family="rtf_reseed", model="rtf_table", fit_seed=fs, generation_seed=gs, path=str(SF / f"ibm_realtabformer_v1/runs/rtf_table_{fs}/generated_validation_{gs}.parquet")))
+    return pd.concat([registry_ibm_rtf(), pd.DataFrame(rows)], ignore_index=True)
 
 
 def registry_ibm_rtf():
