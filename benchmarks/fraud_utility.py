@@ -70,7 +70,12 @@ DETECTORS = {
     "stable": dict(max_iter=300, learning_rate=0.05, early_stopping=False, l2_regularization=1.0, min_samples_leaf=50),
     # ibm_merchant_memory_v1 amendment 3 (2026-11-10): a different classifier family (standardised logistic regression), auxiliary only
     "logistic": dict(C=1.0, max_iter=500),
+    # ibm_eval_frame_v2 amendment 2 (2026-11-15): two held-out detector families, fixed before any synthetic table was scored with them.
+    # Until the sealed confirmation years are opened they may be run on real tables only (run_fraud_utility.py --real-only).
+    "forest": dict(n_estimators=300, min_samples_leaf=20, max_features="sqrt", n_jobs=4),
+    "mlp": dict(hidden_layer_sizes=(64, 32), alpha=1e-4, batch_size=1024, learning_rate_init=1e-3, max_iter=30, early_stopping=False),
 }
+HELD_OUT = ("forest", "mlp")
 DETECTOR = "registered"
 # ibm_merchant_memory_v1 amendment 3 (2026-11-10): feature-set variants of the same detector, auxiliary only ("all" = registered features)
 FEATURE_SETS = {"all": (), "no_merchant": ("seen_merchant", "seen_merchants_5"), "no_channel": ("chan_",)}
@@ -90,6 +95,18 @@ def fit(train, columns, seed=20261108, detector=None):
         clf = make_pipeline(StandardScaler(), LogisticRegression(random_state=seed, **DETECTORS[detector]))
         # `same_category_5` is NaN on the first 5 rows per customer when `category` has pandas string dtype (ARGN outputs;
         # object-dtype frames give 0 there). HGB treats it as missing (registered behaviour, unchanged); here NaN -> 0.
+        clf.fit(np.nan_to_num(train[columns].to_numpy(dtype=float), nan=0.0), train.y.to_numpy())
+        return clf
+    if detector == "forest":
+        from sklearn.ensemble import RandomForestClassifier
+        clf = RandomForestClassifier(random_state=seed, **DETECTORS[detector])
+        clf.fit(np.nan_to_num(train[columns].to_numpy(dtype=float), nan=0.0), train.y.to_numpy())
+        return clf
+    if detector == "mlp":
+        from sklearn.neural_network import MLPClassifier
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
+        clf = make_pipeline(StandardScaler(), MLPClassifier(random_state=seed, **DETECTORS[detector]))
         clf.fit(np.nan_to_num(train[columns].to_numpy(dtype=float), nan=0.0), train.y.to_numpy())
         return clf
     clf = HistGradientBoostingClassifier(random_state=seed, **DETECTORS[detector])
@@ -119,7 +136,8 @@ def evaluate(train_frame, test_feat, variants=("row", "history"), detector=None,
     for v in variants:
         cols = select_columns(list(ROW) if v == "row" else list(ROW) + HISTORY, feature_set)
         clf = fit(tr, cols, detector=detector)
-        score = clf.predict_proba(test_feat[cols].to_numpy())[:, 1]
+        Xt = test_feat[cols].to_numpy()
+        score = clf.predict_proba(np.nan_to_num(Xt.astype(float), nan=0.0) if (detector or DETECTOR) in HELD_OUT else Xt)[:, 1]
         out[f"{v}_auprc"] = float(average_precision_score(test_feat.y, score))
         out[f"{v}_auroc"] = float(roc_auc_score(test_feat.y, score))
         for k, val in episode_metrics(test_feat, score).items():

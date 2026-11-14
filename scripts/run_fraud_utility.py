@@ -51,7 +51,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--real-draws", type=int, default=20)
     ap.add_argument("--jobs", type=int, default=16); ap.add_argument("--threads", type=int, default=4); ap.add_argument("--seed", type=int, default=20261108)
     ap.add_argument("--dataset", choices=["sparkov", "ibm", "ibm_test", "ibm_episode", "ibm_normal", "ibm_normal2", "ibm_normal3", "ibm_impl", "ibm_impl_a1", "ibm_gate", "ibm_rtf", "ibm_rtf_fits"], default="sparkov")
-    ap.add_argument("--detector", choices=["registered", "stable", "logistic"], default="registered")
+    ap.add_argument("--detector", choices=["registered", "stable", "logistic", "forest", "mlp"], default="registered")
+    ap.add_argument("--real-only", action="store_true")  # ibm_eval_frame_v2 amendment 2: held-out detectors see real tables only until the sealed years are opened
     ap.add_argument("--features", choices=["all", "no_merchant", "no_channel"], default="all")  # amendment 3 (2026-11-10), auxiliary
     args = ap.parse_args(); t0 = time.time()
     global OUT, REAL_DEV, REAL_TRAIN, _N_DEV, _DETECTOR, _FEATURES
@@ -68,6 +69,10 @@ def main():
     if args.limit:
         reg = reg.head(args.limit)
     jobs = [("generation", f"{r.family}|{r.model}|{r.fit_seed}|{r.generation_seed}", r.path, None) for r in reg.itertuples()]
+    if args.detector in ("forest", "mlp") and not args.real_only:
+        raise SystemExit("held-out detector: --real-only is required before the sealed confirmation years are opened")
+    if args.real_only:
+        jobs = []; OUT = OUT.parent / f"{OUT.name}_real_only"; OUT.mkdir(parents=True, exist_ok=True)
     jobs += [("real_subset", f"real_train_subset_{_N_DEV}", str(REAL_TRAIN), args.seed + i) for i in range(args.real_draws)]
     jobs += [("real_self", "real_development_self", str(REAL_DEV), None)]
     rows = []
