@@ -17,6 +17,7 @@ _TEST = None
 _N_DEV = 147
 _DETECTOR = "registered"
 _FEATURES = "all"
+_STATES = False
 
 
 def _init(test_path, threads):
@@ -39,7 +40,7 @@ def _one(job):
             train = train_all[train_all.entity_id.isin(pick)]
         else:
             train = pd.read_parquet(src)
-        out = evaluate(train, _TEST, detector=_DETECTOR, feature_set=_FEATURES)
+        out = evaluate(train, _TEST, detector=_DETECTOR, feature_set=_FEATURES, states=_STATES)
     except Exception as e:
         out = dict(error=f"{type(e).__name__}: {e}")
     out.update(kind=kind, model=name, source=str(src), draw=extra, seconds=round(time.time() - t0, 1))
@@ -53,16 +54,19 @@ def main():
     ap.add_argument("--dataset", choices=["sparkov", "ibm", "ibm_test", "ibm_episode", "ibm_normal", "ibm_normal2", "ibm_normal3", "ibm_impl", "ibm_impl_a1", "ibm_gate", "ibm_rtf", "ibm_rtf_fits"], default="sparkov")
     ap.add_argument("--detector", choices=["registered", "stable", "logistic", "forest", "mlp"], default="registered")
     ap.add_argument("--real-only", action="store_true")  # ibm_eval_frame_v2 amendment 2: held-out detectors see real tables only until the sealed years are opened
-    ap.add_argument("--features", choices=["all", "no_merchant", "no_channel"], default="all")  # amendment 3 (2026-11-10), auxiliary
+    ap.add_argument("--features", choices=["all", "no_merchant", "no_channel", "no_position"], default="all")  # amendment 3 (2026-11-10), auxiliary; no_position = frame amendment 2, detector D3
+    ap.add_argument("--states", action="store_true")  # ibm_eval_frame_v2 amendment 2-3: state-conditional columns, written to a separate folder
     args = ap.parse_args(); t0 = time.time()
-    global OUT, REAL_DEV, REAL_TRAIN, _N_DEV, _DETECTOR, _FEATURES
-    ds = dataset(args.dataset); REAL_DEV, REAL_TRAIN, _N_DEV, _DETECTOR, _FEATURES = ds["real_dev"], ds["real_train"], ds["n_dev"], args.detector, args.features
+    global OUT, REAL_DEV, REAL_TRAIN, _N_DEV, _DETECTOR, _FEATURES, _STATES
+    ds = dataset(args.dataset); REAL_DEV, REAL_TRAIN, _N_DEV, _DETECTOR, _FEATURES = ds["real_dev"], ds["real_train"], ds["n_dev"], args.detector, args.features; _STATES = args.states
     if args.dataset != "sparkov":
         OUT = ds["out"].parent / "utility"
     if args.detector != "registered":
         OUT = OUT.parent / f"{OUT.name}_detector_{args.detector}" if args.dataset != "sparkov" else OUT / f"detector_{args.detector}"
     if args.features != "all":
         OUT = OUT.parent / f"{OUT.name}_features_{args.features}"
+    if args.states:
+        OUT = OUT.parent / f"{OUT.name}_states"
     OUT.mkdir(parents=True, exist_ok=True)
     vocab = configure(pd.read_parquet(REAL_DEV))
     reg = ds["registry"](); reg = reg[[Path(p).exists() for p in reg.path]]
@@ -90,7 +94,7 @@ def main():
         res["fit_seed"] = parts[2]; res["generation_seed"] = parts[3]
     res.to_csv(OUT / "UTILITY_ALL.csv", index=False)
     json.dump(dict(created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), seconds=round(time.time() - t0, 1),
-                   dataset=args.dataset, detector=args.detector, feature_set=args.features, feature_vocabulary=vocab, test=str(REAL_DEV), test_sha256=sha(REAL_DEV), generations=int(res.kind.eq("generation").sum()),
+                   dataset=args.dataset, detector=args.detector, feature_set=args.features, states=bool(args.states), feature_vocabulary=vocab, test=str(REAL_DEV), test_sha256=sha(REAL_DEV), generations=int(res.kind.eq("generation").sum()),
                    real_draws=args.real_draws, errors=int(res.get("error", pd.Series(dtype=object)).notna().sum()),
                    new_fits=0, new_generations=0, gpu=False, test_events_read=bool(args.dataset == "ibm_test")),
               open(OUT / "MANIFEST.json", "w"), indent=1)
