@@ -78,7 +78,9 @@ DETECTORS = {
 HELD_OUT = ("forest", "mlp")
 DETECTOR = "registered"
 # ibm_merchant_memory_v1 amendment 3 (2026-11-10): feature-set variants of the same detector, auxiliary only ("all" = registered features)
-FEATURE_SETS = {"all": (), "no_merchant": ("seen_merchant", "seen_merchants_5"), "no_channel": ("chan_",)}
+FEATURE_SETS = {"all": (), "no_merchant": ("seen_merchant", "seen_merchants_5"), "no_channel": ("chan_",),
+                # ibm_eval_frame_v2 amendment 2 (2026-11-15), detector D3: the registered detector without the position feature
+                "no_position": ("log_position",)}
 
 
 def select_columns(columns, feature_set="all"):
@@ -128,7 +130,28 @@ def episode_metrics(test, score, top=0.01):
                 episodes=int(len(per)), alerts=int(alert.sum()))
 
 
-def evaluate(train_frame, test_feat, variants=("row", "history"), detector=None, feature_set="all"):
+POSITION_BANDS = (("le200", None, 200), ("200_800", 200, 800), ("gt800", 800, None))  # event_index: <= 200, (200, 800], > 800
+
+
+def state_metrics(test, score, top=0.01):
+    """ibm_eval_frame_v2 amendment 2-3 (reported, never used for a judgment): recall on the first row of a fraud run vs the later rows at the
+    same top-1% alert threshold as `episode_metrics`, and AUPRC within three bands of the customer's event index."""
+    score = np.asarray(score, float); alert = score >= np.quantile(score, 1 - top)
+    f = test.y.eq(1); boundary = test.entity_id.ne(test.entity_id.shift()) | f.ne(f.shift())
+    age = (test.groupby(boundary.cumsum(), sort=False).cumcount() + 1).to_numpy(); fn = f.to_numpy(); first = fn & (age == 1); later = fn & (age > 1)
+    out = dict(onset_recall_top1=float(alert[first].mean()) if first.any() else np.nan, continuation_recall_top1=float(alert[later].mean()) if later.any() else np.nan,
+               onset_rows=int(first.sum()), continuation_rows=int(later.sum()))
+    idx = test.event_index.to_numpy(dtype=float); y = test.y.to_numpy()
+    for name, lo, hi in POSITION_BANDS:
+        m = np.ones(len(idx), bool) if lo is None else idx > lo
+        if hi is not None:
+            m &= idx <= hi
+        out[f"auprc_pos_{name}"] = float(average_precision_score(y[m], score[m])) if y[m].sum() > 0 else np.nan
+        out[f"rows_pos_{name}"] = int(m.sum()); out[f"fraud_pos_{name}"] = int(y[m].sum())
+    return out
+
+
+def evaluate(train_frame, test_feat, variants=("row", "history"), detector=None, feature_set="all", states=False):
     tr = features(train_frame)
     if tr.y.sum() < 2 or tr.y.sum() == len(tr):
         return {f"{v}_{k}": np.nan for v in variants for k in ["auprc", "auroc", "episode_recall_top1", "early_detection_top1"]}
@@ -142,4 +165,7 @@ def evaluate(train_frame, test_feat, variants=("row", "history"), detector=None,
         out[f"{v}_auroc"] = float(roc_auc_score(test_feat.y, score))
         for k, val in episode_metrics(test_feat, score).items():
             out[f"{v}_{k}"] = val
+        if states:
+            for k, val in state_metrics(test_feat, score).items():
+                out[f"{v}_{k}"] = val
     return out
