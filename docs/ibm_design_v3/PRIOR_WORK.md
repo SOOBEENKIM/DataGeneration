@@ -119,3 +119,77 @@
 - Lucas et al., multi-perspective HMMs — https://arxiv.org/abs/1909.01185
 - Relvas, di Bernardo — https://arxiv.org/abs/2611.18914
 - Mašková, Šmídl, A Standardized Training and Evaluation Protocol for Sequential Fraud Detection — https://doi.org/10.1145/3858063.3858860
+
+---
+
+## 추가 (2026-11-26, 2차) — 고친 후보 "개체 기준선 + 상태가 정하는 이탈, 상태 경로 강제"의 대조
+
+사용자 지시(2026-11-26): 1차 대조 뒤 "적용해 봤다로 끝내면 안 된다, 세부 구조에 내 아이디어가 있어야 한다" → 이 연구만의 관찰 두 가지(① 원형 모델이 사기 상태를 쓰지 않는다: 상태만 준 탐침 P(온라인) .15–.23 대 실제 .88, 표준 처방 5종 무효, 전용 출력층 + 문맥 치환으로 .82; ② 효용 격차의 약 70%가 정상 행)에서 출발해 후보를 다시 적었고, "닮은 선행 세 가지랑 대조 시작해". 위 본문은 고치지 않는다. 구현·학습·생성 없음, 새로움 주장 없음.
+
+고친 후보의 세 조각: (가) 고객별 **인과적 이동 기준선**(최근 k건의 금액·간격 수준, 방문 가맹점)을 모델 안에 두고 금액·간격을 그 기준선 대비 이탈로 생성, 상태가 이탈 분포를 고름 / (나) **상태별 출력층**(관측된 상태로 고정 라우팅) / (다) **문맥 치환 학습**: 드문 상태 행의 입력 문맥을 같은 창의 정상 행 값으로 바꿔 출력층이 상태 변수를 읽게 강제([ibm_masked_heads_v1](../ibm_masked_heads_v1/PROTOCOL.md), [ibm_routed_heads_v1](../ibm_routed_heads_v1/PROTOCOL.md)에 이미 구현·측정됨).
+
+읽은 방법: 위임 독해 3건(약 125회 검색·열람). **직접 확인**: MoGlow 3.3절의 해당 문장, Sajja(2604.13125) 7.4–7.6절의 해당 문장, DeepAR의 scale 문단. 나머지는 위임 보고(수식·수치 미대조).
+
+### (가) 기준선 대비 상대 출력
+
+| 선행 | 수준 | 하는 것 | 남는 차이 |
+|---|---|---|---|
+| "DeepAR: Probabilistic Forecasting with Autoregressive Recurrent Networks" (Salinas et al.) | 직접 | 자기회귀 입력을 계열별 scale로 나누고 우도 매개변수에 같은 scale을 곱한다. 실수 값이면 **전처리로 대신할 수 있다**고 본문이 적는다 | 계열당 고정 평균, 규칙적 시계열 예측, 상태 없음 |
+| "This Time is Different: An Observability Perspective on Time Series Foundation Models" (Toto) | 위임 | **인과적 이동 통계**(온라인 평균·표준편차)로 정규화한 공간에서 확률 출력층. 전체 통계는 미래 정보가 샌다는 것이 동기 | 예측, 누적 평균(최근 k 중앙값 아님), 상태 없음 |
+| "Using GANs for Sharing Networked Time Series Data: …" (DoppelGANger, IMC 2020) | 위임 | 표본별 min/max를 "가짜 메타데이터"로 **먼저 생성**하고 정규화된 계열을 생성 | 계열 전체의 정적 scale, 비인과, 상태 없음 |
+| "TAPES: Task-Aligned Joint Predictive Pretraining for Transaction Event Sequences" (arXiv 2611.04747) | 위임 | 거래의 수치를 "앞선 관측의 평균 대비 편차"로 만든 이산 **사전학습 목표** | 생성기 아님, 역변환 출력 없음, 상태 없음 |
+| Fraud Detection Handbook 시뮬레이터 시나리오 3 | 위임 | 고객 평균 금액 × 5를 사기로 표시(규칙) | 학습 없음, 고정 배수, 정적 평균 |
+
+판정: **조각마다 선행된다.** 심사자는 "DeepAR·RevIN식 scale 처리를 거래 생성기에 적용"이라고 부를 수 있다. 읽은 범위에서 찾지 못한 것은 "학습형 표 사건열 생성기에서 인과적 이동 기준선 대비로 금액·간격을 내고 사기 상태가 이탈 분포를 고르는 것"의 결합뿐이다.
+**중요한 한계**: 기준선이 생성된 앞부분의 결정적 함수이므로 이 조각은 "이동 중앙값 대비 로그 비율"이라는 **가역 전처리**를 임의의 생성기 앞에 두는 것과 같다. "모델 안의 부품"이라고 쓰려면 전처리만 한 대조군과의 비교가 필요하다. 이 조각은 구조라기보다 표현 선택에 가깝다.
+문제 제기 쪽의 지지: "Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: …"(Sajja, 직접 확인)이 "이 구조적 한계를 벗어나려면 **행을 넘어 개체 수준의 상태를 유지하는 구조**가 필요하다"고 적고 처방은 내지 않는다. 문제 정의의 선행으로 인용한다.
+
+### (다) 문맥 치환으로 상태 경로 강제
+
+| 선행 | 수준 | 하는 것 | 남는 차이 |
+|---|---|---|---|
+| "MoGlow: Probabilistic and Controllable Motion Synthesis Using Normalising Flows" (ACM TOG 2020) | 직접 | 제어 입력을 따르지 않는 실패를 "자기회귀 이력에 대한 과의존"으로 진단하고, 이력 프레임 전체에 dropout을 건다. 이것을 "확립된 방법"이라 부르며 Bowman et al.(2016) 등을 인용 | 균일한 지우기, 조건이 조밀한 제어 신호, 클래스 표적 아님, 전용 출력층·상태 단독 탐침 없음 |
+| "Generating Sentences from a Continuous Space" (Bowman et al., CoNLL 2016) | 위임 | 조건으로 주는 앞 단어를 UNK로 바꿔 잠재 변수에 의존하게 강제(word dropout) | 위와 같음 |
+| "Maximizing Mutual Information for Tacotron" (arXiv 1909.01145) | 위임 | 교사 강요 아래 조건이 무시되는 현상을 "local information preference"로 명명, 교사 강요 입력의 dropout으로 설명 | 위와 같음 |
+| "FAST: Improving Controllability for Text Generation with Feedback Aware Self-Training" (arXiv 2210.03167) | 위임 | **진단이 같다**: 모델이 제어 부호가 아닌 입력의 다른 부분에 의존. 문맥을 고정하고 부호만 바꿔 평가(사실상 조건 단독 탐침). 처방은 부호를 바꾼 생성물로 재학습 | 조건 쪽을 바꾼다(문맥이 아님), 목표가 모델 생성물, 드문 상태·표 생성기 아님 |
+| "The Majority Can Help the Minority: Context-rich Minority Oversampling for Long-tailed Classification" (CVPR 2022) | 초록 | 소수 클래스 전경을 다수 클래스 배경에 붙인다 — **자료 구성이 같다** | 분류기용 증강, 생성기의 조건 경로 목적 아님 |
+| 조건 dropout·classifier-free guidance(Ho & Salimans; TabDiT의 부모 행 dropout) | 위임 | **조건**을 지운다 | 문맥을 건드리지 않는다. 조건이 무시되는 문제를 진단하지 않는다 |
+
+판정: **원리는 다른 이름으로 확립돼 있다**("경쟁하는 문맥을 약화해 조건을 쓰게 한다" 2016–2021; "라벨을 다른 클래스의 문맥과 짝지어 지름길을 끊는다"). 읽은 범위에서 찾지 못한 것은 네 가지의 결합이다 — 드문 상태 행의 문맥을 **실제 다수 상태 문맥으로 치환**, 표·거래열 자기회귀 생성기 안에서, 상태별 전용 출력층과 함께, **상태 단독 탐침**으로 검증. 또한 **표·사기 생성기 가운데 "조건(라벨)이 무시된다"를 진단한 것은 읽은 범위에 없다**(CTGAN만이 조건이 지켜지지 않을 수 있음을 언급하고 손실 항으로 막는다). 쓸 수 있는 서술은 "표적 적응 + 진단"이며 새 원리가 아니다. p = 1 설정은 FAST가 명시한 가정(속성이 문맥과 독립)을 그대로 갖는다.
+
+### (나) 상태별 출력층과 전체 분해
+
+- 상태별 방출 신경망: "Recurrent Hidden Semi-Markov Model"(Dai et al., ICLR 2017) — 상태마다 다른 RNN(위임). 관측 라벨로 고정 선택하는 출력 매개변수: 다국어 번역의 언어별 디코더(초록). 공유 신경망 + 상태 임베딩 입력: "Learning Neural Templates for Text Generation"(위임) — **라우팅의 자연스러운 대조군**이다.
+- 전체 분해 "개체 효과 + 상태 의존 방출 + 마르코프 상태"는 **혼합 효과 은닉 마르코프 모형**이다: Altman(2007, JASA; 초록), Jackson et al.(2015, AOAS; 위임 — 식에 상태 항과 개체 효과 항이 함께 들어감), "Anchored Variational Inference for Personalized Sequential Latent-State Models"(arXiv 2604.23454; 위임 — 분해가 거의 같고 상태가 잠재, 개체 효과가 정적, 추론 논문). 설계는 "혼합 효과 국면 모형을 신경 표 사건열 생성기로 구현한 것"으로 서술해야 한다.
+- 드문 클래스를 "동결한 정상 모형 + 따로 매개변수화한 이탈"로 만드는 학습형 생성: "FaultDiffusion: Few-Shot Fault Time Series Generation with Diffusion Model"(arXiv 2511.15174; 위임) — 개체별이 아니고 자기회귀·상태 과정이 없다.
+- "An Adversary Model of Fraudsters' Behavior to Improve Oversampling in Credit Card Fraud Detection"(IEEE Access 2023; 코드로 확인, 위임): 사기 행만 고객별로 묶어 앞 사기의 위치·금액에서 뒤 사기를 회귀로 생성. 정상 거래·고객 기준선·상태 과정이 없다.
+
+### 2차 대조의 판단
+
+- **세 조각 모두 기제로서는 선행된다.** 고친 후보도 새 기제가 아니다. 주장은 결합·적용 + 실증 진단 수준이다.
+- **읽은 범위에서 이 연구에만 있는 것**: (i) 표·사기 생성기에서 "드문 상태가 출력에 쓰이지 않는다"는 진단과 상태 단독 탐침, 표준 처방 5종이 이를 못 고친다는 대조, (ii) 드문 상태 행에 한정한 실제 다수 문맥 치환, (iii) 효용 격차를 사기 행 대 정상 행으로 가른 측정, (iv) 이들의 결합을 탐지 효용으로 평가. 1·2차 합 약 170편 범위의 진술이며 없다고 단정하지 않는다.
+- **(가)는 구조 주장으로는 약하다**(전처리와 동치). 구조 주장의 중심은 (나)+(다)와 진단에 두는 편이 근거에 맞다.
+- 등록 시 반드시 둘 대조군: 균일 문맥 dropout(MoGlow식) 대 표적 치환 / 조건 dropout + guidance / 공유 출력층 + 상태 임베딩 대 라우팅 / 정적 개체 scale(DoppelGANger·임의 효과식) 대 이동 기준선 / **전처리만 한 상대 표현** 대 모델 안 기준선 / 사기 전용 별도 생성기 대 모델 안 라우팅.
+
+### 2차의 미해결
+
+- 본문 미독: Altman(2007), Netzer et al.(2008), Srivastava et al.(2008), Lunghi et al. 본문(코드로 대신), RevIN·후속(기억·검색 요약), Banksformer의 금액 부호화, FraudDiffuse, HALO의 표집 시 라벨 사용, 인과적 탐침 문헌, "Fighting Copycat Agents in Behavioral Cloning from Observation Histories".
+- 발표처 미확인: FAST, Tacotron-MMI, Toto(NeurIPS 2025 표기는 슬라이드 페이지 기준).
+- 혼합 효과 모형에서 신경 생성기로 이어지는 인용 추적, 의료 기록 생성기는 하지 않았다.
+
+### 출처 (2차)
+
+- Henter et al., MoGlow — https://arxiv.org/abs/1905.06598
+- Bowman et al., Generating Sentences from a Continuous Space — https://aclanthology.org/K16-1002/
+- Liu et al., Maximizing Mutual Information for Tacotron — https://arxiv.org/abs/1909.01145
+- Chai et al., FAST — https://arxiv.org/abs/2210.03167
+- Park et al., The Majority Can Help the Minority — https://arxiv.org/abs/2112.00412
+- Salinas et al., DeepAR — https://arxiv.org/abs/1704.04110
+- Cohen et al., This Time is Different (Toto) — https://arxiv.org/abs/2505.14766
+- Lin et al., DoppelGANger — https://arxiv.org/abs/1909.13403
+- Dai et al., Recurrent Hidden Semi-Markov Model — https://mlanthology.org/iclr/2017/dai2017iclr-recurrent
+- Jackson et al., A two-state mixed hidden Markov model for risky teenage driving behavior — https://arxiv.org/abs/1509.04831
+- Guo, Anchored Variational Inference for Personalized Sequential Latent-State Models — https://arxiv.org/abs/2604.23454
+- Xu et al., FaultDiffusion — https://arxiv.org/abs/2511.15174
+- Lunghi et al., ADV-O 코드 — https://github.com/FaramirHurin/ADV-O
+- Sajja, Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns — https://arxiv.org/abs/2604.13125
