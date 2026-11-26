@@ -268,3 +268,29 @@
 - Steorts, Hall, Fienberg, A Bayesian Approach to Graphical Record Linkage and De-duplication — https://arxiv.org/abs/1312.4645
 - Heidari et al., HoloDetect: Few-Shot Learning for Error Detection — https://arxiv.org/abs/1904.02285
 - Adams et al., Individualised Counterfactual Examples Using Conformal Prediction Intervals — https://arxiv.org/abs/2505.22326
+
+
+## 추가 (2026-11-27, 5차) — 후보 "행위자 분리 기억"의 1차 확인
+
+**후보.** 카드 한 장의 거래열은 한 행위자의 것이 아니다. 사기 구간은 다른 행위자(침입자)의 거래열이 주인의 거래열에 끼어든 것이다. 사기 상태를 "누가 쓰는가"로 보고, 생성기의 기억(과거를 읽고 쓰는 경로)을 행위자별로 가른다: 정상 행은 정상 과거만 읽고 쓰며, 사기 행은 주인의 기억을 읽지 않고 그 카드의 사기 과거와 모집단의 사기 분포만 읽는다. 기존에 찾은 "드문 상태가 무시된다"와 "문맥을 바꿔 넣어야 사기 출력층이 상태를 쓴다"는 이 관점에서는 출력 쪽에 나타난 같은 현상이다(사기 행은 주인의 문맥에 기대면 안 된다).
+
+**자료 근거**: [ibm_actor_split_v1](../ibm_actor_split_v1/RESULTS.md) — 실제에서 사기 행이 주인의 과거에 기대는 정도는 정상 행의 1–2%, 주인은 사기 행이 들여온 가맹점을 받아들이지 않는다(879건 중 4건). 생성물 세 팔은 모두 둘을 섞는다.
+
+**확인 수준: 1차뿐이다.** 웹 검색 7건의 결과 요약만 봤고 **원문은 하나도 새로 읽지 않았다**(PaySeqGen만 4차에서 직접 읽음). 아래 표는 대조가 아니라 대조할 목록이다.
+
+| 축 | 가장 가까운 것 (정확한 제목) | 겹침 | 다른 점 | 확인 |
+|---|---|---|---|---|
+| 자료를 만든 규칙 | "Synthesizing Credit Card Transactions" (arXiv 1910.03033) | 사기꾼을 소비자와 별도의 개체 집단으로 만든다 — 이 자료에 두 행위자 구조가 있는 이유 | 규칙 기반 시뮬레이터. 학습형 생성기의 구조가 아니다 | 검색 요약 |
+| 사기꾼만의 생성 | "Reconstructing Fraudulent Strategies in Online Payments via Interpretable Inverse Reinforcement Learning" (arXiv 2611.04819) | 사기꾼의 결제열을 사기꾼 자신의 직전 결제 기준으로 생성 | 사기만 생성. 주인의 열과 한 생성기에서 끼워 넣지 않고, 주인 쪽 기억의 오염을 다루지 않는다 | 4차에서 직접 |
+| 탐지 쪽의 두 사용자 모형 | "An Expectation Maximization Approach to Detecting Compromised Remote Access Accounts" (FLAIRS 2013) | 탈취된 계정을 두 사용자 모형으로 보고 한 사용자 모형과 가능도를 비교 | 탐지. 생성기 아님. 나이브 베이즈, 순차 기억 없음 | 검색 요약 |
+| 한 계정 뒤의 여러 사용자 | "π-Net: A Parallel Information-sharing Network for Shared-account Cross-domain Sequential Recommendations" (SIGIR 2019)와 공유 계정 순차 추천 계열 | 한 ID의 열에서 사용자별 표현을 가른다(shared-account filter unit) | 추천(다음 항목 예측). 사용자 표지가 숨어 있다. 라벨 달린 열의 생성이 아니다 | 검색 요약 |
+| 생성기가 사기 행동 구조를 잃는다는 측정 | "Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: A Benchmark on Temporal, Velocity, and Multi-Account Signals" (arXiv 2604.13125) | 생성기가 개체 안의 사기 구조를 보존하지 못함을 잰다 | 재는 것이 다르다(몰림·속도·다계정). 두 행위자의 교차 의존은 재지 않는다. 부품 제안 없음 | 2차에서 일부 직접 |
+| 화자별 상태 | 대화 모형의 화자별 순환 상태(DialogueRNN 계열) | 표지가 고르는 행위자별 상태 | 다른 분야, 인식 과제. **기억에 의한 항목이며 이번에 검색·확인하지 않았다** | 미확인 |
+
+**1차에서 찾지 못한 것**: (가) 라벨 달린 거래열의 학습형 생성기에서 기억을 행위자별로 가르는 구조, (나) "사기 행이 주인의 과거를 읽는 정도"를 다른 고객의 과거로 바꿔 넣어 재는 측정, (다) 사기 행이 들여온 것을 그 뒤 정상 행이 다시 쓰는 오염의 측정.
+
+**판단**: 대조는 **미결**이다. 기제 수준의 선행(상태가 고르는 여러 줄기의 기억, 전환 모형, 화자별 상태)은 다른 분야에 있을 것으로 본다 — 1–4차에서 매번 그랬다. 이 후보가 걸 수 있는 것은 기제의 새로움이 아니라 "자료의 성질(측정됨) → 지금 생성기들의 실패(측정됨, 세 팔 공통) → 그 자리를 고치는 부품"의 묶음이다. 그 묶음이 선행인지가 닫아야 할 질문이다.
+
+**등록 전에 닫을 것**: 전환·구간별 순차 생성기(regime-switching, segment-wise), 침입·가장(masquerade) 열의 생성, 다중 행위자 궤적 생성, 공유 계정의 생성 모형, 순차 표 생성기에서 조건 열에 따라 문맥을 가리는 구조(masked/gated context). 위 표의 검색 요약 항목은 원문으로 확인한다.
+
+**출처(검색 결과로 확인한 제목·위치)**: arXiv 1910.03033; arXiv 2611.04819; MIT Lincoln Laboratory 간행물 목록의 FLAIRS 2013 논문; SIGIR 2019 π-Net; arXiv 2604.13125.
