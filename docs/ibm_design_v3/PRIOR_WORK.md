@@ -193,3 +193,46 @@
 - Xu et al., FaultDiffusion — https://arxiv.org/abs/2511.15174
 - Lunghi et al., ADV-O 코드 — https://github.com/FaramirHurin/ADV-O
 - Sajja, Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns — https://arxiv.org/abs/2604.13125
+
+---
+
+## 추가 (2026-11-26, 3차) — 자료 특성에서 다시 세운 세 후보의 선별 검색
+
+사용자 지시(2026-11-26): 2차 뒤 "새 아이디어, 세부 아키텍처에 들어가는 나만의 아이디어를 찾아", "데이터의 특성 고려해서". 이미 있는 기제에서 고르지 않고, **이 자료에서 잰 특성 가운데 지금의 생성기가 구조상 담지 못하는 것**에서 후보 셋을 세워 "이미 있는지"를 적대적으로 찾았다(위임 3건, 약 150회 검색·열람; 이번에는 내가 원문을 직접 확인한 것이 없다 — 전부 위임 보고). 구현·학습·생성 없음, 새로움 주장 없음.
+
+| 후보 | 출발점(잰 특성) | 선별 결과 |
+|---|---|---|
+| **A. 상대방별 기억**: 고객마다 가맹점을 열쇠로 하는 기억(그 가맹점에서의 과거 금액·마지막 시각·방문 간격·횟수). 금액은 "그 열쇠의 과거 금액 그대로 / 그 수준 주변 / 새로"의 혼합으로, 다음 (시각, 가맹점)은 기억된 열쇠들의 경쟁 위험 + 새로움으로 생성. 사기 상태가 기억 사용을 바꿈 | 재방문 금액 차이 중앙값 .32(생성 1.16), 직전 가맹점 반복 .175(생성 .042), 간격 자기상관 .19(생성 .05) | **통째로는 찾지 못함.** 조각: 노드별 벡터 기억을 가진 속성 상호작용 생성기(DG-Gen, arXiv 2412.15582 — 상대방 열쇠가 아니고 복사·회상 없음, 라벨 없음), 사용자별 key–value 기억을 가진 **예측용** 점과정(MoMENt, ACM TKDD 2024 — 열쇠가 잠재 성분), **규칙으로 짠** 수취인별 금액·주기 저장소(PersonaLedger), 쌍별 Hawkes·중첩 표집(Du et al. NeurIPS 2015; SimHawNet), 쌍별 주기(Buy It Again, KDD 2018 — 순위용), 토큰의 복사/생성 혼합(Reference-Aware Language Models; COGNet). **찾지 못한 것**: 상대방을 열쇠로 한 **수치 회상**(같은 값 그대로 + 잔차 혼합), 학습형 고객별 거래 생성기 안의 열쇠 기억, 상태에 따른 기억 사용 |
+| **B. 가맹점 쪽 공유 상태**: 가맹점 × 달력 시간 상태표(어느 가맹점이 언제 사기 활성인가, 느리게 변하는 인기)를 먼저 만들고, 모든 고객의 열을 자기 문맥 + 이 공유 표에 조건부로 생성(표가 주어지면 고객끼리 조건부 독립 — 병렬 생성 유지) | 사기 가맹점의 .74가 둘 이상 고객의 사기에 등장(정상 .22), 약 190개 가맹점 풀과 특정 달에 집중, ARGN은 공유 통계를 뒤집음(.26) | **부분적으로 됨.** 조각: Fraud Detection Handbook 시뮬레이터 시나리오 2(단말기 × 28일 표로 라벨을 덧씌우는 **규칙**, 단말기 위험 특징으로 평가), DG-Gen(양 끝점에 시변 기억, 그러나 전역 단일 흐름·라벨 없음), 다중 부모 관계형 생성기(Graph-Conditional Flow Matching AAAI 2026, GRDM NeurIPS 2025, RelDiff — 공유 부모를 통한 의존은 있으나 **정적**, 시간 순서·시변 부모 상태 없음). **찾지 못한 것**: 학습·추정된 가맹점 × 시간 상태표가 독립적인 고객별 자기회귀 생성을 조건화하는 것, 사기 라벨·가맹점 위험 탐지 효용과 함께. "고객별 독립 생성이 가맹점 쪽 공유 구조를 잃는다"는 관찰은 행 독립 생성기·기기/IP에 대해서만 선행(Sajja 2604.13125의 P3과 명제 1)되고, 가맹점·달력 시간·고객별 순차 생성기에 대한 측정은 찾지 못함 |
+| **C. 자유 생성에 맞춘 사기 구간 과정** (+ 상태 기울임 출력층) | 학습 상태 분류기가 교사 강요 손실은 같으나 자유 생성에서 무너짐; 표도 사기를 1.3–1.6배 과다 생성 | **원리가 선행됨 — 후보에서 내린다.** "Rescuing neural spike train models from bad MLE"(Arribas, Zhao, Park, NeurIPS 2020): 한 걸음 우도로 맞춘 이진 사건 자기회귀 모형이 자유 생성에서 폭주 → 자유 생성 표본과의 MMD를 점수 함수 기울기로 최소화. 진단·처방이 같다. "A Distributional Approach to Controlled Text Generation"(ICLR 2021)은 자유 생성 통계의 모멘트 맞춤. 상태 기울임은 화자별 출력 편향(Michel & Neubig, ACL 2018)·DExperts·logit adjustment와 같은 구성. 대조군 주의: 한 번으로 제한한 구간 단위 갱신 모형을 보통의 우도로 맞추면 같은 통계가 구성상 나올 수 있다 |
+
+### 3차의 판단
+
+- **A와 B는 한 가지 자료 특성에서 나온다: 거래는 고객과 상대방(가맹점)을 잇는 선이다.** 지금의 순차 표 생성기(TabularARGN, REaLTabFormer, TabDiT 등)가 유지하는 상태는 고객 수준 하나뿐이다. 거래 자료에는 고객, 가맹점(여러 고객이 공유), 고객–가맹점 쌍의 세 수준이 있다. A는 쌍 수준, B는 가맹점 수준의 상태를 생성기에 넣는 것이다. 교수님이 2026-11-09에 언급한 "graph 모델링이 제대로 되어 있지 않다"와 닿는다.
+- 두 후보 모두 **조각은 선행되고 결합과 일부 요소만 찾지 못했다.** 가장 가까운 것은 DG-Gen(시변 노드 기억을 가진 속성 상호작용 생성기)과 TGN 계열의 기억, Handbook 시뮬레이터의 규칙이다. "새 기제"라고 쓸 수 없고, 쓸 수 있는 최대는 "고객별 순차 생성기에 쌍·상대방 수준 상태를 넣은 것은 읽은 범위에 없다"이다.
+- **아직 재지 않은 것이 주장보다 먼저다.** (i) 쌍별 방문 주기가 우연보다 규칙적인가, 같은 금액의 반복이 얼마나 되는가, (ii) 사기의 가맹점 × 시기 집중이 순열 귀무보다 큰가, (iii) **이 구조를 볼 수 있는 탐지기 특징(가맹점 위험, 그 가맹점에서의 자기 금액 대비)을 넣으면 실제 자료의 상한이 오르는가** — 오르지 않으면 과제와 무관한 구조이고 성능으로 보일 수 없다, (iv) 기존 생성물이 이 구조에서 얼마나 틀리는가.
+- 실제 자료 근거(위임): 단말기 위험 특징이 실제 Worldline 자료의 얕은 결정 나무에서 주된 사기 분기(Fraud Detection Handbook), 실제 10억 건 규모 자료의 단말기 × 주 단위 침해 지점 탐지(BreachRadar, arXiv 2009.11751 — 카드가 털린 곳이지 사기가 난 곳이 아님), 반복 구매 주기(Buy It Again, 실제 Amazon 자료). IBM 자료의 가맹점 쪽 집중은 시뮬레이터의 사기꾼 개체에서 나오므로 일반 주장에는 실제 자료가 필요하다. Sparkov에는 가맹점 습관도 가맹점 쪽 사기 집중도 없다.
+- 주의(위임 보고의 지적, 타당함): "독립 생성으로는 **불가능**하다"는 과하다. 가맹점 ID와 절대 날짜를 열로 가진 고객별 모형은 고정된 가맹점–날짜 사기 패턴을 가중치로 외울 수 있다. 독립 생성이 엄밀히 잃는 것은 **새로 뽑은 공유 잠재 상태**다. 가맹점 × 기간 특징만 더한 대조군이 있어야 둘을 가른다.
+
+### 3차의 미해결
+
+- 전부 위임 보고이며 원문 대조를 하지 않았다. 후보를 등록하기 전에 DG-Gen, MoMENt, Arribas et al., Handbook 시뮬레이터 본문을 직접 확인한다.
+- 미독·초록 수준: SLRC, ReCODE, HALO, PromptEHR, JODIE·DyRep·TGN 원문, "Generating Synthetic Financial Real-Time Payment Data Via Graph and Sequence Models"(ICDMW 2025, 비공개), APATE, Deep Factors, Dynamic Poisson Factorization, MOSTLY AI의 비문맥 외래 키 모형(문서 접근 실패).
+- 특허·산업체 시스템은 보지 않았다. 계정–가맹점별 다음 날짜·금액 규칙은 특허에 있다고 보고됨.
+
+### 출처 (3차)
+
+- Hosseini et al., A Deep Probabilistic Framework for Continuous Time Dynamic Graph Generation (DG-Gen) — https://arxiv.org/abs/2412.15582
+- Sahebi et al., MoMENt (ACM TKDD 2024) — https://doi.org/10.1145/3649504
+- Bhagat et al., Buy It Again: Modeling Repeat Purchase Recommendations (KDD 2018) — https://doi.org/10.1145/3219819.3219891
+- Du et al., Time-Sensitive Recommendation From Recurrent User Activities (NeurIPS 2015)
+- Perez et al., SimHawNet — https://arxiv.org/abs/2203.07260
+- Yang et al., Reference-Aware Language Models — https://arxiv.org/abs/1611.01628
+- Scassola et al., Graph-Conditional Flow Matching for Relational Data Generation — https://arxiv.org/abs/2505.15668
+- Ketata et al., Joint Relational Database Generation via Graph-Conditional Diffusion Models — https://arxiv.org/abs/2505.16527
+- Araujo et al., BreachRadar: Automatic Detection of Points-of-Compromise — https://arxiv.org/abs/2009.11751
+- Fraud Detection Handbook — https://fraud-detection-handbook.github.io/fraud-detection-handbook/
+- Arribas, Zhao, Park, Rescuing neural spike train models from bad MLE (NeurIPS 2020) — https://arxiv.org/abs/2010.12362
+- Khalifa et al., A Distributional Approach to Controlled Text Generation — https://arxiv.org/abs/2012.11635
+- Michel, Neubig, Extreme Adaptation for Personalized Neural Machine Translation — https://arxiv.org/abs/1805.01817
+- Liu et al., DExperts — https://arxiv.org/abs/2105.03023
