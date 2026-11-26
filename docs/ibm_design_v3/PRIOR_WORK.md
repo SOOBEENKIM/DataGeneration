@@ -236,3 +236,35 @@
 - Khalifa et al., A Distributional Approach to Controlled Text Generation — https://arxiv.org/abs/2012.11635
 - Michel, Neubig, Extreme Adaptation for Personalized Neural Machine Translation — https://arxiv.org/abs/1805.01817
 - Liu et al., DExperts — https://arxiv.org/abs/2105.03023
+
+---
+
+## 추가 (2026-11-26, 4차) — 후보 "위반 패턴 생성"의 대조
+
+사용자: 3차 뒤 "내가 분명 새 아이디어 생각해내라고 하지 않았니" → 후보를 새로 제안했다: 고객·가맹점·쌍의 **규칙(불변식)**을 두고, 행을 만들 때 먼저 "어느 규칙을 지키고 어느 규칙을 깨는가"(위반 패턴)를 상태에 조건부로 뽑은 뒤 지킴/깸 가지로 값을 만든다. 사기 상태는 위반 패턴의 분포를 통해서만 출력에 작용한다. 지시: "이 아이디어로 문헌 대조랑 위반 조합 측정 시작해. 그러고 나서 판단할게." 측정은 [ibm_violation_profile_v1](../ibm_violation_profile_v1/RESULTS.md).
+읽은 방법: 위임 선별 2건(약 95회 검색·열람). **직접 확인**: "Reconstructing Fraudulent Strategies in Online Payments via Interpretable Inverse Reinforcement Learning"의 초록·서론·3.1–3.3절.
+
+| 선행 | 수준 | 하는 것 | 후보와 겹치는 것 | 남는 차이 |
+|---|---|---|---|---|
+| **"Reconstructing Fraudulent Strategies in Online Payments via Interpretable Inverse Reinforcement Learning"** (PaySeqGen; He et al., arXiv 2611.04819, 2026-11-03, 발표처 없음) | 직접 | 사기꾼의 결제열 생성(Ant International 실제 자료). 연속한 두 결제 사이의 **결합 변화** δ = (카드: 유지/예전 것으로 복귀/새것, 기기: 같은 셋, 결제 문맥: 유지/교체, Δlog 금액, Δ간격)를 사기 시연에서 뽑아 후보 행동을 만든다. 본문: 이 성분들은 같은 결제 쌍에서 뽑아 "sampled jointly to preserve co-occurring behavioral changes". 후보 가운데 선택은 역강화학습으로 배운 보상 정책. 평가는 탐지기 증강과 온라인 A/B | 사기 자료에서 배운, 여러 필드에 걸친 유지/전환 **결합 패턴**을 사기 열 생성기 안에서 쓰고 탐지 효용으로 평가 | 기준이 **직전 결제·궤적**(사기꾼 자신의 흐름)이지 피해 고객·가맹점의 규칙이 아니다. 사기 궤적만 생성(정상 상태 없음 → 상태 조건 대비 없음). 패턴은 후보 제안이고 최종 선택은 보상 정책. 비모수 재표집 |
+| "Solving the Class Imbalance Problem Using a Counterfactual Method for Data Augmentation" (CFA; Temraz & Keane, Machine Learning with Applications 2022) | 위임 | 다수 표본과 최대 두 특징만 다른 소수 표본의 쌍에서 "달라지는 특징 집합"을 가져와, 다른 다수 표본의 그 특징만 바꿔 소수 표본을 합성 | 드문 클래스 = 정상 표본에서 자료가 정한 소수 특징만 바꾼 것 | "지킴"이 이웃 표본과 같음이지 개체의 규칙이 아니다. 명시적 패턴 분포 없음, 독립 행, 과표집 전용 |
+| 기록 연결의 hit–miss 모형(Copas & Hilton 1990; Steorts et al., JASA 2016)과 Fellegi–Sunter의 일치 패턴 모형 | 위임·초록 | 필드마다 "개체의 값 그대로 / 다른 데서 뽑음"의 지시자; 클래스(일치/불일치)별 필드 일치 패턴의 분포 | 필드별 지킴/깸 가지와 클래스 조건부 패턴 분포가 각각 있다 | 둘을 합친 전방 생성기가 아니다. 순차·드문 클래스 합성 없음 |
+| "HoloDetect: Few-Shot Learning for Error Detection" (SIGMOD 2019) | 위임 | 깨끗한 값에 가하는 변형의 분포를 소수의 오류 예시에서 배워 오류를 합성, 탐지기 학습에 사용 | "드문 나쁜 사례가 깨끗한 것에서 어떻게 벗어나는지를 배워 생성"과 표본 효율 논리 | 셀 단위 문자열 편집, 필드 간 결합 패턴 없음, 개체·순서 없음 |
+| Fraud Detection Handbook 시나리오 3, ADV-O | 위임 | 피해 고객 기준의 이탈을 규칙으로(금액 ×5) / 앞 사기에서 뒤 사기를 회귀 | 피해자 기준 이탈 | 손으로 정한 규칙 하나, 결합 없음 |
+
+판정: **부분적으로 됨.** "여러 필드의 유지/전환을 결합해 사기 자료에서 배우고 사기 열 생성에 쓴다"는 PaySeqGen이 3주 전에 했다. 읽은 범위에서 찾지 못한 것은 (i) 기준을 **피해 고객·가맹점의 규칙**에 두는 것, (ii) 정상과 사기를 한 생성기에서 만들며 상태가 **패턴 분포를 통해서만** 작용하는 것, (iii) 표 생성기에서 **클래스에 따라 깨지는 함수 종속**을 모형화한 것. 새 기제라고 쓸 수 없고, 심사자가 요구할 기준선은 PaySeqGen(코드 공개 여부 미확인, 사기 전용이라 재구현 필요)과 CFA다. 또한 Sajja(2604.13125)의 규칙 평가는 규칙별 주변 발동률만 재고 **결합 발동은 재지 않는다**(위임).
+
+측정이 문헌 판단에 더한 것([결과](../ibm_violation_profile_v1/RESULTS.md)): 이 자료에서 사기 행의 위반은 **규칙별로 거의 독립**이어서(독립 모형과의 TV .10–.11이 바닥 .09 수준) "결합 패턴"이라는 요소가 필요하지 않고, 사기의 표지는 사실상 채널 규칙 하나이며, 채택 스택 `RA`가 패턴 분포를 이미 바닥 범위로 맞춘다. 따라서 이 후보는 **IBM 자료에서 성능을 더 올릴 근거가 없다.** 남는 쓸모는 지금 스택을 한 문장으로 설명하는 틀과 생성물의 척도다.
+
+### 4차의 미해결
+
+- PaySeqGen의 부록(공개 자료 실험), 코드 공개 여부, 인용된 Lunghi et al.(2026)의 강화학습 사기 열 생성은 읽지 않았다.
+- 미독·초록 수준: Fellegi–Sunter 원문, BART, Stoian et al.(ICLR 2024), AnomalyDiffusion, Fawcett & Provost(1997), CardSim. 찾지 않은 갈래: 인과의 sparse mechanism shift, 결측 패턴 혼합 모형, 침입 탐지 자료 생성.
+
+### 출처 (4차)
+
+- He et al., Reconstructing Fraudulent Strategies in Online Payments via Interpretable Inverse Reinforcement Learning — https://arxiv.org/abs/2611.04819
+- Temraz, Keane, Solving the Class Imbalance Problem Using a Counterfactual Method for Data Augmentation — https://arxiv.org/abs/2111.03516
+- Steorts, Hall, Fienberg, A Bayesian Approach to Graphical Record Linkage and De-duplication — https://arxiv.org/abs/1312.4645
+- Heidari et al., HoloDetect: Few-Shot Learning for Error Detection — https://arxiv.org/abs/1904.02285
+- Adams et al., Individualised Counterfactual Examples Using Conformal Prediction Intervals — https://arxiv.org/abs/2505.22326
