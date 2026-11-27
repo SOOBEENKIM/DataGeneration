@@ -1,0 +1,20 @@
+{
+ "source": "/home/ssd-990/soobeenkim/cof-seqgen-0707-2119-Version3-complete/research-argn-state-first/artifacts/aml_world_v1/raw/HI-Small_Trans.csv",
+ "source_sha256": "b19d39f515523373f991b689c07e11e7b0b95c17a2c27a87d91584ae16c5b040",
+ "source_bytes": 475664283,
+ "protocol_sha256": "12c38da6a67872523896737a73ec45d792acf5a1372f208dd29de0d5070745e4",
+ "script_sha256": "2a252362b2007fcee0b68b43e64450309150ccb060c9df59a0b70a22e8844bd1",
+ "fraud_utility_sha256": "f6bbbf9cc3875ce6b52a156a7ab6d6b0bbeb7b9e48a1c721bc06acf22720bed9",
+ "seeds": [
+  20261130,
+  20261131,
+  20261132
+ ],
+ "split": [
+  0.6,
+  0.8
+ ],
+ "test_period_used": false,
+ "seconds": 622,
+ "created_utc": "2026-11-27T11:55:48Z"
+}
