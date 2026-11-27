@@ -1296,3 +1296,13 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - 받치지 못하는 것: 실제 자료에서 구간이 끝나는 것은 탐지 체계가 카드를 막기 때문이어서 상태 과정이 그 은행의 체계에 의존한다; 순차 생성기가 드문 상태를 쓰지 않는다는 진단은 실제 자료에서 잰 적이 없다; 근거가 유럽 자료와 IEEE-CIS에 한정.
 - 읽지 못한 것: "An Adversary Model of Fraudsters' Behavior to Improve Oversampling in Credit Card Fraud Detection"(IEEE Access 2023), "Sequence Classification for Credit-Card Fraud Detection"와 Jurgovsky 박사논문, Dal Pozzolo et al.(TNNLS), APATE.
 판단: 재검토 문서의 약점 2("성질의 실제 근거가 간접적")는 구간과 분포 차이에 대해 **원문으로 확인된 직접 근거**로 올린다. 쓸 수 있는 문장은 "실제 카드 자료에서 사기는 드물고, 한 카드에서 짧은 시간에 연달아 일어나며, 전자상거래에 치우쳐 있다고 보고돼 있고, 두 공개 시뮬레이터 자료는 같은 모습을 갖는다"까지다. "실제 자료에서 부품이 작동한다"는 쓸 수 없다.
+
+
+### 사용자가 제공한 원문 네 편의 확인(contribution_review_v1 추가) — 2026-11-27 (문헌 작업만; 학습·생성·평가 0, test 미열람)
+
+사용자 지시(2026-11-27): 읽지 못했던 네 편을 기관 접속으로 받아 주고 "꼼꼼하게 읽어보고 다시 말해줘, 그 다음은 어떻게 해야 하는지". 네 편 모두 해당 논문이 맞았다. [근거표의 추가 절](contribution_review_v1/REAL_EVIDENCE.md), [재검토 5절](contribution_review_v1/REVIEW.md). PDF는 저장소에 넣지 않는다.
+- "Sequence classification for credit-card fraud detection": 탈취된 계정에 사기 거래가 **평균 약 4건**; 사기 비율 전자상거래 0.42% 대 대면 0.05%.
+- "Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy": 사기 거래 수 > 사기 카드 수; 확인된 카드는 즉시 막힘; 라벨이 경보–조사원 고리로 생김.
+- "APATE: …": 카드가 도난되면 여러 사기에 쓰이고, 취약한 가맹점이 있으며, 카드 소지자–가맹점 그물 특징으로 AUC +5%(.987).
+- "An Adversary Model of Fraudsters' Behavior to Improve Oversampling in Credit Card Fraud Detection": **실제 자료에서 카드 주인의 직전 정상 거래로는 첫 사기를 예측하지 못하고, 같은 카드의 연속 사기 사이에는 뚜렷한 의존이 있다.** 사기 열을 시계열로 생성해 과표집에 쓴다.
+판단: (1) 부품 S의 성질(드묾·구간·분포 차이)은 실제 자료 근거가 원문으로 확인됐다 — 재검토의 약점 2를 "두 자료 모두 시뮬레이터; 성질 자체는 실제 자료에서 직접 보고됨"으로 고친다. (2) ibm_actor_split_v1에서 "시뮬레이터 규칙일 수 있다"고 남긴 성질(사기 행이 주인의 이력에 기대지 않음)에 실제 자료 쪽 첫 근거가 생겼다(온라인·국제 거래, 특징 셋이라는 한계; 저자들도 증명은 아니라고 적음). 그 후보를 내린 다른 이유(효용 이득 미확인, 끼워 넣기 대안)는 그대로이며 다시 여는 결정은 하지 않았다. (3) **같은 분야의 가장 가까운 선행으로 위 IEEE Access 2023 논문을 더한다** — 사기를 앞선 사기에 조건부인 자기 과정으로 생성(사기만, 과표집). "사기를 자기 과정으로 본 것이 처음"이라는 말은 쓸 수 없다. 코드가 공개돼 있어 비교 대상 후보다. 다음은 비교 대상 조사(사용자 결정 대기).
