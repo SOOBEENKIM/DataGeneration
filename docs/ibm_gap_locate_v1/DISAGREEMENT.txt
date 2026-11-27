@@ -1,0 +1,134 @@
+===== view reg: fraud rows the real-trained detector alerts on and the RA-trained one does not, against those both alert on
+real_only: 54 rows, both: 386 rows
+  seen_merchants_5       real_only     4.500  both     3.174  d = +1.10
+  mean_log_amount_5      real_only     3.149  both     3.750  d = -0.82
+  seen_merchant          real_only     0.815  both     0.440  d = +0.75
+  cat_4722               real_only     0.074  both     0.005  d = +0.59
+  cat_4899               real_only     0.037  both     0.000  d = +0.55
+  log_amount_lag3        real_only     2.973  both     3.778  d = -0.54
+  cat_4829               real_only     0.000  both     0.122  d = -0.39
+  log_amount_lag2        real_only     3.211  both     3.789  d = -0.39
+  log_amount_lag1        real_only     3.300  both     3.827  d = -0.34
+  cat_5300               real_only     0.000  both     0.088  d = -0.33
+  tree (1 = real_only; missing values shown as -1):
+    |--- seen_merchants_5 <= 3.50
+    |   |--- log_position <= 7.29
+    |   |   |--- mean_log_amount_5 <= 2.83
+    |   |   |   |--- class: 0
+    |   |   |--- mean_log_amount_5 >  2.83
+    |   |   |   |--- class: 0
+    |   |--- log_position >  7.29
+    |   |   |--- class: 1
+    |--- seen_merchants_5 >  3.50
+    |   |--- mo_log_cnt <= 7.64
+    |   |   |--- seen_merchant <= 0.50
+    |   |   |   |--- class: 0
+    |   |   |--- seen_merchant >  0.50
+    |   |   |   |--- class: 1
+    |   |--- mo_log_cnt >  7.64
+    |   |   |--- cat_5300 <= 0.50
+    |   |   |   |--- class: 0
+    |   |   |--- cat_5300 >  0.50
+    |   |   |   |--- class: 0
+===== view reg: normal rows only the RA-trained detector alerts on, against normal rows only the real-trained one alerts on
+RA_only_alarm: 1290 rows, real_only_alarm: 1243 rows
+  seen_merchants_5       RA_only_alarm     2.484  real_only_alarm     4.354  d = -1.38
+  seen_merchant          RA_only_alarm     0.127  real_only_alarm     0.570  d = -0.93
+  chan_Online Transaction RA_only_alarm     0.342  real_only_alarm     0.700  d = -0.72
+  chan_Swipe Transaction RA_only_alarm     0.658  real_only_alarm     0.300  d = +0.72
+  log_position           RA_only_alarm     5.959  real_only_alarm     6.555  d = -0.62
+  mo_log_cust            RA_only_alarm     2.565  real_only_alarm     3.526  d = -0.51
+  mo_log_fcust           RA_only_alarm     0.040  real_only_alarm     0.218  d = -0.48
+  mo_log_fraud           RA_only_alarm     0.051  real_only_alarm     0.241  d = -0.45
+  mo_recent_share        RA_only_alarm     0.084  real_only_alarm     0.034  d = +0.40
+  cat_5311               RA_only_alarm     0.103  real_only_alarm     0.255  d = -0.40
+  tree (1 = RA_only_alarm; missing values shown as -1):
+    |--- seen_merchants_5 <= 3.50
+    |   |--- seen_merchants_5 <= 2.50
+    |   |   |--- log_position <= 6.19
+    |   |   |   |--- class: 1
+    |   |   |--- log_position >  6.19
+    |   |   |   |--- class: 1
+    |   |--- seen_merchants_5 >  2.50
+    |   |   |--- seen_merchant <= 0.50
+    |   |   |   |--- class: 1
+    |   |   |--- seen_merchant >  0.50
+    |   |   |   |--- class: 0
+    |--- seen_merchants_5 >  3.50
+    |   |--- log_position <= 5.46
+    |   |   |--- mean_log_amount_5 <= 3.13
+    |   |   |   |--- class: 0
+    |   |   |--- mean_log_amount_5 >  3.13
+    |   |   |   |--- class: 1
+    |   |--- log_position >  5.46
+    |   |   |--- seen_merchant <= 0.50
+    |   |   |   |--- class: 0
+    |   |   |--- seen_merchant >  0.50
+    |   |   |   |--- class: 0
+===== view e1: fraud rows the real-trained detector alerts on and the RA-trained one does not, against those both alert on
+real_only: 30 rows, both: 435 rows
+  mo_chan_share          real_only     1.000  both     0.181  d = +2.01
+  chan_Swipe Transaction real_only     0.500  both     0.074  d = +1.41
+  chan_Online Transaction real_only     0.500  both     0.926  d = -1.41
+  cat_5812               real_only     0.100  both     0.002  d = +1.06
+  mo_log_cust            real_only     2.532  both     3.928  d = -0.98
+  mo_fraud_rate          real_only     0.192  both     0.040  d = +0.94
+  mo_log_cnt             real_only     3.277  both     5.519  d = -0.93
+  cat_4121               real_only     0.100  both     0.005  d = +0.93
+  mo_log_recent7         real_only     0.999  both     2.316  d = -0.77
+  seen_merchants_5       real_only     4.200  both     3.326  d = +0.72
+  tree (1 = real_only; missing values shown as -1):
+    |--- mo_chan_share <= 0.55
+    |   |--- chan_Online Transaction <= 0.50
+    |   |   |--- seen_merchants_5 <= 3.50
+    |   |   |   |--- class: 0
+    |   |   |--- seen_merchants_5 >  3.50
+    |   |   |   |--- class: 1
+    |   |--- chan_Online Transaction >  0.50
+    |   |   |--- mo_log_fraud <= 0.35
+    |   |   |   |--- class: 0
+    |   |   |--- mo_log_fraud >  0.35
+    |   |   |   |--- class: 0
+    |--- mo_chan_share >  0.55
+    |   |--- mean_log_amount_5 <= 4.16
+    |   |   |--- log_amount_lag1 <= 4.71
+    |   |   |   |--- class: 1
+    |   |   |--- log_amount_lag1 >  4.71
+    |   |   |   |--- class: 0
+    |   |--- mean_log_amount_5 >  4.16
+    |   |   |--- mo_recent_share <= 0.01
+    |   |   |   |--- class: 0
+    |   |   |--- mo_recent_share >  0.01
+    |   |   |   |--- class: 0
+===== view e1: normal rows only the RA-trained detector alerts on, against normal rows only the real-trained one alerts on
+RA_only_alarm: 1564 rows, real_only_alarm: 1536 rows
+  seen_merchants_5       RA_only_alarm     2.802  real_only_alarm     4.177  d = -1.06
+  mo_log_recent7         RA_only_alarm     1.975  real_only_alarm     0.918  d = +0.72
+  chan_Online Transaction RA_only_alarm     0.214  real_only_alarm     0.493  d = -0.58
+  chan_Swipe Transaction RA_only_alarm     0.786  real_only_alarm     0.507  d = +0.58
+  mo_amount_dev          RA_only_alarm     0.723  real_only_alarm    -0.177  d = +0.53
+  mo_recent_share        RA_only_alarm     0.073  real_only_alarm     0.018  d = +0.52
+  seen_merchant          RA_only_alarm     0.143  real_only_alarm     0.368  d = -0.52
+  mo_log_cnt             RA_only_alarm     4.310  real_only_alarm     3.057  d = +0.47
+  log_position           RA_only_alarm     6.089  real_only_alarm     6.489  d = -0.43
+  gap_vs_med20           RA_only_alarm    -0.569  real_only_alarm    -1.278  d = +0.37
+  tree (1 = RA_only_alarm; missing values shown as -1):
+    |--- seen_merchants_5 <= 3.50
+    |   |--- mo_fraud_rate <= 0.02
+    |   |   |--- seen_merchants_5 <= 2.50
+    |   |   |   |--- class: 1
+    |   |   |--- seen_merchants_5 >  2.50
+    |   |   |   |--- class: 1
+    |   |--- mo_fraud_rate >  0.02
+    |   |   |--- class: 0
+    |--- seen_merchants_5 >  3.50
+    |   |--- mo_amount_dev <= 1.56
+    |   |   |--- mo_recent_share <= 0.05
+    |   |   |   |--- class: 0
+    |   |   |--- mo_recent_share >  0.05
+    |   |   |   |--- class: 1
+    |   |--- mo_amount_dev >  1.56
+    |   |   |--- chan_Online Transaction <= 0.50
+    |   |   |   |--- class: 1
+    |   |   |--- chan_Online Transaction >  0.50
+    |   |   |   |--- class: 1
