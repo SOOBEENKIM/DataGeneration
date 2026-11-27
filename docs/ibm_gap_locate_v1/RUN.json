@@ -1,0 +1,46 @@
+{
+ "sources": {
+  "train": "/home/ssd-990/soobeenkim/cof-seqgen-0707-2119-Version3-complete/research-argn-state-first/artifacts/ibm_tabformer_v1/prepared/train.parquet",
+  "dev": "/home/ssd-990/soobeenkim/cof-seqgen-0707-2119-Version3-complete/research-argn-state-first/artifacts/ibm_tabformer_v1/prepared/validation.parquet"
+ },
+ "source_sha256": {
+  "train": "063a1c0f4c30806e5f7254e75b426c75b368be589dd15be047321572747ab719",
+  "dev": "00e2ee35671c6ceee60c2b98fd4742d06ac67665555ca0f5d492715d221210ea"
+ },
+ "protocol_sha256": "7e8f3d84a6610099b8891d06c637a8e4b7e7834881a0c26df0f311f3497d46c1",
+ "script_sha256": "76c103bdccae6c5f7e0d43fd5cbe657c0e2f50a3b530df836e19f42758ce386e",
+ "counterparty_script_sha256": "3e4d742e4361702f12ec87bae75c3483fa48d9aa27fc8775e33980504c84f7a3",
+ "fraud_utility_sha256": "f6bbbf9cc3875ce6b52a156a7ab6d6b0bbeb7b9e48a1c721bc06acf22720bed9",
+ "seed": 20261129,
+ "draws": 24,
+ "generations": [
+  "RA_20261108/generated_validation_20261100.parquet",
+  "RA_20261108/generated_validation_20261101.parquet",
+  "RA_20261108/generated_validation_20261102.parquet",
+  "RA_20261108/generated_validation_20261103.parquet",
+  "RA_20261108/generated_validation_20261200.parquet",
+  "RA_20261108/generated_validation_20261201.parquet",
+  "RA_20261108/generated_validation_20261202.parquet",
+  "RA_20261108/generated_validation_20261203.parquet",
+  "RA_20261108/generated_validation_20261204.parquet",
+  "RA_20261108/generated_validation_20261205.parquet",
+  "RA_20261108/generated_validation_20261206.parquet",
+  "RA_20261108/generated_validation_20261207.parquet",
+  "RA_20261109/generated_validation_20261110.parquet",
+  "RA_20261109/generated_validation_20261111.parquet",
+  "RA_20261109/generated_validation_20261112.parquet",
+  "RA_20261109/generated_validation_20261113.parquet",
+  "RA_20261109/generated_validation_20261300.parquet",
+  "RA_20261109/generated_validation_20261301.parquet",
+  "RA_20261109/generated_validation_20261302.parquet",
+  "RA_20261109/generated_validation_20261303.parquet",
+  "RA_20261109/generated_validation_20261304.parquet",
+  "RA_20261109/generated_validation_20261305.parquet",
+  "RA_20261109/generated_validation_20261306.parquet",
+  "RA_20261109/generated_validation_20261307.parquet"
+ ],
+ "jobs": 6,
+ "test_read": false,
+ "seconds": 2774,
+ "created_utc": "2026-11-27T09:32:16Z"
+}
