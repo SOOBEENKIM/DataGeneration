@@ -53,3 +53,30 @@
 - Bahnsen et al., Feature engineering strategies for credit card fraud detection — Expert Systems with Applications 51 (2016), 저자 공개본
 - Dal Pozzolo, Adaptive Machine Learning for Credit Card Fraud Detection — ULB 박사논문(2015), 저자 공개본
 - Sajja, Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: … — arXiv 2604.13125
+
+## 추가 (2026-11-27, 같은 날) — 사용자가 원문 네 편을 제공해 읽음
+
+위 "읽지 못한 것"의 네 편을 사용자가 기관 접속으로 받아 주었다. 네 편 모두 해당 논문이 맞다. 본문을 직접 읽었다 — "An Adversary Model of Fraudsters' Behavior…"는 본문 전체, "Sequence classification for credit-card fraud detection"은 서론·방법·자료·결과, 나머지 둘은 자료·결과·결론과 관련 대목. Jurgovsky의 박사논문만 여전히 읽지 못했다. 논문 PDF는 저장소에 넣지 않는다.
+
+| 논문 (정확한 제목) | 자료 | 원문에서 확인한 것 |
+|---|---|---|
+| "An Adversary Model of Fraudsters' Behavior to Improve Oversampling in Credit Card Fraud Detection" (IEEE Access 2023) | Worldline 실제 거래 — 2018년 5–9월의 온라인·국제 거래 6천만 건 이상(실험은 2천만 건 이상). 특징은 금액과 단말기 관련 둘로 줄였다 | (1) **카드 주인의 직전 정상 거래에서 첫 사기 거래를 예측하지 못한다**(결정계수가 0보다 조금 큰 정도). 저자들의 해석: 카드를 훔치거나 복제한 사람은 그 카드의 거래 이력을 알 수 없을 것이다. 다만 "사기꾼이 카드에 맞추지 않는다는 증명은 아니고, 우리 자료에서 그런 단서를 얻지 못했다"고 적는다. (2) **같은 카드의 연속한 사기 거래 사이에는 뚜렷한 의존이 있다** — 단말기 쪽 특징에서 규칙성이 크고 금액에서는 약하다. (3) 그래서 한 카드의 사기 열을 시계열로 보고(회귀 모형, TimeGAN) 인공 사기를 만들어 실제 자료에 더하는 과표집을 제안하고, SMOTE·CTGAN 등과 비교한다. 표 1–3의 수치는 그림이어서 추출하지 못했다 |
+| "Sequence classification for credit-card fraud detection" (Expert Systems with Applications 2018) | Worldline 실제 거래, 2015년 3–5월 | (1) **탈취된 계정에는 사기 거래가 평균 약 4건 있다**(저자들의 통계 분석). (2) test 구간의 사기 비율: 전자상거래 0.42%, 대면 0.05% — 대면이 한 자릿수 낮다. (3) 사기는 거래 자체만이 아니라 그 맥락, 곧 계정과 가맹점의 성질이라고 적는다. (4) 거래 이력을 쓰면 대면 거래에서는 탐지가 오르고 전자상거래에서는 오르지 않는다. 집계 특징은 둘 다 올린다. (5) 날마다 사기 밀도가 크게 달라진다 |
+| "Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy" (IEEE TNNLS 2018) | 유럽 카드의 전자상거래 7,500만 건 이상(3년) | 사기 약 0.2%. **사기 거래 수가 사기 카드 수보다 많다 — 한 카드에서 사기가 여러 번 일어나는 경우가 있다.** 사기가 확인된 카드는 즉시 막히고, 조사원은 그 카드의 최근 거래를 모두 확인한다. 라벨은 경보 → 조사원 확인의 고리로 생긴다(라벨 과정이 탐지 체계에 의존) |
+| "APATE: A novel approach for automated credit card transaction fraud detection using network-based extensions" (Decision Support Systems 2015) | Worldline 벨기에, 약 330만 건, 사기 4.8만 건(1% 미만) | "카드가 도난되면 여러 사기 거래에 쓰인다", "사기에 더 취약한 가맹점이 있다"를 사기의 성질로 든다. 지역별 사기 비율: 벨기에 0.05%, 유럽연합 0.45%, 그 밖 5.36%. **카드 소지자–가맹점 그물에서 뽑은 특징을 더하면 AUC가 5% 올라 .987이 된다.** 사기에서는 아주 짧은 시간에 여러 거래가 일어나고 누적 금액이 크다고 적는다 |
+
+### 이 네 편으로 바뀌는 것
+
+- **구간(ㄴ)의 근거가 한 겹 더 단단해졌다**: 탈취된 계정당 사기 평균 약 4건(Jurgovsky 2018), 사기 거래 수 > 사기 카드 수(Dal Pozzolo 2018), 연속 사기 사이의 의존(Lunghi 2023). 앞의 AISTATS 2022 측정과 합치면 서로 다른 해·다른 표본의 실제 자료 넷이 같은 것을 말한다.
+- **새로 확인된 실제 근거 — 사기 거래는 카드 주인의 이력에 기대지 않는다**(Lunghi 2023). 이것은 ibm_actor_split_v1이 IBM 자료에서 잰 것(사기 행이 주인의 과거에 기대는 정도가 정상 행의 1–2%)과 같은 방향이고, 그때 "시뮬레이터의 규칙일 뿐일 수 있다"고 남긴 한계에 대한 **실제 자료 쪽의 첫 근거**다. 한계: 온라인·국제 거래, 특징 셋, 저자들 스스로 증명은 아니라고 적음. 부품 S의 "사기 전용 출력층을 카드 주인의 문맥을 바꿔 넣어 학습한다"는 선택을 실제 자료가 받친다.
+- **분포 차이(ㄷ)**: 전자상거래 대 대면(8배), 지역(벨기에 대 그 밖 100배)에서도 확인.
+- **가맹점 쪽 구조가 탐지에 쓰인다는 것도 실제 자료에서 보고돼 있다**(APATE: 그물 특징으로 AUC +5%). ibm_counterparty_v1의 K1(가맹점 쪽 보기가 실제 상한을 올린다)과 같은 방향이다. 그 방향을 내린 이유(채택 스택이 이미 담고 있음)는 그대로다.
+- **부품 S의 가장 가까운 선행이 하나 더 생겼다**: Lunghi 2023은 "사기를 시간에 의존하는 과정으로 모형화하고, 앞선 사기에 조건부로 뒤 사기를 생성한다". 겹침 — 사기 상태가 정상과 다른 자기 과정을 갖는다는 생각, 생성한 사기를 탐지에 쓰는 것. 다른 점 — 그 논문은 **사기만** 만들어 실제 자료에 더한다(과표집). 어느 카드에서 언제 사기가 시작되고 끝나는지(상태 과정)와 정상 거래를 만들지 않고, 합성 자료만으로 학습하는 평가가 아니며, 기존 순차 생성기가 왜 실패하는지의 진단이 없다. **관련 연구에서 가장 가까운 선행으로 인용해야 하고, "사기를 자기 과정으로 본 것이 처음"이라는 말은 쓸 수 없다**(그 논문이 2023년에 "사기꾼 행동의 첫 정량 모형"을 내세운다). 코드가 공개돼 있어 비교 대상 후보다.
+
+### 판단의 갱신
+
+- 논문에서 쓸 수 있는 문장이 넓어졌다: "실제 카드 자료에서 사기는 드물고(0.025–0.5%), 탈취된 한 계정에서 평균 약 4건이 짧은 시간에 연달아 일어나며, 뒤 사기는 앞 사기에 의존하지만 카드 주인의 이력에는 기대지 않는 것으로 보고돼 있고, 전자상거래·해외 거래에 치우쳐 있다."
+- 여전히 쓸 수 없는 문장: "실제 자료에서 이 부품이 작동한다", "순차 생성기가 드문 상태를 쓰지 않는다는 것이 실제 자료에서 확인됐다".
+- 여전히 읽지 못한 것: Jurgovsky의 박사논문(위 2018년 논문으로 대신함).
+
+출처(사용자 제공 원문): Lunghi, Paldino, Caelen, Bontempi — IEEE Access 11 (2023) 136666–136679; Jurgovsky et al. — Expert Systems with Applications 100 (2018) 234–245; Dal Pozzolo et al. — IEEE TNNLS 29(8) (2018) 3784–3797; Van Vlasselaer et al. — Decision Support Systems 75 (2015) 38–48.
