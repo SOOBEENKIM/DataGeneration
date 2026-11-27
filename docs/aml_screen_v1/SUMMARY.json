@@ -1,0 +1,50 @@
+{
+ "facts": {
+  "rows_total": 5078345,
+  "rows_used": 4062463,
+  "rows_train": 3046861,
+  "rows_dev": 1015602,
+  "days_used": 7.674305555555556,
+  "sender_accounts": 494882,
+  "laundering_train": 2297,
+  "laundering_dev": 1082,
+  "laundering_rate_used": 0.0008317614215809473,
+  "rows_per_sender": {
+   "median": 2.0,
+   "p90": 23.0,
+   "p99": 73.0,
+   "max": 132587.0
+  },
+  "senders_with_long_sequence": 0.11703193892685529,
+  "rows_in_long_sequences": 0.6669375204155705,
+  "laundering_rows_in_long_sequences": 0.39035217519976323,
+  "laundering_senders": 2286,
+  "laundering_rows_per_laundering_sender_median": 1.0
+ },
+ "view_auprc_mean": {
+  "v0": 0.06453504543977052,
+  "v1": 0.5427309994957616,
+  "v2": 0.5601181733890899,
+  "v3": 0.6064070164536383
+ },
+ "view_recall_top1_mean": {
+  "v0": 0.41250770178681456,
+  "v1": 0.7033271719038817,
+  "v2": 0.7446087492298213,
+  "v3": 0.7732593961799137
+ },
+ "gain_v1_over_v0": 0.47819595405599113,
+ "gain_v2_over_v1": 0.017387173893328223,
+ "gain_v3_over_v2": 0.04628884306454839,
+ "best_single_feature": {
+  "feature": "s_log_pair",
+  "auprc": 0.018158897149859524,
+  "share_of_v2": 0.0324197607086841
+ },
+ "judgment": {
+  "Q1_sequence_frame_stands": false,
+  "Q2_other_side_matters": false,
+  "Q3_not_one_feature": true,
+  "overall": "fail"
+ }
+}
