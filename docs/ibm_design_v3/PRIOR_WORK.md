@@ -294,3 +294,53 @@
 **등록 전에 닫을 것**: 전환·구간별 순차 생성기(regime-switching, segment-wise), 침입·가장(masquerade) 열의 생성, 다중 행위자 궤적 생성, 공유 계정의 생성 모형, 순차 표 생성기에서 조건 열에 따라 문맥을 가리는 구조(masked/gated context). 위 표의 검색 요약 항목은 원문으로 확인한다.
 
 **출처(검색 결과로 확인한 제목·위치)**: arXiv 1910.03033; arXiv 2611.04819; MIT Lincoln Laboratory 간행물 목록의 FLAIRS 2013 논문; SIGIR 2019 π-Net; arXiv 2604.13125.
+
+
+## 추가 (2026-11-27, 6차) — 후보 "행위자 분리 기억"의 원문 대조
+
+사용자 지시(2026-11-27): "문헌 원문 대조… 새로운 아이디어인지 아닌지 확인… 진행해". 5차에서 미결로 둔 축을 검색(20건)하고, 가까운 논문 14편의 원문을 내려받아 해당 대목을 직접 읽었다. **위임 없이 직접 읽은 것**이며, 읽은 범위는 아래 "확인" 열에 적는다(전문 통독이 아니라 초록·방법·해당 절). 모델 변경·학습·생성·평가 없음, test 미열람.
+
+### 가. 같은 분야 — 거래 자료를 만드는 쪽
+
+| 논문 (정확한 제목) | 원문에서 확인한 것 | 겹침 | 다른 점 | 확인 |
+|---|---|---|---|---|
+| "Synthesizing Credit Card Transactions" (arXiv 1910.03033) | 사기 기제가 둘이다. (1) 소비자 집단과 비슷한 **사기꾼 집단**을 따로 만든다 — 사기꾼마다 사는 곳, 선호 품목, 활동 요일, 활동 기간이 있다. 사기꾼 신원 표지도 만든다(공개 자료에는 없음). (2) 소비자마다 무작위 시점에 사기 거래를 넣는다 | ibm_actor_split_v1의 J1·J2가 잰 성질의 **출처** — 이 자료에서 두 행위자가 서로의 과거를 읽지 않는 것은 시뮬레이터의 규칙이다 | 규칙 기반 시뮬레이터. 학습형 생성기 아님 | "Synthesizing Fraud" 절 직접 |
+| "PersonaLedger: Generating Realistic Financial Transactions with Persona Conditioned LLMs and Rule Grounded Feedback" (arXiv 2601.03149) | 도용 구간 과제(identity theft segmentation)를 **다른 사용자(secondary user)의 하루치 거래를 주 사용자의 n개월 이력에 시간순으로 끼워 넣어** 만든다. 라벨 = 다른 사용자의 거래 | "도난 카드의 거래는 다른 사람의 거래열이다"라는 **같은 관점**을 자료 구성에 쓴다. 두 줄기를 따로 만들어 끼워 넣으면 교차 의존은 구성상 0이다 | 사기 라벨이 있는 자료에서 **학습한** 생성기가 아니다(LLM + 규칙, 사후 끼워 넣기). 하루치 한 덩어리 — 번갈아 나옴 없음. 모형 안의 기억 경로를 다루지 않는다. 학습형 생성기가 둘을 섞는다는 측정 없음 | 과제 구성 문단 직접 |
+| "Reconstructing Fraudulent Strategies in Online Payments via Interpretable Inverse Reinforcement Learning" (arXiv 2611.04819) | (4차에서 읽음) 사기꾼의 결제열만 생성 | 침입자 줄기의 생성 | 주인 줄기와 한 모형에서 다루지 않는다 | 4차 직접 |
+| "Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: A Benchmark on Temporal, Velocity, and Multi-Account Signals" (arXiv 2604.13125) | 평가한 생성기(GaussianCopula, CTGAN, TVAE, TabularARGN)는 모두 **행을 서로 독립으로** 만든다. 결론: 행 안의 조건화는 행 사이의 시간 구조를 대신하지 못한다. 재는 것은 몰림·속도 규칙·기기 공유 | "생성기가 개체 안의 사기 구조를 잃는다"는 측정 | 순차 생성기를 다루지 않는다. 두 행위자의 교차 의존은 재지 않는다. 부품 제안 없음 | 결과·결론 절 직접 |
+| "From Prediction to Decision: Decision-Focused Fine-Tuning of Autoregressive Tabular Transformers for Cost-Sensitive Financial Events" (arXiv 2611.34858) | IBM 카드 거래(2,440만 행)에서 자기회귀 표 트랜스포머를 생성형 사건 모형으로 두고, 라벨 결정만 비용에 맞게 미세조정한다. 생성 쪽은 사기 비율·라벨 분포의 보존만 본다 | 같은 자료, 자기회귀 생성 모형, 사기 | 합성 자료의 탐지 효용이 목적이 아니다. 행위자 구조 없음 | 초록·실험 절 일부 |
+| "FINESSE: An Agent-Based Simulator and Benchmark Dataset for Multimodal Financial Event Sequences" (arXiv 2609.11993) | 사기는 고객의 숨은 위험 상태와 가맹점 위험 점수로 발생한다 | 사기 라벨이 있는 사건열 시뮬레이터 | 별도 행위자 없음. 규칙 기반 | 해당 절 검색 |
+
+### 나. 같은 분야 — 탐지하는 쪽
+
+| 논문 | 원문에서 확인한 것 | 겹침 | 다른 점 | 확인 |
+|---|---|---|---|---|
+| "An Expectation Maximization Approach to Detecting Compromised Remote Access Accounts" (FLAIRS 2013) | 탈취된 계정을 **두 사용자 모형**으로 본다 — 세션은 원래 사용자 또는 새 사용자가 만든다. 사용자별 나이브 베이즈, EM으로 공격자 모형을 세운다. 공격자가 사용자를 흉내 낼 수 있다는 점을 한계로 적는다 | 한 ID 뒤의 두 행위자 | 탐지. 순차 기억 없음. 생성기 아님 | 초록·서론·알고리즘 절 직접 |
+| "Multiple perspectives HMM-based feature engineering for credit card fraud detection" (arXiv 1905.06247) | HMM 8개 — (정상 이력만 / 사기가 하나 이상 든 이력) × (카드 소지자 / 단말) × (금액 / 시간 간격). 각 HMM의 가능도를 특징으로 쓴다 | 정상 열과 사기 열을 **다른 순차 모형**으로 둔다 | 탐지용 특징. 가르는 기준이 "누가 쓴 행인가"가 아니라 "이력에 사기가 있는가"다 | 방법 절 직접 |
+
+### 다. 다른 분야 — 같은 기제
+
+| 논문 | 원문에서 확인한 것 | 겹침 | 다른 점 | 확인 |
+|---|---|---|---|---|
+| "Modeling Interleaved Hidden Processes" (ICML 2008) | 관측열이 **끼어드는 여러 은닉 과정**에서 나온다. 전환 과정이 토큰을 넘겨 한 시점에 한 과정만 활성이다. "활성이 아닌 과정은 멈춰 있다가 다시 활성이 될 때 이어진다." 동기 예: 프록시 뒤 여러 사용자의 웹 요청 — "사용자마다 하나씩인 과정들이 끼어들어 관측열을 만든다" | **가장 가까운 기제**: 한 ID의 열 = 행위자별 과정의 끼어듦, 각자의 상태가 따로 이어진다. 생성 모형이다 | HMM(신경망 아님). 누가 활성인지 숨어 있어 추론이 과제다(우리는 라벨로 주어지고 그 라벨도 생성한다). 표·거래·사기 아님 | 서론·모형 절 직접 |
+| "DialogueRNN: An Attentive RNN for Emotion Detection in Conversations" (AAAI 2019) | 화자마다 상태 벡터(party state)를 둔다. 발화는 **그 화자의 상태만** 바꾼다. 듣는 쪽 상태는 기본형에서 그대로 둔다 | 관측된 행위자 표지가 어느 상태를 갱신할지 고른다 | 인식 과제(감정 분류). 화자 상태 갱신이 전체 문맥(global GRU)을 읽는다 — 줄기 사이를 막지 않는다 | 모형 절 직접. 5차의 "미확인" 항목을 닫는다 |
+| "Recurrent Independent Mechanisms" (arXiv 1909.10893) | 활성화되지 않은 모듈의 은닉 상태는 **그대로 남는다** | 활성 줄기만 갱신 | 활성화를 주의로 학습한다(표지 아님). 일반 구조 | 방법 절 직접 |
+| "Code-switched Language Models Using Dual RNNs and Same-Source Pretraining" (EMNLP 2018) | 언어마다 LSTM 셀 하나, 선택 비트가 고른다. 다만 한 셀의 상태를 다른 셀로 **넘긴다** | 표지가 고르는 두 셀, 생성 모형 | 상태가 이어져 흐른다 — 기억을 가르지 않는다 | 모형 절 직접 |
+| "Markovian RNN: An Adaptive Time Series Prediction Network with HMM-based Switching for Nonstationary Environments" (arXiv 2006.10119) | 국면마다 은닉 상태 전이 가중치가 다르고, 국면별 은닉 상태를 믿음 가중 평균으로 합친다 | 국면별 상태 | 국면이 숨어 있다. 합쳐서 한 상태로 만든다. 예측 | 방법 절 검색 |
+| "π-Net: A Parallel Information-sharing Network for Shared-account Cross-domain Sequential Recommendations" (SIGIR 2019); "DisenReason: Behavior Disentanglement and Latent Reasoning for Shared-Account Sequential Recommendation" (arXiv 2603.03782) | 한 계정의 열을 여러 사용자가 만든다고 보고, 숨은 사용자별 표현을 걸러 낸다(π-Net의 shared-account filter unit). DisenReason은 숨은 사용자 수를 추론한다 | "ID 하나가 행위자 하나는 아니다" | 추천. 사용자 표지가 숨어 있다. 라벨 달린 열의 생성 아님 | π-Net 방법 절, DisenReason 초록 직접 |
+
+**읽지 못한 것**: "Temporal Transformer with Conditional Tabular GAN for Credit Card Fraud Detection: A Sequential Deep Learning Approach" (Mathematics 14(7), 2026) — 출판사 사이트가 접근을 거부했다. 검색 요약으로는 CTGAN이 만든 사기 **행**을 실제 사용자 열에 섞는 증강이다(행 단위 생성). "A Survey on Multi-Behavior Sequential Recommendation" (arXiv 2308.15701) — 검색 요약만(행동 종류별 부분열로 이력을 가르는 설계가 흔하다). **찾지 않은 것**: 다중 행위자 궤적 생성(관련이 약하다고 보고 뺐다), 특허, 확정 사기를 고객 프로파일 갱신에서 빼는 업계 관행(검색 1건, 결론 없음).
+
+### 판단
+
+- **기제는 선행이다.** "한 ID의 열을 행위자별 줄기로 두고, 활성인 줄기의 상태만 갱신한다"는 "Modeling Interleaved Hidden Processes"(생성 모형), "DialogueRNN: An Attentive RNN for Emotion Detection in Conversations"(관측된 표지), "Recurrent Independent Mechanisms"에 있다. 기제의 새로움은 주장할 수 없다 — 인용할 것.
+- **관점도 선행이다.** "도난 카드의 거래는 다른 사람의 거래열"은 IBM 시뮬레이터("Synthesizing Credit Card Transactions")와 "PersonaLedger: Generating Realistic Financial Transactions with Persona Conditioned LLMs and Rule Grounded Feedback"의 자료 구성, 탐지 쪽의 두 사용자 모형에 있다.
+- **이번 대조에서 찾지 못한 것**: (가) 사기 라벨이 있는 거래열에서 **학습한** 순차 표 생성기가 한 모형 안에서 기억의 읽기·쓰기를 행위자별로 가르는 구조, (나) 학습형 생성기가 두 줄기를 섞는다는 측정 — 다른 고객의 과거로 바꿔 넣어 재는 교차 읽기(ρ_f), 사기 행이 들여온 것을 정상 행이 다시 쓰는 오염, (다) 이 분야에서 두 기억이 번갈아 나오는 동안 각자 이어지게 하는 것.
+- 따라서 **"자료의 성질(측정) → 학습형 생성기의 실패(측정) → 그 자리의 부품" 묶음은 이번 범위에서 선행을 찾지 못했다. 다만 그 폭은 좁다**: 알려진 기제를, 알려진 관점에 따라, 아직 넣은 예를 찾지 못한 자리에 넣는 것이다. 기여가 서려면 측정과 효과가 받쳐야 하고, 기제의 새로움에 기대서는 안 된다.
+- **이번 대조가 새로 요구하는 비교 대상**: "두 생성기를 따로 학습해 끼워 넣기"(정상 열 생성기 + 사기 열 생성기, 라벨 과정에 따라 끼워 넣음 — PersonaLedger의 구성과 사기꾼 전용 생성의 조합). 이것은 부품 없이도 교차 의존을 구성상 0으로 만든다. **모형 안의 부품이 이 단순한 대안보다 낫지 않으면 부품의 근거가 없다.**
+- **구분 실험(등록 전 초안)**: 같은 자료·같은 탐지기·같은 seed 규칙으로 (1) 채택 스택 `RA`, (2) `RA`의 기억을 행위자별로 가른 것, (3) 따로 학습해 끼워 넣기. 판정은 등록된 효용(실제 dev)과 구조 수치 셋(ρ_f, 사기 행이 들여온 가맹점의 받아들임, 침입자 자기 재방문)이 바닥 안으로 들어오는지. (2)가 (1)보다 효용이 높지 않으면 "구조는 맞췄으나 효용 이득 없음", (2)가 (3)보다 낫지 않으면 "끼워 넣기로 충분함"으로 기록한다.
+- **한계가 더 분명해졌다**: 이 성질은 IBM 자료에서는 시뮬레이터의 규칙이고(원문 확인), PersonaLedger에서도 구성이다. **실제 카드 자료에서 침입자가 주인의 과거를 얼마나 읽는지를 잰 문헌은 이번에 찾지 못했다.** FLAIRS 2013 논문은 공격자가 사용자를 흉내 낼 수 있음을 적는다. 일반 주장은 실제 자료가 있어야 한다.
+
+**대조 상태**: 5차의 미결 항목 가운데 전환·구간별 생성기, 가장(masquerade) 탐지·생성, 공유 계정, 화자별 상태, 조건 열로 문맥을 가리는 구조는 위와 같이 닫았다. 다중 행위자 궤적 생성과 MDPI 논문 원문은 닫지 못했다. 검색으로 못 찾은 것이 없다는 증명은 아니다.
+
+**출처(직접 내려받아 읽은 원문)**: arXiv 1910.03033; arXiv 2601.03149; arXiv 2604.13125; arXiv 2611.34858; arXiv 2609.11993; MIT Lincoln Laboratory가 공개한 FLAIRS 2013 논문 PDF; arXiv 1905.06247; ICML 2008 논문집 413번; arXiv 1811.00405; arXiv 1909.10893; arXiv 1809.01962; arXiv 2006.10119; SIGIR 2019 π-Net 저자 공개본; arXiv 2603.03782.
