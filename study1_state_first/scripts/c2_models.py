@@ -346,6 +346,7 @@ def cmd_generate(model, year, seed, open_sealed):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["smoke", "settings", "fit", "generate"]); ap.add_argument("--model", choices=list(MODELS), required=True)
     ap.add_argument("--year", type=int); ap.add_argument("--seed", type=int); ap.add_argument("--open-sealed", action="store_true"); a = ap.parse_args()
+    import torch
     if a.command != "smoke" and torch.cuda.is_available():
         torch.zeros(1, device="cuda")   # amendment 2: open the CUDA context at once so that the job is visible to every GPU dispatcher before its CPU preprocessing; uses no random number
     {"smoke": lambda: cmd_smoke(a.model), "settings": lambda: cmd_settings(a.model), "fit": lambda: cmd_fit(a.model, a.year, a.seed), "generate": lambda: cmd_generate(a.model, a.year, a.seed, a.open_sealed)}[a.command]()
