@@ -1347,3 +1347,10 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - **개봉 절차**: `c1_open_all.sh`는 등록된 학습이 모두 정상 종료할 때까지 봉인 자료를 읽지 않고 기다린 뒤 한 번 실행한다. 학습이 죽으면 봉인은 열리지 않는다.
 - 확인하지 못한 것: 확인 연도에서의 REaLTabFormer 생성 덮개와 연도별 채점 명령은 test를 읽으므로 미리 돌려 볼 수 없었다.
 - 상태: GPU 세 장은 2026-11-27 23:51부터 계속 다른 사용자가 쓰고 있고 우리 학습은 0건이다.
+
+
+### C1 학습 시작과 C2 준비(study1_state_first) — 2026-11-28 14:49 KST 이후 (확인 연도 test 미열람)
+
+- GPU 한 장(2번)이 비어 등록된 순서대로 학습이 시작됐다. 2015년의 TabularARGN 적합 5개(각 57–64초)와 첫 사기 전용 출력층(108초, 24 에폭)의 정상 종료를 확인했다. 나머지 학습은 서버 tmux `c1gpu`가 이어서 실행한다. 다른 두 장은 계속 다른 사용자가 쓰고 있다.
+- 개봉 절차(tmux `c1open`)는 등록된 학습(TabularARGN 20 적합과 출력층 20개, REaLTabFormer 16 적합)이 모두 정상 종료할 때까지 기다리며, 그때까지 봉인 자료를 읽지 않는다. 그 뒤 동결 등록 2부-나의 절차를 한 번 실행한다. 이 개봉은 사용자가 지시한 확인 실험(C1) 자체이며 따로 다시 묻지 않는다. 멈추려면 그 전에 `c1open`을 끄면 된다.
+- C2 준비 기록([study1_state_first/c2_other_families/README.md](../study1_state_first/c2_other_families/README.md)): CPAR(SDV 1.38.0)와 CTGAN(0.12.1)은 서버의 기존 환경에 이미 있다. TimeAutoDiff는 코드를 받아야 하며 사용자 승인이 필요하다. "Improve Fidelity and Utility of Synthetic Credit Card Transaction Time Series from Data-centric Perspective" 본문을 읽었다 — 같은 IBM 자료의 고객 3명, 전처리 다섯 단계(금액의 세제곱근 변환이 가장 낫다고 보고), 사기 행을 따로 생성해 섞고 같은 고객의 원자료에서 평가. 고객 1,000명으로 키우는 것은 그 논문이 하지 않은 적용이다. 등록 전에 정해야 하는 맞춤 규칙 일곱 가지를 적어 두었다. 아직 아무것도 돌리지 않았다.
