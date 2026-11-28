@@ -1,0 +1,23 @@
+{
+ "fit_seed": 20261108,
+ "generation_seed": 20261100,
+ "v2_engine_equals_R": true,
+ "v2_engine_rows": [
+  283152,
+  283152
+ ],
+ "v2_engine_frauds": [
+  409,
+  409
+ ],
+ "v2_equals_RA": true,
+ "v2_rows": [
+  283152,
+  283152
+ ],
+ "v2_frauds": [
+  409,
+  409
+ ],
+ "all_equal": true
+}

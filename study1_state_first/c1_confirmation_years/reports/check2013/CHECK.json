@@ -1,0 +1,16 @@
+{
+ "transition_table": true,
+ "merchant_memory": true,
+ "channel_table": true,
+ "calibration": true,
+ "tables_v2.json": true,
+ "tables_v3.json": true,
+ "gap_tables_20261108": true,
+ "attr_tables_20261108": true,
+ "workspace_stats_20261108": true,
+ "gap_tables_20261109": true,
+ "attr_tables_20261109": true,
+ "workspace_stats_20261109": true,
+ "all_equal": true,
+ "note": "2013 tables re-estimated with the year code path and compared with the stored 2013 artefacts; train customers only; nothing trained"
+}
