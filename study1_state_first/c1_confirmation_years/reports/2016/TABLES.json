@@ -1,0 +1,111 @@
+{
+ "year": 2016,
+ "train_sha256": "7d90d4346a9605431602b036066e70cc35a8c7da14d04691b978a8f620a92e34",
+ "transition_table": {
+  "first": 0.0015166835187057635,
+  "train_customers": 988,
+  "train_events": 1122650,
+  "train_frauds": 2490,
+  "p_fraud_after_normal_age1": [
+   0.0015182186234817814,
+   0.16299019607843138
+  ],
+  "p_fraud_after_fraud_age1_to_5": [
+   0.623,
+   0.4567,
+   0.3424,
+   0.2208,
+   0.3519
+  ]
+ },
+ "merchant_memory": {
+  "gate": [
+   [
+    0.9994939271255061,
+    0.7743284338570704,
+    0.5211864406779662,
+    0.24612812166217385,
+    0.08924138820797317,
+    0.04126910803925031
+   ],
+   [
+    0.75,
+    0.8125,
+    0.8680555555555556,
+    0.7102649006622517,
+    0.65501968503937,
+    0.5506386861313869
+   ]
+  ],
+  "lam": 0.75,
+  "kernel_holdout_logloss": {
+   "0.0": 3.3972914392456572,
+   "0.25": 3.1364749364303797,
+   "0.5": 3.017551025369553,
+   "0.75": 2.9709568254640373,
+   "1.0": 3.0469284229879747
+  },
+  "pi": 0.7916666666666666,
+  "pool_merchants": 487,
+  "train_novel_share": {
+   "fraud": 0.6228915662650603,
+   "normal": 0.0819936437651764
+  }
+ },
+ "channel_table": {
+  "novel": {
+   "rows": 1551,
+   "online": 1224,
+   "p_online": 0.7889819587628866
+  },
+  "repeat": {
+   "rows": 939,
+   "online": 918,
+   "p_online": 0.9771276595744681
+  }
+ },
+ "calibration": {
+  "holdout_gain": 0.010649764259658134,
+  "adopt_sticky": false,
+  "rare_first_visit_share": 0.18707401519935543,
+  "n_codes": 9421,
+  "rare_code": 0
+ },
+ "gap_tables": {
+  "rows": {
+   "onset": 1221,
+   "cont": 1266,
+   "exit": 1222,
+   "normal": 1115714
+  },
+  "customers": 988,
+  "n_codes": 102
+ },
+ "attr_tables": {
+  "merchant_codes": 9421,
+  "merchants_with_category_table": 9419,
+  "merchants_with_channel_table": 9418,
+  "category_purity_row_weighted": 0.9998493091652187,
+  "channel_purity_row_weighted": 0.8595128373930218,
+  "rare_rows": 31838,
+  "rare_category_top": 0.0837050065958917,
+  "rows": 1120159,
+  "customers": 988
+ },
+ "seconds": 65.7,
+ "development_or_test_read": false,
+ "kernel": {
+  "kappa": 8.0,
+  "lam": 1.0
+ },
+ "files": {
+  "attr_tables.npz": "76c346eacee0ecba4ab0dcd335a564761f608dbf7c4fb67a08683bbab8cab03b",
+  "calibration.json": "6435b80aee3226133d2364ea9f7d6e75da396252acce5bdcc7a50c9b8f9604aa",
+  "channel_table.json": "45ff15bbf401b7814cbe9dfc907924788a3671d481c1b555d7674321a391174c",
+  "gap_tables.json": "370488f1ec66f0fd6e94e5ac1d3618508b5558054b6b2ff19cde0e5662fa3084",
+  "merchant_memory.json": "98565767b2b095413996f318bbb66e3296ad5ac1ecc673505c6abbf2fab8a680",
+  "tables_v2.json": "d58ab470a6830ebf218c4bd900fc4476e373df410aa55801ef0cac5ce6187f5f",
+  "tables_v3.json": "b641be6754c95ffef2722462348430b5de3d70e5eb4bea6238c361bb9a4cfc08",
+  "transition_table.json": "44d47538b14b907e6962dabe2faf694d5735a03c8ef6b6d2c9176ac51f307af5"
+ }
+}
