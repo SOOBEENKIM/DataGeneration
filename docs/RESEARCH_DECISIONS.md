@@ -1406,3 +1406,12 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
   - 읽은 생성 논문 가운데 드문 라벨·드문 상태가 이어지는 과정을 모델 안에서 다룬 것은 없다. 구조가 가장 가까운 틀은 위 이동 경로 논문의 "모드를 먼저 고르고 모드에 따라 다른 출력 분포로 보낸다"이며, 본보기이자 겹치는 선행이다.
   - 이전 서술의 정정: "첫 사기 뒤 같은 날 2–4건이 이어지는 카드 66–78%"에서 이어지는 것은 거래이지 사기가 아니다("The Importance of Future Information in Credit Card Fraud Detection" 2.2절). "Seq2Synth: Benchmarking Temporal Fidelity in Synthetic Sequential Tabular Data"가 평가한 8개 중 6개는 관계형·동시 생성 계열이고 본문은 자기회귀 계열이 순서를 더 잘 지킨다고 쓴다 — "순차 생성기도 시간 구조를 못 살린다"의 근거로 쓰면 과하다. IBM 자료 논문은 20,000명이라 적고 공개 파일은 2,000명이다. TabularARGN 논문 부록 F의 표 2–3은 사기 실험이 아니라 자료 명세표다.
 - 구분: 문헌 정리와 이전 서술의 정정이다. 모델·등록 조건·실행은 바꾸지 않았다. 다음 모델 변경(상태 과정을 모델 안의 학습되는 부품으로)은 가장 가까운 선행과의 대조와 구별 실험을 적은 뒤에 제안한다.
+
+### 상태 과정을 모델 안으로 옮기는 형태의 선행 대조(contribution_review_v1 추가) — 2026-11-29 저녁 (문헌 작업만; 모델 변경·학습·생성·평가 0, test 미열람)
+
+사용자 "진행해". [대조 문서](contribution_review_v1/PRIOR_INMODEL_STATE.md). 검색 13회, 본문 직접 확인 3편.
+- **조각은 모두 선행된다.** 이어짐을 모델 안에서 학습 = "Deep Explicit Duration Switching Models for Time Series"(NeurIPS 2021; 구간 길이 변수, 잠재 상태, 연속 시계열), "Recurrent Hidden Semi-Markov Model"(ICLR 2017; 이번에도 원문 미독). 먼저 고르는 층 + 갈린 출력 = "Revisiting Synthetic Human Trajectories: Imitative Generation and Benchmarks Beyond Datasaurus"(KDD 2025). 자유 생성에 맞춘 학습 = "Rescuing neural spike train models from bad MLE"(NeurIPS 2020) — 2026-11-26의 위임 보고를 원문으로 확인했다(진단·처방이 M1의 실패와 그 대책 그대로).
+- **읽은 범위에서 찾지 못한 것**(이전 결론과 같음, 없다고 단정하지 않음): 관측된 드문 라벨 상태의 시작·지속·끝을 순차 표·거래 생성기 안에서 학습한 부품, 그 상태가 출력층을 가르는 것, 떼어 둔 고객의 합성 학습 탐지 효용 평가.
+- **새 근거**: "From Prediction to Decision: Decision-Focused Fine-Tuning of Autoregressive Tabular Transformers for Cost-Sensitive Financial Events"(arXiv 2611.34858, 2026-11-25, 미심사)가 같은 IBM 자료·한 줄씩 만드는 표 트랜스포머에서 "보통 학습은 사기를 실제의 0.64배로 덜 만들고, 클래스 가중·focal·과표집은 9–136배 과다 생성한다"를 보고한다(5건 이어 쓰기, 사기 비율만). 우리의 "원형이 사기를 덜 만든다 / 표준 처방이 실패한다"의 독립 재현이다. 생성 부품 제안은 아니다.
+- **설계 전에 걸리는 우리 쪽 결과**: 상태 과정을 정교하게 해도 효용은 오르지 않았다(ibm_episode_state_v1 .464 대 .491; M1 .132 대 .142, .455 대 .448). 상태 부분을 모델 안으로 옮기는 것만으로는 "넣었더니 더 좋아진다"가 나오지 않을 수 있다.
+- 판단(실행 결정은 사용자에게): 설계보다 먼저, 모델 안의 학습되는 부품이 확률표보다 구조상 더 할 수 있는 일이 자료에 있는지를 잰다 — 후보는 "어느 고객에게, 어떤 맥락에서 사기가 시작되는가"(확률표는 고객·맥락을 보지 못함). 학습 자료만으로 CPU에서 잴 수 있다. 미등록·미실행.
