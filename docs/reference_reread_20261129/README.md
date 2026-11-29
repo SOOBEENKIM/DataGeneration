@@ -6,8 +6,7 @@
 
 ## 읽은 방법과 한계
 
-- 대상 17편 가운데 16편의 본문 전체(부록 포함)를 읽었다. arXiv 본문 14편, 사용자가 2026-11-27에 준 PDF 2편("Sequence classification for credit-card fraud detection", "An Adversary Model of Fraudsters' Behavior to Improve Oversampling in Credit Card Fraud Detection").
-- **읽지 못한 1편**: "Generating realistic synthetic tabular data with integrated LLM and diffusion models"(Neurocomputing 2025). 출판사 사이트가 자동 접근을 막았다(403). 우회하지 않았다.
+- 대상 17편의 본문 전체(부록 포함)를 읽었다. arXiv 본문 14편, 사용자가 2026-11-27에 준 PDF 2편("Sequence classification for credit-card fraud detection", "An Adversary Model of Fraudsters' Behavior to Improve Oversampling in Credit Card Fraud Detection"), 사용자가 2026-11-29에 준 PDF 1편("Generating realistic synthetic tabular data with integrated LLM and diffusion models" — 처음에는 출판사 차단으로 읽지 못했고, 같은 날 PDF를 받아 내가 14쪽 전체를 직접 읽었다).
 - 전문 정독은 논문별로 나눈 보조 작업 9개가 했고(같은 양식: 서지, 문제의식, 기여의 종류, 기여가 들어간 자리, 근거로 든 자료의 성질, 실험, 한계, 확인 질문), 아래 "직접 대조"라고 적은 항목은 내가 본문에서 해당 문장을 다시 찾아 확인했다.
 - 추출본에서 수식으로 조판된 숫자가 빠진 곳이 있다(TimeAutoDiff의 표 2–7, Seq2Synth의 1·2등 칸, Lunghi 논문의 표 1–5는 그림). 그런 값은 적지 않았다.
 - 발표처는 본문에 인쇄된 것과 arXiv의 Comments 칸에서 확인한 것만 적었다.
@@ -106,6 +105,22 @@
 - 증거: 실제 자료 3개, 비교 모델 12개. 부품을 뺀 실험: 두 모드 디코더를 빼면 유사도 50.3%, 과제 성능 17.8% 나빠진다.
 - 주의: 과제 평가는 "합성으로 학습 → 실제로 시험"이 아니다. 합성 안에서 낸 성능과 실제 안에서 낸 성능의 차이를 본다. 드문 상태·라벨은 다루지 않는다.
 
+### "Generating realistic synthetic tabular data with integrated LLM and diffusion models" (Neurocomputing 655, 2025, 131371; Isomura, Shimizu, Goto; 2025-01 접수, 2025-08 채택) — 내가 전문을 직접 읽음
+- 문제: 표 생성 모델이 표본이 적을 때와 숫자·범주가 섞일 때 약하고, 언어 모델이 표 생성에 덜 쓰인다.
+- 기여의 종류: **기존 방법 둘의 결합 + 설계 선택 하나.** 행을 문장으로 바꾸는 방식은 GReaT("Language models are realistic tabular data generators")에서, 가렸다가 되살리는 확산은 MDLM("Simple and effective masked diffusion language models")에서 가져왔다. 새로 넣은 것은 "열 이름은 그대로 두고 값만 가린다"는 것 하나다(모델 이름 TabularMDLM).
+- 기여의 자리: 학습 때 무엇을 가릴지 정하는 규칙(학습 절차). 망의 구조는 사전 학습된 언어 모델 그대로다. 어떤 언어 모델을 썼는지는 본문에 없다(비교 대상 GReaT의 뼈대가 DistilGPT2라는 것만 적혀 있다).
+- 행은 서로 독립이다. 고객·순서·거래열 개념이 없다.
+- 실험: 실제 표 자료 6개(Adult, Heart, Higgs-small, Customer, Loan, Miniboone)를 100·200·500·1,000행으로 줄여 학습. 비교 모델 CTGAN, CTGAN+, TabDDPM, GReaT. 평가는 합성으로 학습 → 실제로 시험(LightGBM; 정확도·정밀도·재현율·F1).
+- 결과(표 5, F1): 100행에서는 여섯 자료 모두 최고(.586 / .852 / .636 / .571 / .735 / .759; GReaT는 .556 / .816 / .457 / .145 / .713 / .700). 500행에서는 Adult에서 GReaT(.605 대 .589), Miniboone에서 TabDDPM(.773 대 .740)이 더 높고, 1,000행 Miniboone도 TabDDPM(.808 대 .771)이 높다. "일관되게 앞선다"는 서술은 표와 맞지 않는다.
+- **부품을 뺀 실험이 없다.** 핵심 주장인 "값만 가리기"와 "전부 가리기"를 비교한 표가 없다.
+- 읽은 사람의 관찰:
+  - Heart·Customer에서 CTGAN, CTGAN+, TabDDPM의 값이 소수점 여섯 자리까지 같다(.553790, .265303). 비교 모델이 한 값만 내는 상태로 무너진 것으로 보이며, 저자도 "trivial generators"로 무너졌다고 적는다. 비교가 공정한지 의심스럽다.
+  - 가장 가까운 학습 표본까지의 거리(표 6)가 Adult에서 0.0000이다. 저자 스스로 "0이면 외운 것"이라고 적었는데, 같은 절에서 사생활 보호에 맞는다고 결론 낸다. 서로 어긋난다.
+  - 불균형 실험(9:1, 100행)은 SMOTE하고만 비교한다. F1이 실제 자료 그대로 학습한 것보다 높은 자료는 여섯 중 둘(Adult, Customer)뿐이다(Loan은 .216 대 .354).
+  - 반복 실행·분산 보고가 없다.
+- 사기: 논의 절에서 쓰임새로 한 번 언급할 뿐, 사기 자료나 실험은 없다.
+- 우리 연구와의 관계: 거의 없다(행 단위, 소표본). 참고가 되는 점은 평가 방식(합성 학습 → 실제 시험)이 같다는 것과, **부품을 뺀 실험 없이 "결합"만으로 낸 논문이 어떤 약점을 갖는지**의 사례라는 것이다.
+
 ## 4. 표현 학습·조사·같은 자료의 선행
 
 ### "CARTA: Self-Supervised Reusable Transaction Embeddings via Heterogeneous Tokenization and Cross-Attention" (ICAIF 2026)
@@ -135,6 +150,7 @@
 | 문제 설정·실증·특징 설계(실제 자료) | AISTATS 2022, ESWA 2018, IEEE Access 2023, FGCS 2020 | 학회·저널 |
 | 측정·벤치마크 | Seq2Synth, 사기 패턴 벤치마크 | CIKM, 미심사 |
 | 기존 부품의 조합(부품을 뺀 실험 없음) | TabularARGN, REaLTabFormer, CPAR 전처리 논문 | **모두 미심사** |
+| 기존 방법 둘의 결합 + 설계 선택 하나(부품을 뺀 실험 없음) | Neurocomputing 2025 논문(TabularMDLM) | 저널 |
 
 - 첫 줄의 세 편은 공통으로 (1) 자료의 성질 3–5개를 꼽고, (2) 성질마다 부품 하나를 대응시키고, (3) 그 부품은 모델과 함께 학습되거나 모델의 입출력 형식을 바꾸며, (4) 부품을 하나씩 뺀 표가 있고, (5) 자료 3–15개와 비교 모델 5–12개를 쓴다.
 - **우리 뼈대 둘(TabularARGN, REaLTabFormer)과 같은 과제의 선행(CPAR 전처리 논문)은 모두 마지막 줄**이다. 심사를 거치지 않았고 부품을 뺀 실험이 없다.
@@ -152,7 +168,31 @@
 5. CPAR 전처리 논문을 "같은 과제의 선행"이라고만 한 것 — 고객 3명, 수치 없는 충실도, 떼어 둔 시험 자료 없음이라는 점을 함께 적어야 한다.
 6. TabularARGN 논문의 "부록 F 표 2–3"을 사기 관련 실험처럼 적은 이전 기록 — 자료 명세표다.
 
+### 각 논문이 기대는 선행 (본문의 "무엇을 바탕으로 했는가"에서 뽑은 것; 참고문헌 목록 전체를 표로 만든 것은 아니다)
+
+| 논문 | 바탕으로 삼은 선행 |
+|---|---|
+| "Modeling Tabular Data using Conditional GAN" | GAN, WGAN-GP, PacGAN; 비교 대상 MedGAN, VeeGAN, TableGAN |
+| "Tabular Transformers for Modeling Multivariate Time Series" | BERT, GPT, 언어 쪽의 계층형 transformer; 자료는 Altman의 "Synthesizing credit card transactions" 방식 |
+| REaLTabFormer | GPT-2, GReaT, TabGPT(위 IBM 논문), SDV |
+| TabularARGN | NADE(Uria et al. 2016), 열 순서 무작위 학습의 선행들, LSTM |
+| "Diffusion Transformers for Tabular Data Time Series Generation" | Latent Diffusion, DiT, FiT(길이 채우기), TabSyn(인코더·KL 일정), IBM 논문의 계층 구조(대조군), REaLTabFormer(비교) |
+| TimeAutoDiff | β-VAE, DDPM, AutoDiff, TabSyn, TabDDPM, TimeGAN, TimeDiff; 비교 대상에 CPAR; 자료로 IBM 논문 |
+| "Revisiting Synthetic Human Trajectories: …" | Shchur et al. 2019의 시간 모델, Song et al. 2010의 탐색/복귀 모형 |
+| "The Importance of Future Information in Credit Card Fraud Detection" | "Sequence classification for credit-card fraud detection"의 실험 틀을 그대로 물려받음(공저자 겹침) |
+| "Sequence classification for credit-card fraud detection" | 표준 LSTM, Bahnsen et al. 2016의 집계 특징 |
+| "An Adversary Model of Fraudsters' Behavior …" | TimeGAN, SMOTE, CTGAN; 참고문헌에 위 HMM 논문 |
+| "Towards automated feature engineering … multi-perspective HMMs" | Whitrow et al. 2008의 집계 특징, HMM |
+| Seq2Synth | SDMetrics, SyntheRela, TabDiT의 지표(MLD-TS, MLE-TS) |
+| 사기 패턴 벤치마크 | Bahnsen et al. 2016, Dal Pozzolo et al. 2014; 참고문헌에 CPAR 전처리 논문 |
+| CPAR 전처리 논문 | SDV의 CPAR, Altman의 자료, IBM 논문(금액 구간화) |
+| CARTA | Perceiver, InfoNCE, SCARF, VIME, TabTransformer, TabBERT(IBM 논문) |
+| Neurocomputing 2025 | GReaT, MDLM, TabDDPM, CTGAN, SMOTE |
+
+- 이어진 줄기: IBM 논문 → REaLTabFormer, TabDiT, TimeAutoDiff, CARTA, CPAR 전처리 논문. GReaT → REaLTabFormer, Neurocomputing 2025. TabSyn → TabDiT, TimeAutoDiff. ESWA 2018 → AISTATS 2022.
+- 생성 쪽 논문들은 사기의 성질을 보고한 네 편을 인용하지 않는다(2026-11-29 확인; 목록을 글자 그대로 대조한 것은 일부).
+
 ### 확인하지 못한 것
-- Neurocomputing 2025 논문 전체.
+- 각 논문의 참고문헌 목록 전체(수십 편씩)를 하나하나 대조한 표는 만들지 않았다. 위 표는 본문이 "바탕"이라고 밝힌 것만이다.
 - Lunghi 2023의 표 수치(그림), TimeAutoDiff의 주 결과표 수치, Seq2Synth의 순위 상관 수치.
 - Seq2Synth 메모의 "이용재 교수님 연구실 논문" — 저자 목록에 Yongjae Lee가 있으나 소속 연구실은 확인하지 않았다.
