@@ -60,6 +60,38 @@ def seed_all(s):
     random.seed(s); np.random.seed(s); torch.manual_seed(s); torch.cuda.manual_seed_all(s)
 
 
+# ---------------------------------------------------------------- epoch clock (amendment 3)
+EPOCH_T = []      # wall-clock time at the start of every epoch of the current CTGAN / CPAR fit, and at the end of the last one
+
+
+class _Clock:
+    """Stands in for the progress bar of the library's training loop (`tqdm(range(epochs), disable=True)` in our runs) and records when each
+    epoch starts. It yields the same integers and touches no random number, so the fit is unchanged."""
+    def __init__(self, it, **kw):
+        self.it = it
+
+    def __iter__(self):
+        for x in self.it:
+            EPOCH_T.append(time.time())
+            if (len(EPOCH_T) - 1) % 10 == 0:
+                print("EPOCH", len(EPOCH_T) - 1, "at", round(EPOCH_T[-1] - EPOCH_T[0]), "s", flush=True)
+            yield x
+        EPOCH_T.append(time.time())
+
+    def set_description(self, *a, **k):
+        pass
+
+
+def clock(module_name):
+    import importlib
+    EPOCH_T.clear(); importlib.import_module(module_name).tqdm = _Clock
+
+
+def clock_info(t_start):
+    es = np.diff(EPOCH_T); assert len(es) >= 1, "the training loop was not timed"
+    return dict(epoch_seconds=[round(float(x), 2) for x in es], train_seconds=round(float(es.sum()), 1), before_training_seconds=round(EPOCH_T[0] - t_start, 1))
+
+
 def load_train(year, limit=None):
     d = pd.read_parquet(prep(year) / "train.parquet").sort_values(["entity_id", "event_index"], kind="stable").reset_index(drop=True); ctx = pd.read_parquet(prep(year) / "train_context.parquet")
     if limit:
@@ -117,8 +149,9 @@ def ctgan_meta(df):
 
 def ctgan_fit(d, K, epochs, seed, cuda):
     from sdv.single_table import CTGANSynthesizer
-    b, n_m = bucket(d, K); df = b[CORE].copy(); seed_all(seed); syn = CTGANSynthesizer(ctgan_meta(df), epochs=epochs, cuda=cuda, verbose=False); syn.fit(df)
-    return syn, dict(merchant_values=n_m, rows=int(len(df)))
+    b, n_m = bucket(d, K); df = b[CORE].copy(); seed_all(seed); syn = CTGANSynthesizer(ctgan_meta(df), epochs=epochs, cuda=cuda, verbose=False)
+    clock("ctgan.synthesizers.ctgan"); t0 = time.time(); syn.fit(df)
+    return syn, dict(merchant_values=n_m, rows=int(len(df)), **clock_info(t0))
 
 
 def ctgan_generate(syn, d, n_customers, ids, seed):
@@ -144,9 +177,10 @@ def cpar_meta(df):
 
 def cpar_fit(d, ctx, K, epochs, seed, cuda):
     from sdv.sequential import PARSynthesizer
-    df, stats, n_m = cpar_frame(d, ctx, K); seed_all(seed); syn = PARSynthesizer(cpar_meta(df), context_columns=STATIC, epochs=epochs, cuda=cuda, verbose=False); syn.fit(df)
+    df, stats, n_m = cpar_frame(d, ctx, K); seed_all(seed); syn = PARSynthesizer(cpar_meta(df), context_columns=STATIC, epochs=epochs, cuda=cuda, verbose=False)
+    clock("deepecho.models.par"); t0 = time.time(); syn.fit(df)
     syn._c2_home_states = ctx.home_state.astype(str).value_counts().index.tolist()          # train values, most frequent first (kept with the saved model)
-    return syn, dict(merchant_values=n_m, rows=int(len(df)), amount_stats=stats)
+    return syn, dict(merchant_values=n_m, rows=int(len(df)), amount_stats=stats, **clock_info(t0))
 
 
 def cpar_generate(syn, stats, tctx, seed):
@@ -224,9 +258,10 @@ def tad_data(d, year, seed, device):
 
 def tad_fit(d, year, iters, seed, device):
     pce, vae, diff = tad_import(device); seed_all(seed); dd, feat, meta = tad_data(d, year, seed, device); h = TAD
-    ds = vae.train_autoencoder(feat, h["channels"], h["hidden_size"], h["num_layers"], h["lr"], h["weight_decay"], iters, h["batch_size"], h["threshold"], h["min_beta"], h["max_beta"], h["emb_dim"], h["time_dim"], h["lat_dim"], device, dd)
-    model = diff.train_diffusion(ds[1], feat, dd, h["diff_hidden"], h["diff_layers"], h["diffusion_steps"], iters, len(ds[1]))
-    return dict(ae=ds[0], diff=model, dd=dd, meta=meta), dict(windows=meta["windows"], train_windows=meta["train_windows"], iterations_each=iters)
+    t0 = time.time(); ds = vae.train_autoencoder(feat, h["channels"], h["hidden_size"], h["num_layers"], h["lr"], h["weight_decay"], iters, h["batch_size"], h["threshold"], h["min_beta"], h["max_beta"], h["emb_dim"], h["time_dim"], h["lat_dim"], device, dd)
+    t1 = time.time(); model = diff.train_diffusion(ds[1], feat, dd, h["diff_hidden"], h["diff_layers"], h["diffusion_steps"], iters, len(ds[1])); t2 = time.time()
+    return dict(ae=ds[0], diff=model, dd=dd, meta=meta), dict(windows=meta["windows"], train_windows=meta["train_windows"], iterations_each=iters,
+                                                               stage_seconds=[round(t1 - t0, 1), round(t2 - t1, 1)], train_seconds=round(t2 - t0, 1))   # amendment 3: the two training calls only
 
 
 def tad_generate(fit, d, n_customers, ids, seed, device, chunk=256):
@@ -281,7 +316,7 @@ def cmd_smoke(model):
 def cmd_settings(model):
     """PROTOCOL.md §2 on 2013 train, on the GPU: time one epoch (or 100 iterations), walk the vocabulary ladder, apply the epoch rule."""
     import torch
-    assert torch.cuda.is_available(); d, ctx = load_train(2013); res = dict(model=model, year=2013, budget_seconds=BUDGET_S, default_epochs=DEFAULT_EPOCHS[model], trials=[]); a, b = (100, 300) if model == "tad" else (1, 3)
+    assert torch.cuda.is_available(); d, ctx = load_train(2013); res = dict(model=model, year=2013, budget_seconds=BUDGET_S, default_epochs=DEFAULT_EPOCHS[model], trials=[]); n = 300 if model == "tad" else 6
     for K in ((None,) if model == "tad" else LADDER):
         tr = dict(K=K)
         if model != "tad":       # amendment 1: a ladder step whose estimated memory exceeds the cap is not attempted on the shared server
@@ -290,9 +325,13 @@ def cmd_settings(model):
             if est > cap:
                 tr.update(out_of_memory=True, error="estimated memory above the cap; not attempted"); res["trials"].append(tr); print("TRIAL", json.dumps(tr), flush=True); continue
         try:
-            t0 = time.time(); run_fit(model, d, ctx, 2013, K, a, 0, True); t1 = time.time() - t0; torch.cuda.empty_cache(); t0 = time.time(); run_fit(model, d, ctx, 2013, K, b, 0, True); t2 = time.time() - t0
-            per = max((t2 - t1) / (b - a), 1e-9)      # tad: one auto-encoder iteration plus one diffusion iteration (both stages run the same count)
-            tr.update(seconds=[round(t1, 1), round(t2, 1)], seconds_per_epoch=per, epochs=int(min(DEFAULT_EPOCHS[model], BUDGET_S // per)), gpu_peak_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
+            # Amendment 3: the epoch length is read INSIDE one run, from the clock of the training loop itself. (Before, it was the difference
+            # of two whole runs of 1 and 3 epochs, each dominated by about 17 minutes of preprocessing: that gave 33.7 s for CTGAN and was wrong.)
+            # ctgan / cpar: 6 epochs, mean of epochs 2-6. tad: 300 iterations of each stage; one "epoch" = one iteration of both stages.
+            t0 = time.time(); fit, info = run_fit(model, d, ctx, 2013, K, n, 0, True); total = time.time() - t0; del fit
+            per = max(info["train_seconds"] / n if model == "tad" else float(np.mean(info["epoch_seconds"][1:])), 1e-9)
+            tr.update(timed_epochs=n, seconds_total=round(total, 1), train_seconds=info["train_seconds"], epoch_seconds=info.get("epoch_seconds", info.get("stage_seconds")), seconds_per_epoch=per,
+                      epochs=int(min(DEFAULT_EPOCHS[model], BUDGET_S // per)), gpu_peak_gb=round(torch.cuda.max_memory_allocated() / 2 ** 30, 2))
         except Exception as e:
             if not oom(e):
                 raise
@@ -320,7 +359,8 @@ def cmd_fit(model, year, seed):
     else:
         fit.save(str(folder / "model.pkl"))
     out = dict(model=model, year=year, fit_seed=seed, K=s["K"], epochs=s["epochs"], seconds=round(time.time() - t0, 1), script_sha256=digest(__file__), train_sha256=digest(prep(year) / "train.parquet"), **info)
-    write(folder / "FIT.json", out); write(REP / str(year) / f"FIT_{model}_{seed}.json", out); print("FIT", json.dumps({k: v for k, v in out.items() if k != "amount_stats"}), flush=True)
+    out.update(budget_seconds=BUDGET_S, over_budget=bool(info["train_seconds"] > 1.1 * BUDGET_S))        # amendment 3: the training time of every fit is recorded against the registered budget
+    write(folder / "FIT.json", out); write(REP / str(year) / f"FIT_{model}_{seed}.json", out); print("FIT", json.dumps({k: v for k, v in out.items() if k not in ("amount_stats", "epoch_seconds")}), flush=True)
 
 
 def cmd_generate(model, year, seed, open_sealed):
