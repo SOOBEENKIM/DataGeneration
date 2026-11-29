@@ -1396,3 +1396,13 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - 처리: 그 적합을 멈췄다(예산 3 GPU시간의 두 배를 넘겼고, 끝나도 규칙이 정하는 설정이 아니며, C1의 생성이 그 GPU를 기다리고 있었다). 이전 설정 파일은 이름을 바꿔 남겼다.
 - **[수정안 3](../study1_state_first/c2_other_families/PROTOCOL.md)**: 에폭 시간은 한 번의 실행 안에서 학습 반복문의 에폭 시각으로 잰다(CTGAN·CPAR 6 에폭 중 2–6번째 평균, TimeAutoDiff는 두 학습 호출의 시간). 에폭 규칙·사다리·예산·seed·판정 문구는 그대로다. 모든 적합이 학습 시간을 남기고, 2013 적합이 예산의 1.1배를 넘으면 그 적합의 에폭 시간으로 다시 계산해 동결한다.
 - 구분: 이것은 비교 모델을 과제에 싣는 실행 설정의 수정이며, 결과를 보고 고른 것이 아니다(본 결과가 없다).
+
+### 서버 접속 불가, 설계 재검토 시작, 참고 논문 재독 — 2026-11-29 (오후)
+
+- **서버**: 10:53(서버 시각)의 점검까지 C1 개봉 절차는 실패 없이 돌고 있었다(REaLTabFormer 생성 7/16). 11:59부터 서버(주소 생략)가 같은 대역에서 응답하지 않는다(ssh 시간 초과, 주소 확인 무응답; 사용자의 다른 기기에서도 같음). 원인과 실행 생존 여부는 확인하지 못했다. 사용자 지시: 접속이 돌아오면 내 실행을 멈출 수 있으면 멈출 것, 서버 상태는 뒤로 미루고 연구 설계의 재검토를 먼저 할 것. 그 뒤로 아무것도 다시 걸지 않았다.
+- **사용자 지적(2026-11-29)**: 두 뼈대에 공통으로 들어간 것은 모델 밖의 확률표이고 모델 안을 바꾼 것(사기 전용 출력층)은 TabularARGN 하나뿐이다. "새로운 아이디어·기여를 넣으라"는 요구에 맞지 않는다. 이 약점은 2026-11-27 재검토에 적혀 있었으나 고치지 않고 확인 실험부터 돌렸다 — 내 판단의 잘못이다.
+- **[참고 논문 재독](reference_reread_20261129/README.md)**: 17편 중 16편의 본문 전체를 읽고(1편은 출판사 차단으로 미독) 각 논문의 기여가 어디에 들어갔는지 정리했다. 문헌 작업만이다.
+  - 주요 학회의 생성 논문 셋("Modeling Tabular Data using Conditional GAN", "Diffusion Transformers for Tabular Data Time Series Generation", "Revisiting Synthetic Human Trajectories: Imitative Generation and Benchmarks Beyond Datasaurus")은 자료의 성질마다 이름 붙은 부품을 모델 안에 넣고, 부품을 뺀 실험으로 받친다. 우리 뼈대 둘과 같은 과제의 선행("Improve Fidelity and Utility of Synthetic Credit Card Transaction Time Series from Data-centric Perspective")은 심사를 거치지 않았고 부품을 뺀 실험이 없다.
+  - 읽은 생성 논문 가운데 드문 라벨·드문 상태가 이어지는 과정을 모델 안에서 다룬 것은 없다. 구조가 가장 가까운 틀은 위 이동 경로 논문의 "모드를 먼저 고르고 모드에 따라 다른 출력 분포로 보낸다"이며, 본보기이자 겹치는 선행이다.
+  - 이전 서술의 정정: "첫 사기 뒤 같은 날 2–4건이 이어지는 카드 66–78%"에서 이어지는 것은 거래이지 사기가 아니다("The Importance of Future Information in Credit Card Fraud Detection" 2.2절). "Seq2Synth: Benchmarking Temporal Fidelity in Synthetic Sequential Tabular Data"가 평가한 8개 중 6개는 관계형·동시 생성 계열이고 본문은 자기회귀 계열이 순서를 더 잘 지킨다고 쓴다 — "순차 생성기도 시간 구조를 못 살린다"의 근거로 쓰면 과하다. IBM 자료 논문은 20,000명이라 적고 공개 파일은 2,000명이다. TabularARGN 논문 부록 F의 표 2–3은 사기 실험이 아니라 자료 명세표다.
+- 구분: 문헌 정리와 이전 서술의 정정이다. 모델·등록 조건·실행은 바꾸지 않았다. 다음 모델 변경(상태 과정을 모델 안의 학습되는 부품으로)은 가장 가까운 선행과의 대조와 구별 실험을 적은 뒤에 제안한다.
