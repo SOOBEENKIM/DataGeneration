@@ -77,7 +77,29 @@
 - IBM 자료에서 사기와 정상의 시각 분포 자체(몇 시에 몰리는지)는 재지 않았다. 잰 것은 "시각을 넣으면 첫 사기를 더 잘 맞힌다"뿐이다.
 - 이동 경로·통신 흐름·건강 기록 쪽의 "상태에 따라 갈린 시각 생성"은 검색 요약 수준이다. 특허·산업체 시스템은 보지 않았다.
 
+## 7. 추가 (2026-11-30, 같은 날 뒤에): 시각을 모델 안의 구조로 넣어 성능을 올렸다고 보고한 논문
+
+사용자 질문: "시각을 모델 아키텍처 내부에 어떠한 구조로 추가해서 성능을 높인 논문이 있어? 카드거래 사기탐지나 일반 표 데이터 생성에서." 검색 4회(extended 2, standard 2). 문헌 작업만이다.
+
+| 논문 | 읽은 범위 | 시각을 어디에 어떻게 넣나 | 보고한 효과 | 우리 후보와 다른 점 |
+|---|---|---|---|---|
+| "Learning Transactional Behavioral Representations for Credit Card Fraud Detection" (IEEE TNNLS) | 검색 요약만 | LSTM 셀 안에 시간 인식 게이트를 추가(거래 사이 간격으로 제어) | 실제 금융사 자료와 공개 자료에서 탐지 성능이 높다고 보고(요약 기준) | 탐지 모델. 넣는 것은 "거래 사이 간격"이며 하루 중 시각이 아니다 |
+| "FraudTransformer: Time-Aware GPT for Transaction Fraud Detection" (arXiv 2509.23712) | 초록·본문 일부 직접 | GPT 구조에 시간 인코더(위치 인코딩의 위치 번호 자리에 시각을 넣은 사인/회전 임베딩; 절대 시각 또는 사건 간 상대 시간)를 추가 | 시간 인코더를 뺀 모델과 비교해 전체 모델이 AUROC·PRAUC 최고라고 보고(수치는 확인하지 않음). 가장 좋은 것은 상대 시간 쪽 | 탐지 모델. 실제 은행 자료(비공개) |
+| "TimeAutoDiff: A Unified Framework for Generation, Imputation, Forecasting, and Time-Varying Metadata Conditioning of Heterogeneous Time Series Tabular Data" (arXiv 2406.16028, TMLR) | 해당 절·표 직접 | 확산 모델의 입력에 연·월·일·시의 사인/코사인 인코딩(8차원)을 MLP로 넣는다 | 시각 인코딩을 빼면 판별 점수(낮을수록 좋음)가 나빠진다: .027 → .095, .014 → .105, .035 → .171, .035 → .074(네 자료) | 생성 모델. 사기 라벨·탐지 평가 없음. 시각을 **조건으로 받는다**(만들지 않는다) |
+| "Do Generative Models Keep Time? A Time-Aware Evaluation of Synthetic Sequential Tabular Data" (arXiv 2607.15606) | 초록·본문 일부 직접 | 구조 제안이 아니라 평가 논문. 생성 모델 8개 × 자료 13개 | 기존 평가의 순위와 시간 축 평가의 순위가 크게 다르다(순위 상관 .36–.53) | 시간 구조가 기존 평가에서 안 보인다는 근거. 사기 탐지 아님 |
+
+읽는 법:
+- "시각을 모델 안에 인코더·게이트로 넣으면 좋아진다"는 탐지와 생성 양쪽에 이미 있다. 따라서 **시각 인코더를 추가하는 것 자체는 새롭지 않다.**
+- 탐지 쪽 논문이 넣는 것은 주로 거래 사이 간격이나 절대 시각이고, 생성 쪽 논문은 사기 라벨을 다루지 않는다.
+- 읽은 범위에서 여전히 찾지 못한 것은 §3과 같다: 순차 거래 생성기에서 사기 라벨에 따라 시각 분포가 갈리는 출력층, 그리고 합성 학습 사기 탐지로의 평가.
+- 확인하지 못한 것: 첫 논문의 본문, FraudTransformer의 수치, "Temporal Heterogeneous Graph Transformer for Credit Card Fraud Detection"(arXiv 2609.07100; Time2Vec 사용, 검색 요약만).
+
 ## 출처
+
+- Learning Transactional Behavioral Representations for Credit Card Fraud Detection — https://ieeexplore.ieee.org/document/9912385
+- FraudTransformer: Time-Aware GPT for Transaction Fraud Detection — https://arxiv.org/abs/2509.23712
+- TimeAutoDiff: A Unified Framework for Generation, Imputation, Forecasting, and Time-Varying Metadata Conditioning of Heterogeneous Time Series Tabular Data — https://arxiv.org/abs/2406.16028
+- Do Generative Models Keep Time? A Time-Aware Evaluation of Synthetic Sequential Tabular Data — https://arxiv.org/abs/2607.15606
 
 - Nickerson et al., Banksformer: A Deep Generative Model for Synthetic Transaction Sequences — https://mlanthology.org/ecmlpkdd/2022/nickerson2022ecmlpkdd-banksformer
 - Revisiting Synthetic Human Trajectories: Imitative Generation and Benchmarks Beyond Datasaurus — https://arxiv.org/abs/2409.13790
