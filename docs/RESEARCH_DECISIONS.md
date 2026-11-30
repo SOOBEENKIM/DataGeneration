@@ -1540,3 +1540,17 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - 세 측정을 이어 읽으면: 실제 카드 거래에서는 처음 가는 가맹점이 놓이는 자리에 탐지가 쓰는 정보가 있고(.139), 그것이 순서 손실의 거의 전부이며, 두 생성 모델의 합성 자료에는 그 몰림이 없다.
 - 읽을 수 없는 것: 합성–실제 격차(.141)가 이것 때문이라는 것, 되살리면 효용이 오르는지, 그 배열의 정체.
 - 다음(미등록, 사용자 결정): (1) 몰림이 평소 지역 밖의 기간과 겹치는지, (2) "유지되는 탐색 구간"의 선행 대조, (3) 그 뒤 부품 설계·등록·GPU 실험. 이 결과만으로 모델도 등록된 평가도 바꾸지 않는다.
+
+### "유지되는 탐색 구간 상태"의 선행 대조(contribution_review_v1 추가) — 2026-12-01 (문헌 작업만; 모델 변경·학습·생성·평가·새 측정 0, test·development 미열람)
+
+사용자 "ㅇㅇ 해"(선행 연구 대조를 끝낸다). [대조 문서](contribution_review_v1/PRIOR_PERIOD_STATE.md). 검색 18회, 본문 해당 대목 직접 3편, 초록만 직접 7편. 위임 없음.
+- 대조한 후보: 고객의 "지금 시기" 상태를 줄 내용보다 먼저 정하고 여러 줄에 걸쳐 유지하며 새 가맹점 여부·가맹점 등의 출력을 가르는 부품. (가) 관측되는 대리 상태(평소 지역 안/밖 — 2026-11-30의 후보 P, 문헌 조사에서 나온 것), (나) 학습되는 상태(내 생각).
+- **기제는 선행된다.** 유지되는 구간 상태의 학습 = "Variational Temporal Abstraction"(NeurIPS 2019), "Hierarchical Multiscale Recurrent Neural Networks"(ICLR 2017), 앞서 확인한 "Deep Explicit Duration Switching Models for Time Series". 먼저 고르는 층 + 갈린 출력 = "Revisiting Synthetic Human Trajectories: Imitative Generation and Benchmarks Beyond Datasaurus"(KDD 2025), "ScaleTraj: Scale-Decomposed Human Trajectory Generation"(arXiv 2611.04097, 2026-11-03) — 둘 다 걸음마다 고른다.
+- **성질도 다른 분야에서는 알려져 있다.** 새것의 몰림 = "The dynamics of correlated novelties"(위키백과·태그·단어·노래). 유지되는 장소 묶음 = "Switching exploration modes in human mobility", "The Scales of Human Mobility"(규칙·모수 모형, 이동 자료).
+- **읽은 범위에서 찾지 못한 것**(없다고 단정하지 않음): (1) 카드 거래에서 처음 가는 가맹점의 몰림을 잰 연구, (2) 그 몰림이 탐지에 쓰이는 순서 정보의 주된 몫이고 합성 자료에는 없다는 측정, (3) 학습형 순차 거래·표 생성기 안의 유지되는 탐색/위치 상태, (4) 그것의 합성 학습 사기 탐지 평가. (1)·(2)는 이미 잰 것이고 (3)·(4)는 하지 않았다.
+- 카드 쪽 가까운 것: 규칙 모의기("Synthesizing Credit Card Transactions", Sparkov), 탐지용 숨은 국면("Posterior Regimes and Latent Deception: Variational Bayesian Inference in Hidden Markov Models for Sequential Fraud Detection in Financial Transactions", arXiv 2609.34031 — 생성기 아님), 의제 글("Toward Structured Financial Foundation Models", arXiv 2610.26516 — 부품 없음).
+- 판단: 후보는 새 기제가 아니다. 주장할 수 있는 것은 이 연구가 잰 성질과 그것을 겨냥한 묶음이며, 효과는 실험 전이다. 이동 생성기에서는 위치가 출력 자체라 유지가 저절로 되지만 카드 거래 생성기에는 위치 열이 없다 — 그래서 **"가맹점 지역 열만 추가한 모델"이 반드시 대조군이어야 한다**(이것으로 충분하면 부품이 아니라 전처리 선택).
+- 가르는 실험(미등록): 열만 추가 대 상태 부품 / 걸음마다 고르는 층 대 유지되는 상태 / 관측 대리 상태 대 학습되는 상태 / 두 뼈대, 등록 탐지기와 몰림 통계. 그 전에 CPU로 몰림이 평소 지역 밖의 기간과 겹치는지.
+- 걸리는 점: IBM 자료의 여행은 모의기 규칙이다(실제 카드 자료 근거 못 찾음). 같은 자리를 겨냥한 고침 세 번이 +.01–.04였다. 합성–실제 격차가 이 몰림 때문이라는 것은 재지 않았다.
+- 확인하지 못한 것: 초록만 읽은 7편의 본문, ScaleTraj의 심사 여부, 검색 요약만 본 문헌(카드 자료의 여행 추출 논문, 마케팅의 다양성 추구 모형), "Recurrent Hidden Semi-Markov Model" 원문.
+- 이 결과만으로 모델도 등록된 평가도 바꾸지 않는다. 다음(등록이 먼저; 실행 결정은 사용자): 몰림의 정체 확인(CPU, train 고객만).
