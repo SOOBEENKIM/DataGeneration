@@ -1474,3 +1474,12 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - 탐지: "Learning Transactional Behavioral Representations for Credit Card Fraud Detection"(LSTM 셀 안의 시간 인식 게이트; 검색 요약만), "FraudTransformer: Time-Aware GPT for Transaction Fraud Detection"(GPT에 시간 인코더 추가, 뺀 모델보다 높다고 보고; 초록·본문 일부 직접).
 - 생성: "TimeAutoDiff: A Unified Framework for Generation, Imputation, Forecasting, and Time-Varying Metadata Conditioning of Heterogeneous Time Series Tabular Data"(연·월·일·시 사인/코사인 인코딩; 빼면 판별 점수가 나빠짐 — 표 직접 확인). 평가: "Do Generative Models Keep Time? A Time-Aware Evaluation of Synthetic Sequential Tabular Data"(시간 축 평가는 기존 평가와 순위가 다르다).
 - 결론: 시각 인코더를 모델 안에 넣는 것 자체는 탐지·생성 양쪽에 선행이 있어 새롭지 않다. 읽은 범위에서 찾지 못한 것은 전과 같다(사기 라벨에 따라 시각 분포가 갈리는 출력층 + 합성 학습 사기 탐지 평가).
+
+### "사기가 여러 고객에게 같은 시기에 몰린다"는 후보의 출처 확인 — 2026-11-30 (기록 확인 + 검색 4회; 모델 변경·학습·생성·평가·새 측정 0)
+
+사용자 지시: 내가 오늘 꺼낸 후보("사기가 여러 고객에게 같은 날 몰려서 일어난다, 지금 모델은 고객을 따로 만들어서 못 담는다")가 새 아이디어인지, 내 생각인지, 이미 있는 것인지 파악하고 말하라.
+- **이미 있는 것이고, 이 저장소에서도 이미 검토해 내린 것이다.** 2026-11-26의 후보 B("가맹점 쪽 공유 상태": 가맹점 × 달력 시간 상태표를 먼저 만들고 고객별 생성을 그것에 조건화; [ibm_design_v3/PRIOR_WORK.md](ibm_design_v3/PRIOR_WORK.md) 3차)와 같은 생각이다. 나는 오늘 이 기록을 확인하지 않고 다시 꺼냈다.
+- 밖의 선행(이전 기록 그대로): 문제 제기는 "Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: A Benchmark on Temporal, Velocity, and Multi-Account Signals"(arXiv 2604.13125; 행을 따로 만드는 생성기는 여러 계정에 걸친 구조를 못 만든다 — 기기·IP 기준), 자료 쪽 성질은 "BreachRadar: Automatic Detection of Points-of-Compromise"(arXiv 2009.11751)와 Fraud Detection Handbook 시뮬레이터의 규칙, 방법 조각은 DG-Gen과 다중 부모 관계형 생성기. 오늘 검색 4회에서 이것을 바꾸는 것은 찾지 못했다.
+- 이 저장소의 측정(2026-11-27, ibm_counterparty_v1): 생성물은 이 구조를 틀리지만(직전 30일 내 다른 고객의 사기 .095 대 실제 .472), 이 구조를 쓰는 특징이 실제 자료에서 더하는 것이 +.032, 생성물에서 +.004 — 등록한 규칙대로 방향을 내렸다.
+- 오늘 달라진 것은 하나뿐이다: 탐지기에 요일을 넣으면 시각만 넣은 것보다 더 오른다(2013 +.047, 2010 +.014, 2012 +.012; 판정 밖). 2026-11-27의 측정은 "같은 가맹점 × 30일"이었고 "가맹점과 무관하게 같은 날짜"는 재지 않았다. 다만 2026-11-26의 주의가 그대로 적용된다: 날짜를 열로 주면 고객별 모형도 고정된 날짜 패턴을 외울 수 있어, 따로 만드는 생성이 엄밀히 잃는 것은 새로 뽑은 공유 상태뿐이다.
+- 결론: 새 아이디어가 아니다. 후보로 다시 올리지 않는다.
