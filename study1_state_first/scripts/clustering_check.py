@@ -55,8 +55,8 @@ def stats(feat):
     n = feat.y.to_numpy() == 0; pos = feat.event_index.to_numpy(); g = feat.groupby("entity_id", sort=False)
     near = np.zeros(len(feat), dtype=bool); m = feat[fu.MERCHANT]
     for k in range(1, 6):
-        near |= g[fu.MERCHANT].shift(k).eq(m).to_numpy()
-    same_chip = g.use_chip.shift(1).eq(feat.use_chip).to_numpy(); seen = feat.seen_merchant.to_numpy() == 1
+        near |= g[fu.MERCHANT].shift(k).eq(m).fillna(False).to_numpy(dtype=bool)     # a missing merchant value never counts as the same merchant
+    same_chip = g.use_chip.shift(1).eq(feat.use_chip).fillna(False).to_numpy(dtype=bool); seen = feat.seen_merchant.to_numpy() == 1
     a = n & (pos >= 5); b = n & ~seen & (pos >= 20); c = n & seen & (pos >= 5)
     return dict(category_run=float(feat.same_category_5.to_numpy()[a].mean()),                        # earlier rows (of 5) with the same category
                 new_merchant_burst=float((5 - feat.seen_merchants_5.to_numpy()[b]).mean()) if b.any() else float("nan"),  # first visits among the previous 5, at a first visit
@@ -129,6 +129,7 @@ def main():
         for k, p in enumerate(files):
             r = one(load(p), cols, Xr, yr, SEED + 100 + k)
             rows.append(dict(arm=arm, table="/".join(Path(p).parts[-2:]), **r)); print(arm, k, round(r["auprc_given"], 4), round(r["drop"], 4), flush=True)
+        pd.DataFrame(rows).to_csv(out / "TABLES.csv", index=False)      # kept after every arm so that a later failure loses nothing
     t = pd.DataFrame(rows); t.to_csv(out / "TABLES.csv", index=False)
     g = t.groupby("arm"); mean = g.mean(numeric_only=True); sem = g.sem(numeric_only=True); cnt = g.size()
     ref = mean.loc["real_subset"]; summ = dict(protocol="study1_state_first/clustering_check_v1/PROTOCOL.md", selftest=bool(a.selftest), real=info,
