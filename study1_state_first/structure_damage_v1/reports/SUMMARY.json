@@ -1,0 +1,727 @@
+{
+ "protocol": "study1_state_first/structure_damage_v1/PROTOCOL.md",
+ "selftest": false,
+ "load": {
+  "eligible_customers": 1479,
+  "train_customers": 1000,
+  "rows_kept": 9401219
+ },
+ "detector": "stable",
+ "top": 0.01,
+ "target_signature": {
+  "source": "docs/ibm_gap_locate_v1/RESULTS.md (RA-trained vs real-trained, 2013 development)",
+  "gap": 0.141,
+  "lost_fraud_seen": 0.82,
+  "both_fraud_seen": 0.44,
+  "arm_only_alarm_seen": 0.13,
+  "intact_only_alarm_seen": 0.57,
+  "reliance_diff": {
+   "channel": 0.136,
+   "category": 0.124,
+   "amount": 0.11,
+   "position": 0.05,
+   "merchant": 0.004,
+   "gap": -0.014
+  }
+ },
+ "rule": {
+  "drop_2013": 0.05,
+  "drop_2010": 0.03,
+  "seen_diff": 0.15,
+  "reliance": 0.03
+ },
+ "years": {
+  "2013": {
+   "year": 2013,
+   "window": {
+    "customers": 1000,
+    "frauds": 1303,
+    "fraud_customers": 116
+   },
+   "rows": 1123517,
+   "seeds": [
+    20261130,
+    20261131
+   ],
+   "intact_auprc": 0.6320130606388629,
+   "intact_reliance": {
+    "channel": 0.6209118929768691,
+    "category": 0.5726311276123818,
+    "amount": 0.25967199204502134,
+    "merchant": 0.3599816578260747,
+    "position": 0.2562376481705863,
+    "gap": 0.09388798446643198
+   },
+   "arms": {
+    "ORD": {
+     "auprc": 0.49335151232885976,
+     "drop": 0.1386615483100031,
+     "drop_by_seed": [
+      0.15651918550566335,
+      0.12080391111434297
+     ],
+     "rows": {
+      "fraud_both": 2053,
+      "fraud_gained": 66,
+      "fraud_lost": 162,
+      "normal_arm_only": 10156,
+      "normal_intact_only": 10060
+     },
+     "seen_ratio": {
+      "fraud_both": 0.4612761811982465,
+      "fraud_gained": 0.2727272727272727,
+      "fraud_lost": 0.3395061728395062,
+      "normal_arm_only": 0.16935801496652225,
+      "normal_intact_only": 0.39622266401590456
+     },
+     "lost_minus_both_fraud_seen": -0.1217700083587403,
+     "intact_only_minus_arm_only_alarm_seen": 0.2268646490493823,
+     "reliance_intact_minus_arm": {
+      "channel": 0.14205304507791489,
+      "category": 0.16190910024677013,
+      "amount": 0.12131307790586734,
+      "merchant": -0.041917206614047076,
+      "position": -0.034260119821409474,
+      "gap": 0.0023179458927177626
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": true,
+     "resembles": false
+    },
+    "ORD_LOCAL": {
+     "auprc": 0.6287105219644784,
+     "drop": 0.0033025386743844587,
+     "drop_by_seed": [
+      0.0030937995355455605,
+      0.003511277813223579
+     ],
+     "rows": {
+      "fraud_both": 2157,
+      "fraud_gained": 66,
+      "fraud_lost": 58,
+      "normal_arm_only": 5521,
+      "normal_intact_only": 5529
+     },
+     "seen_ratio": {
+      "fraud_both": 0.4566527584608252,
+      "fraud_gained": 0.3939393939393939,
+      "fraud_lost": 0.29310344827586204,
+      "normal_arm_only": 0.3814526353921391,
+      "normal_intact_only": 0.37927292457948997
+     },
+     "lost_minus_both_fraud_seen": -0.16354931018496316,
+     "intact_only_minus_arm_only_alarm_seen": -0.002179710812649116,
+     "reliance_intact_minus_arm": {
+      "channel": 0.002777515332935243,
+      "category": -0.0005839292826953502,
+      "amount": 0.02269959559624038,
+      "merchant": 0.007105489566939405,
+      "position": 0.006208447523438354,
+      "gap": 0.0044380019287662276
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "CUST": {
+     "auprc": 0.4385418671465951,
+     "drop": 0.19347119349226777,
+     "drop_by_seed": [
+      0.19458193095110699,
+      0.19236045603342877
+     ],
+     "rows": {
+      "fraud_both": 1943,
+      "fraud_gained": 106,
+      "fraud_lost": 272,
+      "normal_arm_only": 11372,
+      "normal_intact_only": 11206
+     },
+     "seen_ratio": {
+      "fraud_both": 0.496654657745754,
+      "fraud_gained": 0.6509433962264151,
+      "fraud_lost": 0.13602941176470587,
+      "normal_arm_only": 0.8206999648258881,
+      "normal_intact_only": 0.2011422452257719
+     },
+     "lost_minus_both_fraud_seen": -0.36062524598104817,
+     "intact_only_minus_arm_only_alarm_seen": -0.6195577196001163,
+     "reliance_intact_minus_arm": {
+      "channel": 0.18755724414812003,
+      "category": 0.15742871530934843,
+      "amount": -0.011345232480957146,
+      "merchant": 0.3477864748763182,
+      "position": 0.16613322436384498,
+      "gap": 0.00710150433540227
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "MERCH": {
+     "auprc": 0.6044509947669299,
+     "drop": 0.027562065871932995,
+     "drop_by_seed": [
+      0.03729543700226445,
+      0.017828694741601536
+     ],
+     "rows": {
+      "fraud_both": 2057,
+      "fraud_gained": 87,
+      "fraud_lost": 158,
+      "normal_arm_only": 8856,
+      "normal_intact_only": 8785
+     },
+     "seen_ratio": {
+      "fraud_both": 0.47544968400583376,
+      "fraud_gained": 0.6666666666666666,
+      "fraud_lost": 0.1518987341772152,
+      "normal_arm_only": 0.73193315266486,
+      "normal_intact_only": 0.21183836084234492
+     },
+     "lost_minus_both_fraud_seen": -0.32355094982861854,
+     "intact_only_minus_arm_only_alarm_seen": -0.5200947918225152,
+     "reliance_intact_minus_arm": {
+      "channel": 0.0233216440948667,
+      "category": -0.003106688529184831,
+      "amount": -0.08565334438983635,
+      "merchant": 0.21967305743509266,
+      "position": 0.11322233113378419,
+      "gap": -0.0015233381489993258
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "AMT": {
+     "auprc": 0.6136869652971659,
+     "drop": 0.018326095341696935,
+     "drop_by_seed": [
+      0.01290819435523849,
+      0.023743996328155603
+     ],
+     "rows": {
+      "fraud_both": 2130,
+      "fraud_gained": 56,
+      "fraud_lost": 85,
+      "normal_arm_only": 5977,
+      "normal_intact_only": 5948
+     },
+     "seen_ratio": {
+      "fraud_both": 0.4535211267605634,
+      "fraud_gained": 0.30357142857142855,
+      "fraud_lost": 0.4235294117647059,
+      "normal_arm_only": 0.34181027271206293,
+      "normal_intact_only": 0.38214525891055817
+     },
+     "lost_minus_both_fraud_seen": -0.02999171499585751,
+     "intact_only_minus_arm_only_alarm_seen": 0.04033498619849524,
+     "reliance_intact_minus_arm": {
+      "channel": 0.018805018778600413,
+      "category": 0.025771017709735222,
+      "amount": 0.014193861148693782,
+      "merchant": 0.004198365087927924,
+      "position": 0.008841066654395768,
+      "gap": 0.004421747227670456
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "AMT_IN": {
+     "auprc": 0.5305895626170101,
+     "drop": 0.1014234980218528,
+     "drop_by_seed": [
+      0.0951817709649706,
+      0.1076652250787351
+     ],
+     "rows": {
+      "fraud_both": 2052,
+      "fraud_gained": 69,
+      "fraud_lost": 163,
+      "normal_arm_only": 8304,
+      "normal_intact_only": 8210
+     },
+     "seen_ratio": {
+      "fraud_both": 0.4624756335282651,
+      "fraud_gained": 0.36231884057971014,
+      "fraud_lost": 0.32515337423312884,
+      "normal_arm_only": 0.25084296724470134,
+      "normal_intact_only": 0.3767356881851401
+     },
+     "lost_minus_both_fraud_seen": -0.13732225929513625,
+     "intact_only_minus_arm_only_alarm_seen": 0.12589272094043874,
+     "reliance_intact_minus_arm": {
+      "channel": 0.10209365960203032,
+      "category": 0.10937959711039902,
+      "amount": 0.19504639527153722,
+      "merchant": 0.04554651775121499,
+      "position": 0.044836684215173284,
+      "gap": -0.0027732757561635124
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "ATTR": {
+     "auprc": 0.569588090782078,
+     "drop": 0.06242496985678492,
+     "drop_by_seed": [
+      0.06499107663954973,
+      0.05985886307402044
+     ],
+     "rows": {
+      "fraud_both": 2075,
+      "fraud_gained": 80,
+      "fraud_lost": 140,
+      "normal_arm_only": 9196,
+      "normal_intact_only": 9136
+     },
+     "seen_ratio": {
+      "fraud_both": 0.4530120481927711,
+      "fraud_gained": 0.2375,
+      "fraud_lost": 0.44285714285714284,
+      "normal_arm_only": 0.1711613745106568,
+      "normal_intact_only": 0.473292469352014
+     },
+     "lost_minus_both_fraud_seen": -0.01015490533562824,
+     "intact_only_minus_arm_only_alarm_seen": 0.30213109484135725,
+     "reliance_intact_minus_arm": {
+      "channel": 0.06208522130889671,
+      "category": 0.05870114914979574,
+      "amount": -0.012212373751911532,
+      "merchant": 0.09783648208771933,
+      "position": 0.08921433803418069,
+      "gap": -0.01009888245996915
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "ATTR_N": {
+     "auprc": 0.5838558238480861,
+     "drop": 0.04815723679077677,
+     "drop_by_seed": [
+      0.052337462755618236,
+      0.043977010825935525
+     ],
+     "rows": {
+      "fraud_both": 2129,
+      "fraud_gained": 86,
+      "fraud_lost": 86,
+      "normal_arm_only": 6909,
+      "normal_intact_only": 6909
+     },
+     "seen_ratio": {
+      "fraud_both": 0.46031000469704086,
+      "fraud_gained": 0.38372093023255816,
+      "fraud_lost": 0.2558139534883721,
+      "normal_arm_only": 0.4355188884064264,
+      "normal_intact_only": 0.3538862353452019
+     },
+     "lost_minus_both_fraud_seen": -0.20449605120866876,
+     "intact_only_minus_arm_only_alarm_seen": -0.08163265306122447,
+     "reliance_intact_minus_arm": {
+      "channel": 0.04770704023572314,
+      "category": 0.037444707473058725,
+      "amount": -0.05278410837539549,
+      "merchant": 0.11838836545915882,
+      "position": 0.09145035728507264,
+      "gap": 0.006404678348571724
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "GAP": {
+     "auprc": 0.6219192702298023,
+     "drop": 0.010093790409060555,
+     "drop_by_seed": [
+      0.012787738483678646,
+      0.0073998423344425746
+     ],
+     "rows": {
+      "fraud_both": 2137,
+      "fraud_gained": 46,
+      "fraud_lost": 78,
+      "normal_arm_only": 5279,
+      "normal_intact_only": 5247
+     },
+     "seen_ratio": {
+      "fraud_both": 0.457182966775854,
+      "fraud_gained": 0.3695652173913043,
+      "fraud_lost": 0.32051282051282054,
+      "normal_arm_only": 0.37109301003978024,
+      "normal_intact_only": 0.3668763102725367
+     },
+     "lost_minus_both_fraud_seen": -0.13667014626303348,
+     "intact_only_minus_arm_only_alarm_seen": -0.004216699767243537,
+     "reliance_intact_minus_arm": {
+      "channel": 0.00802473141954918,
+      "category": 0.003048774204618021,
+      "amount": -0.0021691979037843367,
+      "merchant": 0.011672638194763107,
+      "position": 0.006116849254826751,
+      "gap": 0.024476410027531648
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    }
+   }
+  },
+  "2010": {
+   "year": 2010,
+   "window": {
+    "customers": 935,
+    "frauds": 2453,
+    "fraud_customers": 200
+   },
+   "rows": 1016215,
+   "seeds": [
+    20261130
+   ],
+   "intact_auprc": 0.784974722380146,
+   "intact_reliance": {
+    "channel": 0.7654849619894317,
+    "category": 0.6781105965514433,
+    "amount": 0.29813080016577,
+    "merchant": 0.29263999409545755,
+    "position": 0.05719386204844259,
+    "gap": 0.09536728370129763
+   },
+   "arms": {
+    "ORD": {
+     "auprc": 0.694369759858992,
+     "drop": 0.09060496252115402,
+     "drop_by_seed": [
+      0.09060496252115402
+     ],
+     "rows": {
+      "fraud_both": 2105,
+      "fraud_gained": 30,
+      "fraud_lost": 132,
+      "normal_arm_only": 3720,
+      "normal_intact_only": 3618
+     },
+     "seen_ratio": {
+      "fraud_both": 0.3805225653206651,
+      "fraud_gained": 0.43333333333333335,
+      "fraud_lost": 0.4090909090909091,
+      "normal_arm_only": 0.20053763440860214,
+      "normal_intact_only": 0.45688225538971805
+     },
+     "lost_minus_both_fraud_seen": 0.02856834377024403,
+     "intact_only_minus_arm_only_alarm_seen": 0.2563446209811159,
+     "reliance_intact_minus_arm": {
+      "channel": 0.08978568601572878,
+      "category": 0.09501929974037115,
+      "amount": 0.08490705823810438,
+      "merchant": -0.12391398951756588,
+      "position": -0.052479504888022686,
+      "gap": 0.005855065177376481
+     },
+     "a_drop": true,
+     "b_rows": true,
+     "c_reliance": true,
+     "resembles": true
+    },
+    "ORD_LOCAL": {
+     "auprc": 0.7958290733498903,
+     "drop": -0.010854350969744297,
+     "drop_by_seed": [
+      -0.010854350969744297
+     ],
+     "rows": {
+      "fraud_both": 2208,
+      "fraud_gained": 33,
+      "fraud_lost": 29,
+      "normal_arm_only": 1700,
+      "normal_intact_only": 1704
+     },
+     "seen_ratio": {
+      "fraud_both": 0.38315217391304346,
+      "fraud_gained": 0.3939393939393939,
+      "fraud_lost": 0.3103448275862069,
+      "normal_arm_only": 0.39235294117647057,
+      "normal_intact_only": 0.4055164319248826
+     },
+     "lost_minus_both_fraud_seen": -0.07280734632683655,
+     "intact_only_minus_arm_only_alarm_seen": 0.013163490748412054,
+     "reliance_intact_minus_arm": {
+      "channel": -0.01191778611375316,
+      "category": -0.011673303496562704,
+      "amount": -0.009880533708437778,
+      "merchant": -0.01466836498347901,
+      "position": -0.009117340486294472,
+      "gap": -0.0017703197327892106
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "CUST": {
+     "auprc": 0.620267015734513,
+     "drop": 0.16470770664563295,
+     "drop_by_seed": [
+      0.16470770664563295
+     ],
+     "rows": {
+      "fraud_both": 2045,
+      "fraud_gained": 59,
+      "fraud_lost": 192,
+      "normal_arm_only": 3651,
+      "normal_intact_only": 3518
+     },
+     "seen_ratio": {
+      "fraud_both": 0.40929095354523226,
+      "fraud_gained": 0.6271186440677966,
+      "fraud_lost": 0.09375,
+      "normal_arm_only": 0.816488633251164,
+      "normal_intact_only": 0.21119954519613418
+     },
+     "lost_minus_both_fraud_seen": -0.31554095354523226,
+     "intact_only_minus_arm_only_alarm_seen": -0.6052890880550299,
+     "reliance_intact_minus_arm": {
+      "channel": 0.15413252581282744,
+      "category": 0.09718354955649089,
+      "amount": 0.012592433753313204,
+      "merchant": 0.2771891249332934,
+      "position": 0.04187128270847753,
+      "gap": 0.01816834152850877
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "MERCH": {
+     "auprc": 0.7444800300961656,
+     "drop": 0.040494692283980394,
+     "drop_by_seed": [
+      0.040494692283980394
+     ],
+     "rows": {
+      "fraud_both": 2125,
+      "fraud_gained": 50,
+      "fraud_lost": 112,
+      "normal_arm_only": 2857,
+      "normal_intact_only": 2795
+     },
+     "seen_ratio": {
+      "fraud_both": 0.3952941176470588,
+      "fraud_gained": 0.62,
+      "fraud_lost": 0.13392857142857142,
+      "normal_arm_only": 0.6937346867343367,
+      "normal_intact_only": 0.25295169946332735
+     },
+     "lost_minus_both_fraud_seen": -0.2613655462184874,
+     "intact_only_minus_arm_only_alarm_seen": -0.44078298727100934,
+     "reliance_intact_minus_arm": {
+      "channel": 0.03414610277088426,
+      "category": -0.00794405751079763,
+      "amount": -0.14650311874656385,
+      "merchant": 0.17318135529456932,
+      "position": 0.03541123831271646,
+      "gap": -0.013536394833784438
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "AMT": {
+     "auprc": 0.7824184016429377,
+     "drop": 0.0025563207372082397,
+     "drop_by_seed": [
+      0.0025563207372082397
+     ],
+     "rows": {
+      "fraud_both": 2201,
+      "fraud_gained": 34,
+      "fraud_lost": 36,
+      "normal_arm_only": 1786,
+      "normal_intact_only": 1784
+     },
+     "seen_ratio": {
+      "fraud_both": 0.3830077237619264,
+      "fraud_gained": 0.2647058823529412,
+      "fraud_lost": 0.3333333333333333,
+      "normal_arm_only": 0.3661814109742441,
+      "normal_intact_only": 0.39125560538116594
+     },
+     "lost_minus_both_fraud_seen": -0.04967439042859306,
+     "intact_only_minus_arm_only_alarm_seen": 0.025074194406921824,
+     "reliance_intact_minus_arm": {
+      "channel": 0.004224286491902207,
+      "category": 0.006970073680950262,
+      "amount": 0.022916502998856947,
+      "merchant": 0.006096794258324378,
+      "position": 0.0020504215761761382,
+      "gap": -0.00446151255785264
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "AMT_IN": {
+     "auprc": 0.72591182537648,
+     "drop": 0.05906289700366596,
+     "drop_by_seed": [
+      0.05906289700366596
+     ],
+     "rows": {
+      "fraud_both": 2143,
+      "fraud_gained": 33,
+      "fraud_lost": 94,
+      "normal_arm_only": 2653,
+      "normal_intact_only": 2592
+     },
+     "seen_ratio": {
+      "fraud_both": 0.38544097060195986,
+      "fraud_gained": 0.24242424242424243,
+      "fraud_lost": 0.30851063829787234,
+      "normal_arm_only": 0.3720316622691293,
+      "normal_intact_only": 0.3861882716049383
+     },
+     "lost_minus_both_fraud_seen": -0.07693033230408752,
+     "intact_only_minus_arm_only_alarm_seen": 0.014156609335808978,
+     "reliance_intact_minus_arm": {
+      "channel": 0.05901893011269865,
+      "category": 0.058565756959815696,
+      "amount": 0.2313645131768411,
+      "merchant": 0.025034453878676255,
+      "position": 0.016377903369553158,
+      "gap": -0.02084440307997651
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": true,
+     "resembles": false
+    },
+    "ATTR": {
+     "auprc": 0.7153611472290251,
+     "drop": 0.06961357515112088,
+     "drop_by_seed": [
+      0.06961357515112088
+     ],
+     "rows": {
+      "fraud_both": 2148,
+      "fraud_gained": 51,
+      "fraud_lost": 89,
+      "normal_arm_only": 2978,
+      "normal_intact_only": 2940
+     },
+     "seen_ratio": {
+      "fraud_both": 0.3752327746741155,
+      "fraud_gained": 0.2549019607843137,
+      "fraud_lost": 0.550561797752809,
+      "normal_arm_only": 0.21289456010745467,
+      "normal_intact_only": 0.5812925170068027
+     },
+     "lost_minus_both_fraud_seen": 0.17532902307869352,
+     "intact_only_minus_arm_only_alarm_seen": 0.36839795689934807,
+     "reliance_intact_minus_arm": {
+      "channel": 0.07226507321634512,
+      "category": 0.06930869423317587,
+      "amount": 0.05898125828950701,
+      "merchant": -0.0013748665537680616,
+      "position": 0.030364835167030677,
+      "gap": -0.002367450921703859
+     },
+     "a_drop": true,
+     "b_rows": true,
+     "c_reliance": true,
+     "resembles": true
+    },
+    "ATTR_N": {
+     "auprc": 0.7392132724610995,
+     "drop": 0.045761449919046515,
+     "drop_by_seed": [
+      0.045761449919046515
+     ],
+     "rows": {
+      "fraud_both": 2187,
+      "fraud_gained": 44,
+      "fraud_lost": 50,
+      "normal_arm_only": 2316,
+      "normal_intact_only": 2310
+     },
+     "seen_ratio": {
+      "fraud_both": 0.3840877914951989,
+      "fraud_gained": 0.38636363636363635,
+      "fraud_lost": 0.3,
+      "normal_arm_only": 0.5060449050086355,
+      "normal_intact_only": 0.3891774891774892
+     },
+     "lost_minus_both_fraud_seen": -0.0840877914951989,
+     "intact_only_minus_arm_only_alarm_seen": -0.11686741583114635,
+     "reliance_intact_minus_arm": {
+      "channel": 0.041874049891534426,
+      "category": 0.017711628310427052,
+      "amount": -0.01862259876526462,
+      "merchant": 0.03698174671510174,
+      "position": 0.02209073820398024,
+      "gap": 0.0075781899576296
+     },
+     "a_drop": true,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    },
+    "GAP": {
+     "auprc": 0.7768198469208608,
+     "drop": 0.008154875459285171,
+     "drop_by_seed": [
+      0.008154875459285171
+     ],
+     "rows": {
+      "fraud_both": 2185,
+      "fraud_gained": 26,
+      "fraud_lost": 52,
+      "normal_arm_only": 1820,
+      "normal_intact_only": 1794
+     },
+     "seen_ratio": {
+      "fraud_both": 0.3853546910755149,
+      "fraud_gained": 0.38461538461538464,
+      "fraud_lost": 0.25,
+      "normal_arm_only": 0.46263736263736266,
+      "normal_intact_only": 0.37848383500557414
+     },
+     "lost_minus_both_fraud_seen": -0.1353546910755149,
+     "intact_only_minus_arm_only_alarm_seen": -0.08415352763178852,
+     "reliance_intact_minus_arm": {
+      "channel": 0.0073666549294949535,
+      "category": -0.001502287233857924,
+      "amount": -0.0030638375578415644,
+      "merchant": 0.0044608754759032365,
+      "position": -0.0018997409206977373,
+      "gap": 0.033283607840243375
+     },
+     "a_drop": false,
+     "b_rows": false,
+     "c_reliance": false,
+     "resembles": false
+    }
+   }
+  }
+ },
+ "rows_of_development_or_test_customers_used": 0,
+ "judgement": {
+  "resembles_2013": [],
+  "resembles_2013_and_2010": []
+ },
+ "seconds": 3077
+}
