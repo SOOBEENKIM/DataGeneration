@@ -1,0 +1,197 @@
+{
+ "protocol": "study1_state_first/time_of_day_utility_v1/PROTOCOL.md",
+ "selftest": false,
+ "planted": false,
+ "load": {
+  "eligible_customers": 1479,
+  "train_customers": 1000,
+  "rows_kept": 9401219
+ },
+ "detector": "stable",
+ "threshold": 0.02,
+ "years": {
+  "2013": {
+   "year": 2013,
+   "window": {
+    "customers": 1000,
+    "frauds": 1303,
+    "fraud_customers": 116
+   },
+   "rows": 1123517,
+   "vocabulary": {
+    "categories": 40,
+    "channels": [
+     "Online Transaction",
+     "Swipe Transaction"
+    ]
+   },
+   "auprc": {
+    "T0": 0.6336733118567428,
+    "T1": 0.6569945554111096,
+    "T2": 0.7037471118193914,
+    "T3": 0.6571972039680634
+   },
+   "auroc": {
+    "T0": 0.9862620767215861,
+    "T1": 0.9876398329998927,
+    "T2": 0.988337963660771,
+    "T3": 0.9884645407006295
+   },
+   "onset_recall_top1": {
+    "T0": 0.7840263234802004,
+    "T1": 0.8212979444817602,
+    "T2": 0.8581155537388555,
+    "T3": 0.8229154382830243
+   },
+   "continuation_recall_top1": {
+    "T0": 0.8862296456360476,
+    "T1": 0.9068802184189709,
+    "T2": 0.9294712567592415,
+    "T3": 0.9074201440731002
+   },
+   "t1_minus_t0_auprc": 0.02332124355436682,
+   "t1_minus_t0_auprc_by_seed": [
+    0.019867565434423917,
+    0.026740150964946197,
+    0.02335601426373013
+   ],
+   "t1_minus_t0_auprc_seed0": 0.019867565434423917,
+   "t2_minus_t0_auprc": 0.07007379996264862,
+   "t3_minus_t0_auprc": 0.023523892111320555,
+   "null_shuffled_within_customer": {
+    "mean": -0.003598703291062122,
+    "q95": -0.0015553322291490027,
+    "max": -0.00037728574251116864
+   },
+   "hour_profile": {
+    "tv_fraud_vs_normal_24bins": 0.2541225000949602,
+    "tv_floor_same_size_normal_sample_q95": 0.06442003113593474
+   },
+   "passes": true
+  },
+  "2010": {
+   "year": 2010,
+   "window": {
+    "customers": 935,
+    "frauds": 2453,
+    "fraud_customers": 200
+   },
+   "rows": 1016215,
+   "vocabulary": {
+    "categories": 40,
+    "channels": [
+     "Online Transaction",
+     "Swipe Transaction"
+    ]
+   },
+   "auprc": {
+    "T0": 0.7908862162000238,
+    "T1": 0.8181387788946601,
+    "T2": 0.8324447506119729,
+    "T3": 0.8208606341683804
+   },
+   "auroc": {
+    "T0": 0.9966136313252871,
+    "T1": 0.9972521685245883,
+    "T2": 0.9976210408861198,
+    "T3": 0.9971980449837266
+   },
+   "onset_recall_top1": {
+    "T0": 0.8740074429079893,
+    "T1": 0.9146780620672955,
+    "T2": 0.9339703751853826,
+    "T3": 0.9166648597522078
+   },
+   "continuation_recall_top1": {
+    "T0": 0.9415966299447616,
+    "T1": 0.9569665457666795,
+    "T2": 0.9629610568186415,
+    "T3": 0.9595946826277374
+   },
+   "t1_minus_t0_auprc": 0.027252562694636384,
+   "t1_minus_t0_auprc_by_seed": [
+    0.026478457870740435,
+    0.0276626922668588,
+    0.027616537946309805
+   ],
+   "t1_minus_t0_auprc_seed0": 0.026478457870740435,
+   "t2_minus_t0_auprc": 0.04155853441194912,
+   "t3_minus_t0_auprc": 0.029974417968356648,
+   "null_shuffled_within_customer": {
+    "mean": -0.00045962637477445776,
+    "q95": 0.0005148120042229535,
+    "max": 0.0009345338985092821
+   },
+   "hour_profile": {
+    "tv_fraud_vs_normal_24bins": 0.27711590329917185,
+    "tv_floor_same_size_normal_sample_q95": 0.04721035266353799
+   },
+   "passes": true
+  },
+  "2012": {
+   "year": 2012,
+   "window": {
+    "customers": 983,
+    "frauds": 924,
+    "fraud_customers": 122
+   },
+   "rows": 1093008,
+   "vocabulary": {
+    "categories": 40,
+    "channels": [
+     "Online Transaction",
+     "Swipe Transaction"
+    ]
+   },
+   "auprc": {
+    "T0": 0.38281161397370983,
+    "T1": 0.40817804296347254,
+    "T2": 0.42064296054099454,
+    "T3": 0.4065643691841186
+   },
+   "auroc": {
+    "T0": 0.9798075830274283,
+    "T1": 0.9844994973608918,
+    "T2": 0.9859841621451102,
+    "T3": 0.9845729117985442
+   },
+   "onset_recall_top1": {
+    "T0": 0.7139469212204563,
+    "T1": 0.7411288621907153,
+    "T2": 0.7677130005125897,
+    "T3": 0.7342601497298138
+   },
+   "continuation_recall_top1": {
+    "T0": 0.789261875522719,
+    "T1": 0.8089425812309179,
+    "T2": 0.8400030577538415,
+    "T3": 0.8130819656300383
+   },
+   "t1_minus_t0_auprc": 0.025366428989762713,
+   "t1_minus_t0_auprc_by_seed": [
+    0.027414191378682673,
+    0.025483025087502886,
+    0.02320207050310258
+   ],
+   "t1_minus_t0_auprc_seed0": 0.027414191378682673,
+   "t2_minus_t0_auprc": 0.03783134656728471,
+   "t3_minus_t0_auprc": 0.02375275521040876,
+   "null_shuffled_within_customer": {
+    "mean": -0.005902013716732646,
+    "q95": -0.0006635286257490068,
+    "max": 0.00024001612544027884
+   },
+   "hour_profile": {
+    "tv_fraud_vs_normal_24bins": 0.3265786914160116,
+    "tv_floor_same_size_normal_sample_q95": 0.07568784252693182
+   },
+   "passes": true
+  }
+ },
+ "rows_of_development_or_test_customers_used": 0,
+ "judgement": {
+  "time_of_day_is_useful_for_the_task": true,
+  "in_every_year": true
+ },
+ "seconds": 6669
+}
