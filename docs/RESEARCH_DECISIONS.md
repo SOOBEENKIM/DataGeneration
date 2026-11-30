@@ -1467,3 +1467,10 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - 한계: train 고객 안의 교차검증이며 등록된 평가가 아니다. 생성 모델이 시각을 만들 수 있는지, 전용 부품이 필요한지는 말하지 않는다. 평가에 시각을 넣으면 실제 학습 쪽 점수도 같이 오른다.
 - 이 결과만으로 모델도 등록 평가도 바꾸지 않는다. 더 보려면 (1) 평가에 시각을 추가하는 날짜 적은 수정안(기존 평가와 나란히), (2) "열만 추가" 대 "사기 전용 출력층이 시각을 따로 냄"의 구분 실험 — 둘 다 등록과 사용자 결정이 먼저이고 GPU가 필요하다.
 - 내 판단: 근거는 생겼지만 폭이 +.02–.03이라 이것 하나로 새 부품을 세우기는 약하다. 기존 사기 전용 출력층의 근거를 하나 더하는 쪽에 가깝다.
+
+### 시각을 모델 안의 구조로 넣은 선행(contribution_review_v1 추가) — 2026-11-30 (문헌 작업만; 모델 변경·학습·생성·평가·새 측정 0)
+
+사용자 질문에 답하기 위한 추가 검색 4회. [대조 문서 §7](contribution_review_v1/PRIOR_FRAUD_OUTPUT.md).
+- 탐지: "Learning Transactional Behavioral Representations for Credit Card Fraud Detection"(LSTM 셀 안의 시간 인식 게이트; 검색 요약만), "FraudTransformer: Time-Aware GPT for Transaction Fraud Detection"(GPT에 시간 인코더 추가, 뺀 모델보다 높다고 보고; 초록·본문 일부 직접).
+- 생성: "TimeAutoDiff: A Unified Framework for Generation, Imputation, Forecasting, and Time-Varying Metadata Conditioning of Heterogeneous Time Series Tabular Data"(연·월·일·시 사인/코사인 인코딩; 빼면 판별 점수가 나빠짐 — 표 직접 확인). 평가: "Do Generative Models Keep Time? A Time-Aware Evaluation of Synthetic Sequential Tabular Data"(시간 축 평가는 기존 평가와 순위가 다르다).
+- 결론: 시각 인코더를 모델 안에 넣는 것 자체는 탐지·생성 양쪽에 선행이 있어 새롭지 않다. 읽은 범위에서 찾지 못한 것은 전과 같다(사기 라벨에 따라 시각 분포가 갈리는 출력층 + 합성 학습 사기 탐지 평가).
