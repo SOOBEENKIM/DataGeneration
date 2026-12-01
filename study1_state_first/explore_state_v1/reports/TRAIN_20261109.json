@@ -1,0 +1,82 @@
+{
+ "seed": 20261109,
+ "epochs": 47,
+ "best_epoch": {
+  "gap": 12,
+  "receiver_or_mark": 1,
+  "category": 42,
+  "state": 28
+ },
+ "best_val": {
+  "gap": 4.440868738185393,
+  "receiver_or_mark": 6.223498477794949,
+  "category": 1.1065482191300777,
+  "state": 0.1251545315455534
+ },
+ "native_heads_val_on_explore_rows": {
+  "gap": 4.439178956188931,
+  "receiver_or_mark": 6.395101931214803,
+  "category": 1.983962030496837,
+  "state": 0.6824672506290671
+ },
+ "val_explore_rows": 13407,
+ "val_scored_rows": 109798,
+ "state_head": {
+  "val_bce": 0.1251545315455534,
+  "val_bce_of_constant_rate": 0.3711002514187409,
+  "val_auc": 0.9558919461855271,
+  "val_mean_probability": 0.1224626824259758,
+  "val_rate": 0.12210604929051531
+ },
+ "labels": {
+  "trn": {
+   "rows": 1008984,
+   "normal_scored": 989844,
+   "explore": 116968,
+   "cut_sequences": 5,
+   "shifted_sequences": 0
+  },
+  "val": {
+   "rows": 111925,
+   "normal_scored": 109798,
+   "explore": 13407,
+   "cut_sequences": 0,
+   "shifted_sequences": 0
+  }
+ },
+ "rule": {
+  "half": 3,
+  "threshold": 2,
+  "min_position": 20
+ },
+ "routed_columns": [
+  "gap",
+  "receiver_or_mark",
+  "category"
+ ],
+ "routed_sub_columns": [
+  "tgt:t0/c0__bin",
+  "tgt:t1/c1__cat",
+  "tgt:t3/c3__cat"
+ ],
+ "trainable_parameters": 1892320,
+ "total_parameters": 7208811,
+ "column_order": [
+  "tgt:t5/c5",
+  "tgt:/",
+  "tgt:t0/c0",
+  "tgt:t1/c1",
+  "tgt:t2/c2",
+  "tgt:t3/c3",
+  "tgt:t4/c4"
+ ],
+ "window": 100,
+ "batch_size": 8,
+ "lr": 0.001,
+ "patience": 5,
+ "max_epochs": 100,
+ "seconds": 542.8,
+ "base_weights_sha256": "c5f0089b58da630a1cd7ab866849033646f235818db245a1fa8ef350b54ddbb5",
+ "explore_sha256": "c777a079f6cc64977246d44b388c72dfa820dcb09a3cf4acc5aa3ed22ff1ef51",
+ "device": "NVIDIA GeForce RTX 3060 Ti"
+}
