@@ -52,10 +52,14 @@ def redraw(frame, form, src, seed):
     if not form:
         return frame
     rng = np.random.default_rng(seed); d = annotate(frame); lg = d.lg.to_numpy().copy(); cat = d.category.astype(str).to_numpy().copy(); ok = ~d.first_row.to_numpy()
-    if "F" in form:
+    if "F" in form or "G" in form:                                    # amendment 1: "G" = the gap part of F alone, "C" = the category part alone (same draws as in F)
         for (on, prev), pool in src["fraud_rel"].items():
-            m = (d.y.eq(1) & d.on.eq(on) & d.prev_y.eq(prev)).to_numpy() & ok
-            lg[m] = d.med.to_numpy()[m] + rng.choice(pool, int(m.sum()))
+            m = (d.y.eq(1) & d.on.eq(on) & d.prev_y.eq(prev)).to_numpy() & ok; draw = d.med.to_numpy()[m] + rng.choice(pool, int(m.sum()))
+            lg[m] = draw
+    if "F" in form or "C" in form:
+        if "C" in form:                                                # keep the random stream where F has it: the gap draws come first
+            for (on, prev), pool in src["fraud_rel"].items():
+                rng.choice(pool, int(((d.y.eq(1) & d.on.eq(on) & d.prev_y.eq(prev)).to_numpy() & ok).sum()))
         for on, pool in src["fraud_cat"].items():
             m = (d.y.eq(1) & d.on.eq(on)).to_numpy(); cat[m] = rng.choice(pool, int(m.sum()))
     if "N" in form:
@@ -96,10 +100,10 @@ def contrast(d):
 
 def main():
     from concurrent.futures import ProcessPoolExecutor
-    ap = argparse.ArgumentParser(); ap.add_argument("--seeds", type=int, default=6); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=2); ap.add_argument("--check", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--seeds", type=int, default=6); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=2); ap.add_argument("--check", action="store_true"); ap.add_argument("--amendment1", action="store_true"); a = ap.parse_args()
     jobs = []
     for fs in (20261108, 20261109):
-        for arm, form in ARMS:
+        for arm, form in ((("RA", "C"), ("RA", "G"), ("RA", "F")) if a.amendment1 else ARMS):
             jobs += [(arm, form, fs, int(p.stem.split("_")[-1]), str(p)) for p in sorted((RUNS / f"{arm}_{fs}").glob("generated_validation_*.parquet"))[:a.seeds]]
     if a.check:                                                        # one table per arm: prints only what the redraw did to the table; no detection number is printed or kept
         jobs = [j for j in jobs if j[2] == 20261108][::a.seeds]
@@ -108,6 +112,13 @@ def main():
     t = pd.DataFrame(rows); pd.set_option("display.width", 250)
     if a.check:
         print(t[["arm", "table_swipe_fraud_gap_vs_median", "table_swipe_fraud_top3_categories", "table_normal_first_visit_gap_vs_median"]].round(3).to_string()); return
+    if a.amendment1:                                                   # after the registered result was seen: which part of F carries the gain on RA (exploratory)
+        t.to_csv(REPORTS / "SCREEN_A1.csv", index=False); t = pd.concat([pd.read_csv(REPORTS / "SCREEN.csv"), t], ignore_index=True)
+        w = t.pivot_table(index=["fit_seed", "generation_seed"], columns="arm", values="auprc"); c = t.pivot_table(index=["fit_seed", "generation_seed"], columns="arm", values="caught_swipe")
+        pairs = (("RA+C", "RA"), ("RA+G", "RA"), ("RA+F", "RA"), ("RA+FN", "RA+F"))
+        res = dict(note="amendment 1, after the registered result was seen; exploratory", auprc={f"{x} - {y}": contrast(w[x] - w[y]) for x, y in pairs}, caught_swipe={f"{x} - {y}": contrast(c[x] - c[y]) for x, y in pairs},
+                   means=t.groupby("arm")[["auprc", "caught_swipe", "caught_online"]].mean().to_dict())
+        (REPORTS / "SUMMARY_A1.json").write_text(json.dumps(res, indent=1)); print(json.dumps({k: {q: [round(v["mean"], 4), round(v["se"], 4), [round(x, 4) for x in v["ci95"]]] for q, v in res[k].items()} for k in ("auprc", "caught_swipe")}, indent=1)); return
     REPORTS.mkdir(parents=True, exist_ok=True); t.to_csv(REPORTS / "SCREEN.csv", index=False)
     m = t.drop(columns=["fit_seed", "generation_seed", "seconds"]).groupby("arm").mean(); print(m.T.round(4).to_string())
     w = t.pivot_table(index=["fit_seed", "generation_seed"], columns="arm", values="auprc"); c = t.pivot_table(index=["fit_seed", "generation_seed"], columns="arm", values="caught_swipe")
