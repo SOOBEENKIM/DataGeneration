@@ -1,0 +1,10 @@
+{
+ "fit_seed": 20261108,
+ "generation_seed": 20261100,
+ "device": "cuda",
+ "sha256_now": "fb1f1f1dcf8995c120b7fb7b898be0fa7f525a7ed22afc9687f496e0f443764a",
+ "sha256_stored": "fb1f1f1dcf8995c120b7fb7b898be0fa7f525a7ed22afc9687f496e0f443764a",
+ "identical_file": true,
+ "same_lengths_and_labels": true,
+ "same_merchants": 1.0
+}

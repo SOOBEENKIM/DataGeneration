@@ -1,0 +1,90 @@
+{
+ "real_train": {
+  "fraud_rows": 1303,
+  "repeat_share": 0.45049884881043745,
+  "online": 0.8449731389102072,
+  "online_first_visit": 0.7569832402234636,
+  "online_repeat": 0.9522998296422487,
+  "online_frauds_in_5411_5812": 0.0,
+  "swipe_frauds_in_5300_5310_5411": 0.3217821782178218,
+  "repeat_frauds_in_everyday_types": 0.017035775127768313,
+  "repeat_frauds_in_4829_5300_5311": 0.5093696763202725
+ },
+ "arms": {
+  "C": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.3737704918032787,
+   "online": 0.7868852459016393,
+   "online_first_visit": 0.7853403141361257,
+   "online_repeat": 0.7894736842105263,
+   "online_frauds_in_5411_5812": 0.016666666666666666,
+   "swipe_frauds_in_5300_5310_5411": 0.35384615384615387,
+   "repeat_frauds_in_everyday_types": 0.47368421052631576,
+   "repeat_frauds_in_4829_5300_5311": 0.15789473684210525,
+   "tv_category": 0.3489777688310708,
+   "tv_category_repeat": 0.7349592038016676,
+   "tv_category_first_visit": 0.2749349205884934,
+   "tv_category_and_channel": 0.3891574298906685
+  },
+  "M": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.4,
+   "online": 0.8885245901639345,
+   "online_first_visit": 0.8415300546448088,
+   "online_repeat": 0.9590163934426229,
+   "online_frauds_in_5411_5812": 0.01845018450184502,
+   "swipe_frauds_in_5300_5310_5411": 0.08823529411764706,
+   "repeat_frauds_in_everyday_types": 0.01639344262295082,
+   "repeat_frauds_in_4829_5300_5311": 0.5163934426229508,
+   "tv_category": 0.18877244190581635,
+   "tv_category_repeat": 0.23241265674309491,
+   "tv_category_first_visit": 0.2941966602558232,
+   "tv_category_and_channel": 0.2897474931746411
+  },
+  "R": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.3737704918032787,
+   "online": 0.8786885245901639,
+   "online_first_visit": 0.8219895287958116,
+   "online_repeat": 0.9736842105263158,
+   "online_frauds_in_5411_5812": 0.08582089552238806,
+   "swipe_frauds_in_5300_5310_5411": 0.13513513513513514,
+   "repeat_frauds_in_everyday_types": 0.47368421052631576,
+   "repeat_frauds_in_4829_5300_5311": 0.15789473684210525,
+   "tv_category": 0.3489777688310708,
+   "tv_category_repeat": 0.7349592038016676,
+   "tv_category_first_visit": 0.2749349205884934,
+   "tv_category_and_channel": 0.46213404124152335
+  },
+  "T": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.4,
+   "online": 0.8721311475409836,
+   "online_first_visit": 0.7978142076502732,
+   "online_repeat": 0.9836065573770492,
+   "online_frauds_in_5411_5812": 0.0037593984962406013,
+   "swipe_frauds_in_5300_5310_5411": 0.4358974358974359,
+   "repeat_frauds_in_everyday_types": 0.01639344262295082,
+   "repeat_frauds_in_4829_5300_5311": 0.5163934426229508,
+   "tv_category": 0.18877244190581635,
+   "tv_category_repeat": 0.23241265674309491,
+   "tv_category_first_visit": 0.2941966602558232,
+   "tv_category_and_channel": 0.21514789326019404
+  }
+ },
+ "floor_of_distances": {
+  "tv_category": 0.17106463017248977,
+  "tv_category_repeat": 0.18916460006423635,
+  "tv_category_first_visit": 0.23178076266589906,
+  "tv_category_and_channel": 0.1887131839512852
+ },
+ "fraud_rows_equal_to_R": {
+  "T": true,
+  "M": true,
+  "C": true
+ }
+}

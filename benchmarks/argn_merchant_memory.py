@@ -115,6 +115,9 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
     # ibm_merchant_marginal_v2: additive prior pseudo-count per merchant code (kappa * relative visit rate of the merchant's type)
     prior = torch.tensor(cal["prior"], dtype=torch.float64) if cal.get("prior") is not None else None
     cat_of_m = torch.tensor(cal["cat_of_m"], dtype=torch.long) if cal.get("p_cat_novel") is not None else None
+    # fraud_branch_v1 (2026-12-01), optional: fraud_repeat_weight = (V,) weight per merchant code applied to the repeat branch of FRAUD rows
+    # (the weight of the merchant's type among the customer's own past merchants). Absent = unchanged.
+    fraud_w = torch.tensor(cal["fraud_repeat_weight"], dtype=torch.float64) if cal.get("fraud_repeat_weight") is not None else None
     p_cat = torch.tensor(cal["p_cat_novel"], dtype=torch.float64) if cal.get("p_cat_novel") is not None else None
     pool = torch.tensor(params["pool"], dtype=torch.float64); edges = torch.tensor(params["position_edges"], dtype=torch.float64)
     # ibm_merchant_gate_v1 (2026-11-12), optional: the gate table may use its own, finer position edges. Absent = the registered six bins.
@@ -132,6 +135,7 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             self.mm_label = None
             self.mm_stick = stick.to(self.device) if stick is not None else None
             self.mm_prior = prior.to(self.device) if prior is not None else None
+            self.mm_fraud_w = fraud_w.to(self.device) if fraud_w is not None else None
             self.mm_cat_of_m = cat_of_m.to(self.device) if cat_of_m is not None else None; self.mm_p_cat = p_cat.to(self.device) if p_cat is not None else None
             self.embedders.get(label_key).register_forward_pre_hook(self._capture_label)
             self.predictors.register_forward_hook(self._replace_merchant)
@@ -170,6 +174,9 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
                 repeat = repeat * self.mm_stick.unsqueeze(0); repeat = repeat / repeat.sum(1, keepdim=True).clamp(min=1e-300)
             if cal.get("rare_no_repeat"):  # ibm_merchant_marginal_v1 amendment 2: the rare bucket is many merchants, never one habitual merchant
                 repeat = repeat.clone(); repeat[:, rare_code] = 0.0; repeat = repeat / repeat.sum(1, keepdim=True).clamp(min=1e-300)
+            if self.mm_fraud_w is not None:  # fraud_branch_v1: a fraud row's repeat goes to the customer's merchants by type, not by visit counts alone
+                rf = repeat * self.mm_fraud_w.unsqueeze(0); rz = rf.sum(1, keepdim=True); rf = torch.where(rz.gt(1e-300), rf / rz.clamp(min=1e-300), repeat)
+                repeat = torch.where(self.mm_label.eq(1).unsqueeze(1), rf, repeat)
             # novel branch: mask the customer's past (the rare bucket stays eligible: it stands for many merchants)
             mask = has_past.clone(); mask[:, rare_code] = False
             nb = backbone.masked_fill(mask, 0.0); nb = nb / nb.sum(1, keepdim=True).clamp(min=1e-12)
@@ -213,6 +220,6 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
 
     generation.SequentialModel = MerchantModel
     try:
-        yield dict(arm=arm, lam=lam, pi=pi, merchant_key=merchant_key, counter=counter, sticky=stick is not None, category_first=p_cat is not None)
+        yield dict(arm=arm, lam=lam, pi=pi, merchant_key=merchant_key, counter=counter, sticky=stick is not None, category_first=p_cat is not None, fraud_repeat_weight=fraud_w is not None)
     finally:
         generation.SequentialModel = parent_model
