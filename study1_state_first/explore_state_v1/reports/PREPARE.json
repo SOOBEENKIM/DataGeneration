@@ -1,0 +1,113 @@
+{
+ "explore_gate": [
+  [
+   1.0,
+   0.7556860784803799,
+   0.5267982134524365,
+   0.08880451070530566,
+   0.04495154174649844,
+   0.020516891698078823
+  ],
+  [
+   1.0,
+   0.7556860784803799,
+   0.5267982134524365,
+   0.39475757799610944,
+   0.3707131649731022,
+   0.3833310354336137
+  ]
+ ],
+ "counts": [
+  {
+   "state": 0,
+   "bin": 0,
+   "rows": 0,
+   "first_visits": 0
+  },
+  {
+   "state": 0,
+   "bin": 1,
+   "rows": 4000,
+   "first_visits": 3023
+  },
+  {
+   "state": 0,
+   "bin": 2,
+   "rows": 15000,
+   "first_visits": 7902
+  },
+  {
+   "state": 0,
+   "bin": 3,
+   "rows": 39372,
+   "first_visits": 3496
+  },
+  {
+   "state": 0,
+   "bin": 4,
+   "rows": 339776,
+   "first_visits": 15273
+  },
+  {
+   "state": 0,
+   "bin": 5,
+   "rows": 592657,
+   "first_visits": 12159
+  },
+  {
+   "state": 1,
+   "bin": 0,
+   "rows": 0,
+   "first_visits": 0
+  },
+  {
+   "state": 1,
+   "bin": 1,
+   "rows": 0,
+   "first_visits": 0
+  },
+  {
+   "state": 1,
+   "bin": 2,
+   "rows": 0,
+   "first_visits": 0
+  },
+  {
+   "state": 1,
+   "bin": 3,
+   "rows": 40610,
+   "first_visits": 16031
+  },
+  {
+   "state": 1,
+   "bin": 4,
+   "rows": 53535,
+   "first_visits": 19846
+  },
+  {
+   "state": 1,
+   "bin": 5,
+   "rows": 36264,
+   "first_visits": 13901
+  }
+ ],
+ "rule": {
+  "half": 3,
+  "threshold": 2,
+  "min_position": 20
+ },
+ "explore_share": 0.11831549953094408,
+ "first_visit_rate": {
+  "explore": 0.38170678404097874,
+  "other": 0.03182531474935815
+ },
+ "first_visits_inside": 0.61678189973484,
+ "run_length": {
+  "mean": 6.73426284533953,
+  "median": 6.0
+ },
+ "train_rows": 1123517,
+ "train_customers": 1000,
+ "seconds": 1.1,
+ "development_or_test_rows_read": 0
+}

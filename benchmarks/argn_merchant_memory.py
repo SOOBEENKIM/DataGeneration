@@ -128,6 +128,7 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             super().__init__(*args, **kwargs)
             self.mm_gate = gate.to(self.device); self.mm_gate_blind = gate_blind.to(self.device); self.mm_pool = pool.to(self.device); self.mm_edges = edges.to(self.device)
             self.mm_gate_edges = gate_edges.to(self.device)
+            self.mm_ex_gate = torch.tensor(params["explore_gate"], dtype=torch.float64, device=self.device) if params.get("explore_gate") is not None else None
             self.mm_label = None
             self.mm_stick = stick.to(self.device) if stick is not None else None
             self.mm_prior = prior.to(self.device) if prior is not None else None
@@ -152,6 +153,11 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             b = torch.bucketize(n, self.mm_edges, right=True)                # coarse bins: still used by the first-visit category table
             bg = torch.bucketize(n, self.mm_gate_edges, right=True)          # the gate's own bins (identical to b unless finer edges are given)
             g = self.mm_gate_blind[b] if arm == "repeat_blind" else self.mm_gate[self.mm_label, bg]
+            # explore_state_v1 (2026-12-01), optional: when an exploration state of the row is present (set by explore_module, entered before
+            # this module) and params carry `explore_gate` [state, position bin], normal rows take the gate of their state. Absent = unchanged.
+            ex_s = getattr(self, "ex_s", None) if self.mm_ex_gate is not None else None
+            if ex_s is not None:
+                g = torch.where(self.mm_label.eq(0), self.mm_ex_gate[ex_s, b], g)
             g = torch.where(n.gt(0), g, torch.ones_like(g))
             # repeat branch
             freq = counts / counts.sum(1, keepdim=True).clamp(min=1)
@@ -181,6 +187,8 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
                 fraud = self.mm_label.eq(1).unsqueeze(1)
                 novel = torch.where(fraud, pi * pp + (1 - pi) * nb, nb_n)
                 counter["pool_mass"] += float((g * pi)[self.mm_label.eq(1)].sum())
+            if ex_s is not None and getattr(self, "ex_heads", False):  # explore rows: the first visit comes from the state's own trained head, not from the position table of categories
+                novel = torch.where((ex_s.eq(1) & self.mm_label.eq(0)).unsqueeze(1), nb, novel)
             probs = g.unsqueeze(1) * novel + (1 - g).unsqueeze(1) * repeat
             probs = probs / probs.sum(1, keepdim=True).clamp(min=1e-12)
             counter["merchant_steps"] += 1; counter["rows"] += B; counter["novel_mass"] += float(g.sum()); counter["repeat_mass"] += float((1 - g).sum())

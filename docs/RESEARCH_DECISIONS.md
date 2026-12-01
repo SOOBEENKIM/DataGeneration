@@ -1585,3 +1585,14 @@ test 파일은 쓰고 해시만 기록했으며 읽지 않았다(`test_events_re
 - **호환 수정 1건(모델과 무관, 기여 아님)**: 윈도우의 numpy 1.x는 기본 정수가 32비트라 엔진의 형식 검사(`_common.encode_slen_sidx_sdec`)가 실패한다. 설치된 라이브러리는 고치지 않고 실행 중에만 형식을 맞추는 `study1_state_first/scripts/win_engine_shim.py`를 둔다. 위의 완전 일치가 이 수정이 결과를 바꾸지 않음을 보인다.
 - **무효 실행 1건(내 설정 실수)**: 처음 CPU 실행에서 GPU를 빈 문자열로 가렸더니 엔진이 가중치를 불러오지 못한 채(경고만 남기고) 생성했다(466,722행). 결과물은 `artifacts/study1/invalid_runs/local_repro_v1_cpu_weights_not_loaded_20261201`로 옮겼고 어디에도 쓰지 않는다. GPU를 가릴 때는 `CUDA_VISIBLE_DEVICES=-1`을 쓴다. 앞으로 이 PC의 실행은 로그에 "failed to load model weights"가 없는지 확인한다.
 - 하지 않은 것: 금액 단계(`RA`)와 등록된 development 평가의 재현, 두 번째 fit, REaLTabFormer 쪽.
+
+### 모델 안의 "탐색 시기" 상태(explore_state_v1) — 2026-12-01 등록 (본 실행 전; 탐지 성능 미열람, test 미열람)
+
+사용자 "네, 넣어 봐"(novelty_gate_v1의 "내린다" 뒤, 상태가 거래 내용까지 가르는 형태를 모델 안에 넣어 이 PC의 GPU로 학습). [프로토콜](../study1_state_first/explore_state_v1/PROTOCOL.md) · 코드 `study1_state_first/scripts/explore_state.py`, `explore_state_run.py`.
+- **넣는 것(학습되는 층, 뼈대 고정)**: (1) 상태 층 — 라벨 다음·간격 출력층 앞에서 정상 줄의 "탐색 시기" 상태를 정하고 줄에서 줄로 넘긴다. (2) 상태별 출력층 — 간격·가맹점·업종의 회귀층·예측층 복사본을 그 상태의 줄만으로 학습(사기 전용 출력층과 같은 방식). 생성에서는 가맹점 부품이 상태별 새 가맹점 확률을 쓰고, 그 상태의 새 가맹점과 희귀 묶음의 업종은 상태별 출력층에서 나온다.
+- 상태의 학습용 표시(내가 정한 규칙): 정상 줄, 순번 20 이상, 앞뒤 3줄 안에 처음 가는 가맹점 2개 이상. train에서 11.8%, 새 가맹점 비율 .382 대 .032, 새 가맹점의 62% 포함, 이어지는 길이 평균 6.7줄.
+- 팔: `R`(채택 스택, 이 PC에서 재생성) / `G`(상태가 새 가맹점 확률만) / `E`(상태별 출력층까지) + 금액 단계 → `RA`/`GA`/`EA`. seed 24개(두 fit), 같은 seed끼리 짝.
+- 판정(등록): `EA − RA`의 24개 평균 ≥ +.02이고 95% 구간 하한 > 0이면 "작동한다", 상한 < +.02이면 "효과 없음". 등록 탐지기, 2013 development 고객(등록된 개발 평가). 상태 층의 비율 보정 규칙을 미리 적었다(프로토콜 5절).
+- 후보의 상태: 내 생각, 새 기제 주장 없음. 선행 대조는 2026-12-01의 PRIOR_PERIOD_STATE.md(유지 상태 = "Variational Temporal Abstraction" 등, 먼저 고르는 층 = "Revisiting Synthetic Human Trajectories: Imitative Generation and Benchmarks Beyond Datasaurus"·ScaleTraj, 정상 쪽 셋째 값 = "Synthetic Tabular Data Generation for Imbalanced Classification: The Surprising Effectiveness of an Overlap Class").
+- 등록 전 점검: (1) 이 실행 코드의 `R`을 CPU로 생성하면 서버의 표와 완전히 같다(283,152행) — `benchmarks/argn_merchant_memory.py`·`argn_merchant_attr.py`에 넣은 선택 기능은 상태가 없으면 아무것도 바꾸지 않는다. (2) 2 epoch 시험 학습: 줄 맞춤·복사층 확인 통과, 상태 층 AUC .950, 그 상태 줄의 업종 손실 1.89 → 1.53. (3) 고객 8명 시험 생성: 세 팔의 길이와 사기 수가 같다. 탐지 성능은 보지 않았다. 고친 것 2건(줄 맞춤, 빈 칸)은 프로토콜 8절.
+- 한계(미리 적음): 뼈대 하나, 자료 한 벌, 표시 규칙은 내 선택, 금액은 상태로 가르지 않음, 줄마다 따로 뽑는 대조 팔 없음.
