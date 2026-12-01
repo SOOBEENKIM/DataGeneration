@@ -46,9 +46,11 @@ def fit_attr_tables(records, keys, fraud_code, rare_code, n_m, n_c, n_u):
 
 
 @contextmanager
-def attr_module(stats, tables, channel_state_table, arm):
+def attr_module(stats, tables, channel_state_table, arm, fraud_channel_by_category=None):
     """Wrap the current generation.SequentialModel (transition + merchant memory [+ gap tables]) and replace the category
-    and channel predictor outputs. channel_state_table = (P(online | fraud, novel), P(online | fraud, repeat))."""
+    and channel predictor outputs. channel_state_table = (P(online | fraud, novel), P(online | fraud, repeat)).
+    fraud_branch_v1 (2026-12-01), optional: fraud_channel_by_category = (2, category codes) P(online | fraud, novel / repeat, category of
+    the row); the channel of a fraud row is then drawn from the cell of its category. Absent = unchanged (the two cells)."""
     import mostlyai.engine._tabular.generation as generation
     from mostlyai.engine._common import get_argn_name
     assert arm in ARMS
@@ -64,15 +66,18 @@ def attr_module(stats, tables, channel_state_table, arm):
     n_u = chan_by_m.shape[1]; state = torch.zeros((2, n_u), dtype=torch.float64)
     for i, p in enumerate(channel_state_table if has_chan else ()):
         state[i, on_code] = p; state[i, off_code] = 1 - p
+    fcc = torch.tensor(np.asarray(fraud_channel_by_category), dtype=torch.float64) if fraud_channel_by_category is not None else None
+    assert fcc is None or (has_chan and fcc.shape == (2, cat_by_m.shape[1])), "fraud channel table does not match the category codes"
     do_cat = arm in ("attr_cat", "attr_normal", "attr_all"); do_chan = has_chan and arm in ("attr_chan", "attr_normal", "attr_all"); do_fraud = arm != "attr_normal"
     parent_model = generation.SequentialModel
-    counter = dict(category_rows=0, channel_rows=0, channel_state_rows=0, steps=0)
+    counter = dict(category_rows=0, channel_rows=0, channel_state_rows=0, channel_category_rows=0, steps=0)
 
     class AttrModel(parent_model):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self.at_cat = cat_by_m.to(self.device); self.at_chan = chan_by_m.to(self.device); self.at_ccr = chan_by_cat_rare.to(self.device); self.at_state = state.to(self.device)
             self.at_has_cat = self.at_cat.sum(1).gt(0); self.at_has_chan = self.at_chan.sum(1).gt(0)
+            self.at_fcc = fcc.to(self.device) if fcc is not None else None
             self.at_label = self.at_m = self.at_c = None; self.at_hooked = False
             self.embedders.get(label_key).register_forward_pre_hook(lambda mod, a: self._at_capture("at_label", a))
             self.embedders.get(m_key).register_forward_pre_hook(lambda mod, a: self._at_capture("at_m", a))
@@ -107,7 +112,11 @@ def attr_module(stats, tables, channel_state_table, arm):
                     new[rr] = self.at_ccr[self.at_c[rr]].clamp(min=1e-12).log(); counter["channel_rows"] += int(rr.sum())
                 if do_fraud and fraud.any():
                     repeat = torch.gather(self.mm_counts, 1, m.unsqueeze(1)).squeeze(1).gt(0)   # merchant memory before this row
-                    new[fraud] = self.at_state[repeat[fraud].long()].clamp(min=1e-12).log(); counter["channel_state_rows"] += int(fraud.sum())
+                    if self.at_fcc is not None and self.at_c is not None:   # fraud_branch_v1: the cell of the row's category
+                        po = self.at_fcc[repeat[fraud].long(), self.at_c[fraud]]; pr = torch.zeros((int(fraud.sum()), new.shape[1]), dtype=torch.float64, device=new.device)
+                        pr[:, on_code] = po; pr[:, off_code] = 1 - po; new[fraud] = pr.clamp(min=1e-12).log(); counter["channel_category_rows"] += int(fraud.sum())
+                    else:
+                        new[fraud] = self.at_state[repeat[fraud].long()].clamp(min=1e-12).log(); counter["channel_state_rows"] += int(fraud.sum())
             out = output.clone(); out[:, -1, :] = new.to(output.dtype)
             return out
 
