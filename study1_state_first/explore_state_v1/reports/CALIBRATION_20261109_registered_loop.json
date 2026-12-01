@@ -1,0 +1,53 @@
+{
+ "fit_seed": 20261109,
+ "target_share": 0.11831549953094408,
+ "tolerance": 0.15,
+ "bias": 0.3759430249959155,
+ "reached": false,
+ "steps": [
+  {
+   "step": 0,
+   "bias": 0.0,
+   "sampled_share": 0.09335887307857041,
+   "share_by_the_label_rule": 0.11139222206158739,
+   "first_visit_rate_normal": 0.08679307735956118
+  },
+  {
+   "step": 1,
+   "bias": 0.2648162826581273,
+   "sampled_share": 0.16368798064253373,
+   "share_by_the_label_rule": 0.16146695811529885,
+   "first_visit_rate_normal": 0.10778676965134192
+  },
+  {
+   "step": 2,
+   "bias": -0.11262350513355002,
+   "sampled_share": 0.08834221736512256,
+   "share_by_the_label_rule": 0.1154919325488293,
+   "first_visit_rate_normal": 0.08827799595382602
+  },
+  {
+   "step": 3,
+   "bias": 0.21294356844228335,
+   "sampled_share": 0.13707595970596242,
+   "share_by_the_label_rule": 0.1353238730471373,
+   "first_visit_rate_normal": 0.09818581638262781
+  },
+  {
+   "step": 4,
+   "bias": 0.044255513332497554,
+   "sampled_share": 0.08785053067037402,
+   "share_by_the_label_rule": 0.1114071503810645,
+   "first_visit_rate_normal": 0.08397504927159315
+  },
+  {
+   "step": 5,
+   "bias": 0.3759430249959155,
+   "sampled_share": 0.187924655230407,
+   "share_by_the_label_rule": 0.18564678342292354,
+   "first_visit_rate_normal": 0.11865092892449293
+  }
+ ],
+ "customers": 40,
+ "development_or_test_rows_read": 0
+}

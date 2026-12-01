@@ -1,10 +1,22 @@
 {
  "fit_seed": 20261108,
+ "amendment": 1,
  "target_share": 0.11831549953094408,
  "tolerance": 0.15,
- "bias": 0.45078246723937543,
+ "bias": 0.2477129358709542,
  "reached": false,
- "steps": [
+ "line": {
+  "slope": 1.6721847715665659,
+  "intercept": -2.4227013006178044
+ },
+ "registered_loop_last_bias": 0.45078246723937543,
+ "confirmation": {
+  "bias": 0.2477129358709542,
+  "sampled_share": 0.10012899750510319,
+  "share_by_the_label_rule": 0.12043536556510766,
+  "first_visit_rate_normal": 0.09193260346300179
+ },
+ "registered_steps": [
   {
    "step": 0,
    "bias": 0.0,

@@ -154,7 +154,7 @@ def cmd_calibrate2(a):
         print("the registered loop reached the tolerance; nothing to amend"); return
     logit = lambda x: float(np.log(x / (1 - x))); target = reg["target_share"]  # noqa: E731
     x = np.array([q["bias"] for q in reg["steps"]]); y = np.array([logit(q["sampled_share"]) for q in reg["steps"]]); slope, icept = np.polyfit(x, y, 1); bias = float((logit(target) - icept) / slope)
-    f = generate_one("E", fs, 20269900 + len(reg["steps"]), OUT / "calibration" / f"E_{fs}_confirm.parquet", device, customers=40, bias=bias); share = float(f["sampled_share"]); ok = abs(share / target - 1) <= .15
+    f = generate_one("E", fs, 20269900 + len(reg["steps"]), OUT / "calibration" / f"E_{fs}_confirm.parquet", device, customers=40, bias=bias); share = float(f["sampled_explore_share"]); ok = abs(share / target - 1) <= .15
     write(REPORTS / f"CALIBRATION_{fs}_registered_loop.json", reg)
     write(p, dict(fit_seed=fs, amendment=1, target_share=target, tolerance=.15, bias=bias, reached=ok, line=dict(slope=float(slope), intercept=float(icept)), registered_loop_last_bias=reg["bias"],
                   confirmation=dict(bias=bias, sampled_share=share, share_by_the_label_rule=f["explore_share_by_the_label_rule"], first_visit_rate_normal=f["first_visit_rate_normal"]), registered_steps=reg["steps"], customers=40, development_or_test_rows_read=0))

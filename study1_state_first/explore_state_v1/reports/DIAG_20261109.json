@@ -1,0 +1,395 @@
+{
+ "note": "diagnostic, not part of the registered judgement; real train table and generated tables only",
+ "tables_per_arm": 12,
+ "table": {
+  "real_train": {
+   "share": 0.11831549953094408,
+   "run_length": 6.838078758324157,
+   "first_in": 0.38170678404097874,
+   "first_out": 0.03182531474935815,
+   "log_amount_in": 3.288840477677077,
+   "log_amount_out": 3.1097340711679293,
+   "log_amount_sd_in": 1.4439048008402933,
+   "log_gap_in": 9.367017022231897,
+   "log_gap_out": 9.0428315970266,
+   "fraud_first": 0.5495011511895626,
+   "fraud_prev3_two": 0.26554105909439757,
+   "fraud_log_amount": 4.066660093999952,
+   "normal_first_prev3_two": 0.15277674522340345,
+   "normal_first_log_amount": 3.795044970466908,
+   "chan_Online Transaction_in": 0.12114194572460489,
+   "chan_Online Transaction_out": 0.11781272992009714,
+   "chan_Online Transaction_fraud": 0.8449731389102072,
+   "chan_Swipe Transaction_in": 0.8788580542753951,
+   "chan_Swipe Transaction_out": 0.8821872700799028,
+   "chan_Swipe Transaction_fraud": 0.15502686108979277,
+   "cat_7832_in": 0.014899278424035151,
+   "cat_7832_out": 0.009920714546642588,
+   "cat_5813_in": 0.024170110958599483,
+   "cat_5813_out": 0.017516888676226198,
+   "cat_5814_in": 0.045364967141838373,
+   "cat_5814_out": 0.034327874419250774,
+   "cat_5812_in": 0.08957970692206826,
+   "cat_5812_out": 0.06817108370506429,
+   "cat_4814_in": 0.01915511966198652,
+   "cat_4814_out": 0.016118459979111037,
+   "cat_5921_in": 0.011203214502066575,
+   "cat_5921_out": 0.009461774738759319
+  },
+  "RA": {
+   "share": 0.10242885719380525,
+   "run_length": 5.1658819133520675,
+   "first_in": 0.32650591344716123,
+   "first_out": 0.04437904951364104,
+   "log_amount_in": 3.2781811602791713,
+   "log_amount_out": 3.1088946090747633,
+   "log_amount_sd_in": 1.480951068815876,
+   "log_gap_in": 9.303864184703047,
+   "log_gap_out": 9.076989896463452,
+   "fraud_first": 0.5851742227691328,
+   "fraud_prev3_two": 0.2735644291503552,
+   "fraud_log_amount": 4.263855386237375,
+   "normal_first_prev3_two": 0.05040747354928012,
+   "normal_first_log_amount": 3.629170696643863,
+   "chan_Online Transaction_in": 0.13570188739478736,
+   "chan_Online Transaction_out": 0.11723439165620787,
+   "chan_Online Transaction_fraud": 0.8524593486667021,
+   "chan_Swipe Transaction_in": 0.8642981126052126,
+   "chan_Swipe Transaction_out": 0.8827656083437921,
+   "chan_Swipe Transaction_fraud": 0.14754065133329783,
+   "cat_7832_in": 0.016218894627640267,
+   "cat_7832_out": 0.011537827604877015,
+   "cat_5813_in": 0.014776380496364384,
+   "cat_5813_out": 0.014555554679343892,
+   "cat_5814_in": 0.029927477573475036,
+   "cat_5814_out": 0.030966993888074192,
+   "cat_5812_in": 0.059359544457303876,
+   "cat_5812_out": 0.05835013223265228,
+   "cat_4814_in": 0.022161719083419972,
+   "cat_4814_out": 0.018845053589684187,
+   "cat_5921_in": 0.010969961707728224,
+   "cat_5921_out": 0.009081088038098326,
+   "tables": 12
+  },
+  "GA": {
+   "share": 0.14576662815119576,
+   "run_length": 7.780664164959522,
+   "first_in": 0.39791752947911024,
+   "first_out": 0.03095495478846785,
+   "log_amount_in": 3.344380281392867,
+   "log_amount_out": 3.0988676305058935,
+   "log_amount_sd_in": 1.481426866947486,
+   "log_gap_in": 9.322679103200143,
+   "log_gap_out": 9.068206837736989,
+   "fraud_first": 0.5828793069006704,
+   "fraud_prev3_two": 0.266901701735022,
+   "fraud_log_amount": 4.263069005417902,
+   "normal_first_prev3_two": 0.17821138938011394,
+   "normal_first_log_amount": 3.640758886678278,
+   "chan_Online Transaction_in": 0.14081527354626103,
+   "chan_Online Transaction_out": 0.11519546088604989,
+   "chan_Online Transaction_fraud": 0.8477505400939901,
+   "chan_Swipe Transaction_in": 0.859184726453739,
+   "chan_Swipe Transaction_out": 0.8848045391139502,
+   "chan_Swipe Transaction_fraud": 0.1522494599060098,
+   "cat_7832_in": 0.018268478433304505,
+   "cat_7832_out": 0.011710984216897103,
+   "cat_5813_in": 0.01586228775953218,
+   "cat_5813_out": 0.014507755330042844,
+   "cat_5814_in": 0.03160657987060924,
+   "cat_5814_out": 0.03235249095064963,
+   "cat_5812_in": 0.06417301530363086,
+   "cat_5812_out": 0.059655259427041196,
+   "cat_4814_in": 0.020562564419609238,
+   "cat_4814_out": 0.018651890896154714,
+   "cat_5921_in": 0.011897295918493795,
+   "cat_5921_out": 0.009173824459036127,
+   "tables": 12
+  },
+  "EA": {
+   "share": 0.14442026728030968,
+   "run_length": 7.69079361821841,
+   "first_in": 0.3978570402806966,
+   "first_out": 0.03104185405922093,
+   "log_amount_in": 3.2193875219029606,
+   "log_amount_out": 3.0326140103041612,
+   "log_amount_sd_in": 1.4542037388977451,
+   "log_gap_in": 9.232101625271042,
+   "log_gap_out": 8.985033009251717,
+   "fraud_first": 0.5865410850944667,
+   "fraud_prev3_two": 0.2742095211317139,
+   "fraud_log_amount": 4.254050673452912,
+   "normal_first_prev3_two": 0.17718030932671266,
+   "normal_first_log_amount": 3.4617615807783744,
+   "chan_Online Transaction_in": 0.14501199325787809,
+   "chan_Online Transaction_out": 0.1522172303105256,
+   "chan_Online Transaction_fraud": 0.8494833277483357,
+   "chan_Swipe Transaction_in": 0.8549880067421219,
+   "chan_Swipe Transaction_out": 0.8477827696894744,
+   "chan_Swipe Transaction_fraud": 0.1505166722516643,
+   "cat_7832_in": 0.012756587755659668,
+   "cat_7832_out": 0.007400395773611466,
+   "cat_5813_in": 0.017829863934227502,
+   "cat_5813_out": 0.01438221697172389,
+   "cat_5814_in": 0.03753157033157311,
+   "cat_5814_out": 0.032405067862946044,
+   "cat_5812_in": 0.0733421718936804,
+   "cat_5812_out": 0.05944856638649082,
+   "cat_4814_in": 0.015173237618784226,
+   "cat_4814_out": 0.011992917564510092,
+   "cat_5921_in": 0.009964090790782237,
+   "cat_5921_out": 0.007512787415295319,
+   "tables": 12
+  }
+ },
+ "merchant_feature_cells": {
+  "real_train": {
+   "seen0_known0": {
+    "share_of_normal": 0.0003756076406215127,
+    "share_of_fraud": 0.0030698388334612432,
+    "fraud_per_1000": 9.569377990430622
+   },
+   "seen0_known1": {
+    "share_of_normal": 0.0020867091145639594,
+    "share_of_fraud": 0.03607060629316961,
+    "fraud_per_1000": 20.02556455048999
+   },
+   "seen0_known2": {
+    "share_of_normal": 0.0057157684442404105,
+    "share_of_fraud": 0.08749040675364543,
+    "fraud_per_1000": 17.773620205799812
+   },
+   "seen0_known3": {
+    "share_of_normal": 0.011807144529102333,
+    "share_of_fraud": 0.1435149654643131,
+    "fraud_per_1000": 14.165593515642755
+   },
+   "seen0_known4": {
+    "share_of_normal": 0.02029914336054523,
+    "share_of_fraud": 0.16577129700690713,
+    "fraud_per_1000": 9.56175298804781
+   },
+   "seen0_known5": {
+    "share_of_normal": 0.03293734247614347,
+    "share_of_fraud": 0.113584036838066,
+    "fraud_per_1000": 4.060133874684516
+   },
+   "seen1_known0": {
+    "share_of_normal": 0.00060333111355871,
+    "share_of_fraud": 0.004604758250191865,
+    "fraud_per_1000": 8.941877794336811
+   },
+   "seen1_known1": {
+    "share_of_normal": 0.0038077905016630164,
+    "share_of_fraud": 0.02686108979278588,
+    "fraud_per_1000": 8.2703213610586
+   },
+   "seen1_known2": {
+    "share_of_normal": 0.01359082718963831,
+    "share_of_fraud": 0.056024558710667687,
+    "fraud_per_1000": 4.849531654819637
+   },
+   "seen1_known3": {
+    "share_of_normal": 0.041776823738402885,
+    "share_of_fraud": 0.10207214121258634,
+    "fraud_per_1000": 2.8800346470333476
+   },
+   "seen1_known4": {
+    "share_of_normal": 0.15899544008695227,
+    "share_of_fraud": 0.1281657712970069,
+    "fraud_per_1000": 0.952033475093208
+   },
+   "seen1_known5": {
+    "share_of_normal": 0.7080040718045679,
+    "share_of_fraud": 0.13277052954719878,
+    "fraud_per_1000": 0.2216400079431679
+   }
+  },
+  "RA": {
+   "seen0_known0": {
+    "share_of_normal": 2.990438232816433e-05,
+    "share_of_fraud": 0.008100810081008101,
+    "fraud_per_1000": 276.9230769230769
+   },
+   "seen0_known1": {
+    "share_of_normal": 0.00031654106826088836,
+    "share_of_fraud": 0.0297029702970297,
+    "fraud_per_1000": 117.12511091393078
+   },
+   "seen0_known2": {
+    "share_of_normal": 0.0018890661943046785,
+    "share_of_fraud": 0.08933393339333934,
+    "fraud_per_1000": 62.667719021310184
+   },
+   "seen0_known3": {
+    "share_of_normal": 0.007000806782059407,
+    "share_of_fraud": 0.15751575157515751,
+    "fraud_per_1000": 30.828855809037258
+   },
+   "seen0_known4": {
+    "share_of_normal": 0.020857352278713933,
+    "share_of_fraud": 0.18181818181818182,
+    "fraud_per_1000": 12.174175079102003
+   },
+   "seen0_known5": {
+    "share_of_normal": 0.04316506710034384,
+    "share_of_fraud": 0.1224122412241224,
+    "fraud_per_1000": 3.9933346546573
+   },
+   "seen1_known0": {
+    "share_of_normal": 9.957523051824931e-05,
+    "share_of_fraud": 0.0033753375337533752,
+    "fraud_per_1000": 45.73170731707317
+   },
+   "seen1_known1": {
+    "share_of_normal": 0.0012044467180258526,
+    "share_of_fraud": 0.018226822682268228,
+    "fraud_per_1000": 20.94647013188518
+   },
+   "seen1_known2": {
+    "share_of_normal": 0.007715648772393292,
+    "share_of_fraud": 0.06008100810081008,
+    "fraud_per_1000": 10.889070146818923
+   },
+   "seen1_known3": {
+    "share_of_normal": 0.04312593689793571,
+    "share_of_fraud": 0.10171017101710171,
+    "fraud_per_1000": 3.323236185042496
+   },
+   "seen1_known4": {
+    "share_of_normal": 0.21826127013455698,
+    "share_of_fraud": 0.1278127812781278,
+    "fraud_per_1000": 0.8272165909355703
+   },
+   "seen1_known5": {
+    "share_of_normal": 0.656334384440559,
+    "share_of_fraud": 0.0999099909990999,
+    "fraud_per_1000": 0.21516485795727136
+   }
+  },
+  "GA": {
+   "seen0_known0": {
+    "share_of_normal": 0.0002790015244872353,
+    "share_of_fraud": 0.007425742574257425,
+    "fraud_per_1000": 36.26373626373626
+   },
+   "seen0_known1": {
+    "share_of_normal": 0.0023933049814338324,
+    "share_of_fraud": 0.032403240324032405,
+    "fraud_per_1000": 18.781792095995826
+   },
+   "seen0_known2": {
+    "share_of_normal": 0.00846739404304704,
+    "share_of_fraud": 0.08798379837983798,
+    "fraud_per_1000": 14.477727996445367
+   },
+   "seen0_known3": {
+    "share_of_normal": 0.01669523489574187,
+    "share_of_fraud": 0.14783978397839784,
+    "fraud_per_1000": 12.36449864498645
+   },
+   "seen0_known4": {
+    "share_of_normal": 0.02307123096617878,
+    "share_of_fraud": 0.17866786678667868,
+    "fraud_per_1000": 10.82998022232831
+   },
+   "seen0_known5": {
+    "share_of_normal": 0.03351326863806535,
+    "share_of_fraud": 0.13186318631863186,
+    "fraud_per_1000": 5.531955064665345
+   },
+   "seen1_known0": {
+    "share_of_normal": 0.0005764546891344018,
+    "share_of_fraud": 0.0022502250225022503,
+    "fraud_per_1000": 5.48847420417124
+   },
+   "seen1_known1": {
+    "share_of_normal": 0.005126056515465019,
+    "share_of_fraud": 0.015076507650765077,
+    "fraud_per_1000": 4.140914709517923
+   },
+   "seen1_known2": {
+    "share_of_normal": 0.019586416029766948,
+    "share_of_fraud": 0.05670567056705671,
+    "fraud_per_1000": 4.076416635662175
+   },
+   "seen1_known3": {
+    "share_of_normal": 0.04960278072579845,
+    "share_of_fraud": 0.10981098109810981,
+    "fraud_per_1000": 3.1200649587294684
+   },
+   "seen1_known4": {
+    "share_of_normal": 0.1564428673594303,
+    "share_of_fraud": 0.12533753375337534,
+    "fraud_per_1000": 1.131396350281935
+   },
+   "seen1_known5": {
+    "share_of_normal": 0.6842459896314508,
+    "share_of_fraud": 0.10463546354635464,
+    "fraud_per_1000": 0.21614927966509412
+   }
+  },
+  "EA": {
+   "seen0_known0": {
+    "share_of_normal": 0.0002853641590251426,
+    "share_of_fraud": 0.0060756075607560755,
+    "fraud_per_1000": 29.22077922077922
+   },
+   "seen0_known1": {
+    "share_of_normal": 0.0023980769573372627,
+    "share_of_fraud": 0.036453645364536456,
+    "fraud_per_1000": 21.038961038961038
+   },
+   "seen0_known2": {
+    "share_of_normal": 0.008265698528195378,
+    "share_of_fraud": 0.09000900090009001,
+    "fraud_per_1000": 15.161852778409521
+   },
+   "seen0_known3": {
+    "share_of_normal": 0.016347835049972132,
+    "share_of_fraud": 0.15009000900090008,
+    "fraud_per_1000": 12.813616628885388
+   },
+   "seen0_known4": {
+    "share_of_normal": 0.022901348624016656,
+    "share_of_fraud": 0.17641764176417643,
+    "fraud_per_1000": 10.773522419645188
+   },
+   "seen0_known5": {
+    "share_of_normal": 0.0337979965336367,
+    "share_of_fraud": 0.13006300630063006,
+    "fraud_per_1000": 5.411123697538781
+   },
+   "seen1_known0": {
+    "share_of_normal": 0.0005809085333109369,
+    "share_of_fraud": 0.0029252925292529252,
+    "fraud_per_1000": 7.0690592713431215
+   },
+   "seen1_known1": {
+    "share_of_normal": 0.00505256808655219,
+    "share_of_fraud": 0.018901890189018902,
+    "fraud_per_1000": 5.261180007515971
+   },
+   "seen1_known2": {
+    "share_of_normal": 0.019388219963911137,
+    "share_of_fraud": 0.05310531053105311,
+    "fraud_per_1000": 3.8574697613599214
+   },
+   "seen1_known3": {
+    "share_of_normal": 0.04923120286878466,
+    "share_of_fraud": 0.11048604860486048,
+    "fraud_per_1000": 3.1628038803931924
+   },
+   "seen1_known4": {
+    "share_of_normal": 0.15735145157144348,
+    "share_of_fraud": 0.12353735373537354,
+    "fraud_per_1000": 1.1087325308991034
+   },
+   "seen1_known5": {
+    "share_of_normal": 0.6843993291238143,
+    "share_of_fraud": 0.10193519351935193,
+    "fraud_per_1000": 0.21052523955959793
+   }
+  }
+ }
+}
