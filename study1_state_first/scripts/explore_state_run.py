@@ -145,6 +145,22 @@ def cmd_calibrate(a):
     write(REPORTS / f"CALIBRATION_{fs}.json", dict(fit_seed=fs, target_share=target, tolerance=.15, bias=steps[-1]["bias"], reached=ok, steps=steps, customers=40, development_or_test_rows_read=0)); print("bias", steps[-1]["bias"], "reached" if ok else "NOT reached")
 
 
+def cmd_calibrate2(a):
+    """PROTOCOL.md amendment 1 (2026-12-01, before any generation of the evaluation set): when the registered loop does not reach the
+    tolerance, fit a line to logit(sampled share) against the constant over the recorded steps, take the constant at which the line
+    gives the target, and confirm with one more 40-customer generation. The registered record is kept next to the amended one."""
+    device = "cuda" if torch.cuda.is_available() else "cpu"; fs = a.fit; p = REPORTS / f"CALIBRATION_{fs}.json"; reg = json.loads(p.read_text()); assert not reg.get("amendment"), "already amended"
+    if reg["reached"]:
+        print("the registered loop reached the tolerance; nothing to amend"); return
+    logit = lambda x: float(np.log(x / (1 - x))); target = reg["target_share"]  # noqa: E731
+    x = np.array([q["bias"] for q in reg["steps"]]); y = np.array([logit(q["sampled_share"]) for q in reg["steps"]]); slope, icept = np.polyfit(x, y, 1); bias = float((logit(target) - icept) / slope)
+    f = generate_one("E", fs, 20269900 + len(reg["steps"]), OUT / "calibration" / f"E_{fs}_confirm.parquet", device, customers=40, bias=bias); share = float(f["sampled_share"]); ok = abs(share / target - 1) <= .15
+    write(REPORTS / f"CALIBRATION_{fs}_registered_loop.json", reg)
+    write(p, dict(fit_seed=fs, amendment=1, target_share=target, tolerance=.15, bias=bias, reached=ok, line=dict(slope=float(slope), intercept=float(icept)), registered_loop_last_bias=reg["bias"],
+                  confirmation=dict(bias=bias, sampled_share=share, share_by_the_label_rule=f["explore_share_by_the_label_rule"], first_visit_rate_normal=f["first_visit_rate_normal"]), registered_steps=reg["steps"], customers=40, development_or_test_rows_read=0))
+    print(json.dumps(dict(bias=bias, slope=float(slope), confirmation_share=share, target=target, reached=ok, rule_share=f["explore_share_by_the_label_rule"], first_visit_rate=f["first_visit_rate_normal"])))
+
+
 def cmd_decode(a):
     base.OUT = OUT; base.DOCS = REPORTS; base.DECODED = dict(DECODED); base.FITS = [a.fit]; base.SEEDS = {a.fit: list(a.seeds or seeds_of(a.fit))}
     base.cmd_decode(argparse.Namespace(arms=list(a.arms or DECODED), set="v1"))
@@ -205,8 +221,8 @@ def cmd_summary(a):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["prepare", "train", "calibrate", "generate", "decode", "evaluate", "summary"]); ap.add_argument("--fit", type=int, default=20261108)
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["prepare", "train", "calibrate", "calibrate2", "generate", "decode", "evaluate", "summary"]); ap.add_argument("--fit", type=int, default=20261108)
     ap.add_argument("--arms", nargs="*"); ap.add_argument("--seeds", nargs="*", type=int); ap.add_argument("--customers", type=int, default=0); ap.add_argument("--bias", type=float, default=0.0)
     ap.add_argument("--epochs", type=int, default=100); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=3); ap.add_argument("--quick", action="store_true"); a = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
-    {"prepare": cmd_prepare, "train": cmd_train, "calibrate": cmd_calibrate, "generate": cmd_generate, "decode": cmd_decode, "evaluate": cmd_evaluate, "summary": cmd_summary}[a.command](a)
+    {"prepare": cmd_prepare, "train": cmd_train, "calibrate": cmd_calibrate, "calibrate2": cmd_calibrate2, "generate": cmd_generate, "decode": cmd_decode, "evaluate": cmd_evaluate, "summary": cmd_summary}[a.command](a)
