@@ -48,3 +48,12 @@ explore_state_v1의 생성 표(`RA`, `GA`; fit 2 × seed 6)에 두 가지 다시
 python -I study1_state_first/scripts/fraud_cue_screen.py --seeds 6
 ```
 산출: `reports/SCREEN.csv`, `reports/SUMMARY.json`.
+
+## 수정안 1 (2026-12-01, 등록한 결과를 본 뒤; 탐색용)
+
+등록한 판정은 "가르지 못함"이다(RESULTS.md). 함께 적은 수치에서 사기 행의 다시 뽑기(F)는 `GA`에서도 `RA`에서도 올렸고 상태 층은 필요하지 않았다. F의 어느 부분(업종 / 간격)인지 가르려고 `RA`에 업종만(`RA+C`), 간격만(`RA+G`), 둘 다(`RA+F`)를 같은 seed·같은 뽑기로 더한다. 결과를 본 뒤 더한 것이므로 판정이 아니라 관찰로만 적는다. 등록한 판정과 팔의 수치는 바꾸지 않는다.
+
+```
+python -I study1_state_first/scripts/fraud_cue_screen.py --seeds 6 --amendment1
+```
+산출: `reports/SCREEN_A1.csv`, `reports/SUMMARY_A1.json`.
