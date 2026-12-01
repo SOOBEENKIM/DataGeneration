@@ -91,6 +91,8 @@ def attr_module(stats, tables, channel_state_table, arm):
             new = output[:, -1, :].double().clone(); counter["steps"] += 1
             if sub == c_key and do_cat:
                 rows = self.at_has_cat[m] & ~(fraud & rare)                      # rare-bucket fraud rows keep the fraud head
+                if getattr(self, "ex_heads", False) and getattr(self, "ex_s", None) is not None:   # explore_state_v1, optional: rare-bucket explore rows keep the explore head
+                    rows = rows & ~(self.ex_s.eq(1) & rare & ~fraud)
                 if not do_fraud:
                     rows = rows & ~fraud
                 if rows.any():
