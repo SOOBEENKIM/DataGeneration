@@ -91,6 +91,10 @@ def generation_module(stats, parameters=None, label_first=False, label=LABEL, he
             super().__init__(*args, **kwargs)
             if parameters is not None:
                 self.transition_table = torch.tensor(parameters["table"], device=self.device, dtype=torch.float64)
+                # 2026-12-02 (onset_calendar_v1): optional offset on the logit of the probability that a fraud run STARTS (previous label 0),
+                # indexed [fraud earlier in the record, decile of the position in the record (the engine's own SDEC value)]. Absent -> unchanged.
+                od = parameters.get("onset_by_decile")
+                self.onset_offset = torch.tensor(od, device=self.device, dtype=torch.float64) if od is not None else None
                 self.predictors.register_forward_hook(self._replace_label)
 
         def _replace_label(self, module, args, output):
@@ -99,7 +103,11 @@ def generation_module(stats, parameters=None, label_first=False, label=LABEL, he
             m = self.module_memory  # (B, 4): n, prev label, run age, ever
             n, prev, age, ever = m[:, 0], m[:, 1], m[:, 2], m[:, 3]
             row = torch.where(n.gt(0), prev + 1, torch.zeros_like(prev))
-            p = self.transition_table[row, age.clamp(0, MAX_AGE), ever].clamp(1e-6, 1 - 1e-6)
+            p = self.transition_table[row, age.clamp(0, MAX_AGE), ever]
+            if self.onset_offset is not None:
+                q = p.clamp(1e-9, 1 - 1e-9); shifted = torch.sigmoid(torch.log(q) - torch.log1p(-q) + self.onset_offset[ever.clamp(0, 1), self.module_decile.clamp(0, 9)])
+                p = torch.where(n.gt(0) & prev.eq(0), shifted, p)
+            p = p.clamp(1e-6, 1 - 1e-6)
             logits = torch.full_like(output, -1e9)
             logits[:, -1, c1] = p.log().to(output.dtype)
             logits[:, -1, c0] = torch.log1p(-p).to(output.dtype)
@@ -115,6 +123,8 @@ def generation_module(stats, parameters=None, label_first=False, label=LABEL, he
                 memory = state[-1][0]
                 kwargs["history_state"] = tuple(state[:-1])
             self.module_memory = memory
+            fv = kwargs.get("fixed_values") or {}; dec = fv.get(SDEC_SUB_COLUMN_PREFIX + "cat")
+            self.module_decile = dec.reshape(-1).long() if dec is not None else torch.zeros(kwargs["batch_size"], dtype=torch.long, device=self.device)
             outputs, history, recurrent = super().forward(x, mode, **kwargs)
             lab = outputs[label_key].reshape(-1).eq(c1).long()
             same = memory[:, 1].eq(lab) & memory[:, 0].gt(0)
@@ -126,7 +136,8 @@ def generation_module(stats, parameters=None, label_first=False, label=LABEL, he
     generation._resolve_gen_column_order = ordered
     generation.load_model_weights = load_with_heads
     try:
-        yield dict(label_key=label_key, label_first=label_first, transition=parameters is not None, retrained_heads=head_state is not None, attached=attach is not None)
+        yield dict(label_key=label_key, label_first=label_first, transition=parameters is not None, retrained_heads=head_state is not None, attached=attach is not None,
+                   onset_by_decile=bool(parameters is not None and parameters.get("onset_by_decile") is not None))
     finally:
         generation.SequentialModel = parent_model
         generation._resolve_gen_column_order = parent_order

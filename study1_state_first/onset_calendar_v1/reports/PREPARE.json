@@ -1,0 +1,168 @@
+{
+ "rows_with_previous_label_0": 1121214,
+ "starts": 490,
+ "first_starts_by_decile": [
+  0,
+  11,
+  0,
+  0,
+  0,
+  17,
+  18,
+  33,
+  18,
+  19
+ ],
+ "later_starts_by_decile": [
+  0,
+  14,
+  7,
+  0,
+  0,
+  40,
+  52,
+  115,
+  64,
+  82
+ ],
+ "rows_by_decile_no_fraud_before": [
+  111795,
+  111870,
+  111251,
+  111146,
+  111075,
+  110662,
+  108532,
+  105524,
+  102503,
+  99746
+ ],
+ "rows_by_decile_fraud_before": [
+  0,
+  381,
+  1134,
+  1148,
+  1145,
+  1674,
+  3663,
+  6362,
+  9694,
+  11909
+ ],
+ "held_out": {
+  "fit_customers": "even",
+  "scored_customers": "odd",
+  "mean_log_likelihood": {
+   "table": {
+    "per_row": -0.002004539481809099,
+    "per_start": -4.544064686287475,
+    "first_starts_only_per_start": -10.340087511405537
+   },
+   "offsets for first starts only, l2=0.03": {
+    "per_row": -0.0019375427207583644,
+    "per_start": -4.392190593135901,
+    "first_starts_only_per_start": -9.66750224173427
+   },
+   "offsets for first and later starts, l2=0.03": {
+    "per_row": -0.0019463835913514525,
+    "per_start": -4.412231848607623,
+    "first_starts_only_per_start": -9.66750224173427
+   },
+   "offsets for first starts only, l2=0.1": {
+    "per_row": -0.0019388397751316942,
+    "per_start": -4.395130868958616,
+    "first_starts_only_per_start": -9.680523463234875
+   },
+   "offsets for first and later starts, l2=0.1": {
+    "per_row": -0.0019476913141211422,
+    "per_start": -4.4151963084803905,
+    "first_starts_only_per_start": -9.680523463234875
+   },
+   "offsets for first starts only, l2=0.3": {
+    "per_row": -0.0019414201499843254,
+    "per_start": -4.400980287416887,
+    "first_starts_only_per_start": -9.706428030692942
+   },
+   "offsets for first and later starts, l2=0.3": {
+    "per_row": -0.0019500514887214205,
+    "per_start": -4.420546557827895,
+    "first_starts_only_per_start": -9.706428030692942
+   },
+   "offsets for first starts only, l2=1.0": {
+    "per_row": -0.0019469813379313103,
+    "per_start": -4.4135868726166425,
+    "first_starts_only_per_start": -9.762257193720425
+   },
+   "offsets for first and later starts, l2=1.0": {
+    "per_row": -0.0019548753703668435,
+    "per_start": -4.43148175288627,
+    "first_starts_only_per_start": -9.762257193720425
+   }
+  },
+  "chosen": "offsets for first starts only, l2=0.03"
+ },
+ "chosen_l2": 0.03,
+ "offsets_for": [
+  "first starts"
+ ],
+ "offset_by_decile": {
+  "no_fraud_before": [
+   -4.912636849577248,
+   -0.1073853510722031,
+   -4.501947028356738,
+   -4.501174404639194,
+   -4.500651563761544,
+   0.33817800012944244,
+   0.41468964653758766,
+   1.0488162863536459,
+   0.4717571907107535,
+   0.5530173818436522
+  ],
+  "fraud_before": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "in_sample_all_train": {
+  "table": {
+   "per_row": -0.002021080559427526,
+   "per_start": -4.624620037465254,
+   "first_starts_only_per_start": -10.210150540946943
+  },
+  "with_offsets": {
+   "per_row": -0.0019536018454470666,
+   "per_start": -4.470215794981811,
+   "first_starts_only_per_start": -9.557925723559965
+  }
+ },
+ "real_train": {
+  "fraud_rows": 1303,
+  "fraud_rows_by_decile": [
+   0.0,
+   0.04144282425172678,
+   0.010744435917114352,
+   0.0,
+   0.0,
+   0.1281657712970069,
+   0.15042210283960092,
+   0.32233307751343054,
+   0.15349194167306215,
+   0.19339984650805833
+  ],
+  "fraud_rows_before_position_400": 0.10360706062931696,
+  "customers_with_fraud": 116,
+  "customers_whose_first_fraud_is_before_position_400": 0.15517241379310345
+ },
+ "adopted_label_table_sha256": "88c5556a90ed08459fc8948d9d4ee3760d361aea27f10d774d46ab175b252978",
+ "label_table_sha256": "f14096471ebe9bdb3a2f16b42e5b351aced00f171b348dc5b77f4616fea68782",
+ "seconds": 3.5,
+ "development_or_test_rows_read": 0
+}
