@@ -19,6 +19,9 @@ from run_ibm_tabformer_argn import CFG, STATIC, MERCHANT, AMOUNT, LABEL, OUT as 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import win_engine_shim  # noqa: E402
+win_engine_shim.apply()   # the Windows shim of 2026-12-01 (explore_state_run.py): process-local, the installed engine is not edited
 
 OUT = ROOT / "artifacts/study1/card_place_v1"; REPORTS = ROOT / "study1_state_first/card_place_v1/reports"; SRC = ROOT / "artifacts/study1/card_streams_v1/train_2013_with_card.parquet"
 CORE2 = ["gap", MERCHANT, AMOUNT, "category", "use_chip", "card", "place", LABEL]; CATEGORICAL2 = {MERCHANT, "category", "use_chip", "card", "place", LABEL}
@@ -36,10 +39,7 @@ def cmd_prepare(a):
     parent = pd.read_parquet(OUT13 / "prepared/train_context.parquet"); target = t.rename(columns={"entity_id": "customer_id"})[["customer_id", *CORE2]].copy(); target.gap = target.gap.fillna(0)
     types = {c: "TABULAR_CATEGORICAL" if c in CATEGORICAL2 else "TABULAR_NUMERIC_AUTO" for c in CORE2}; ctypes = {c: "TABULAR_CATEGORICAL" if c == "home_state" else "TABULAR_NUMERIC_AUTO" for c in STATIC}
     seed(CFG["preparation_seed"]); wsdir = base / "child"
-    # Windows only (numpy 1.x: `int` is int32 here, so the engine's dtype assertion rejects int64 lengths): cast before the engine's own function.
-    # The installed engine is not modified and the encoded values are the same.
-    import mostlyai.engine._tabular.encoding as enc
-    original = enc.encode_slen_sidx_sdec; enc.encode_slen_sidx_sdec = lambda vals, **kw: original(vals.astype(int), **kw)
+    # (the prepared folder in use was encoded on 2026-12-02 with a 32-bit cast written here before the shim was applied; the encoded values are the same)
     split(tgt_data=target, ctx_data=parent, tgt_context_key="customer_id", ctx_primary_key="customer_id", tgt_encoding_types=types, ctx_encoding_types=ctypes, workspace_dir=wsdir); analyze(workspace_dir=wsdir); encode(workspace_dir=wsdir)
     stats = Workspace(wsdir).tgt_stats.read()
     rep = dict(train_customers=int(t.entity_id.nunique()), train_events=int(len(t)), same_rows_and_order_as_the_registered_train_table=True,
