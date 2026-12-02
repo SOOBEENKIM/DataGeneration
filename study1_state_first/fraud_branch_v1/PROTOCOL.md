@@ -101,3 +101,14 @@ python -I study1_state_first/scripts/fraud_branch_run.py decode --fit 20261108 ;
 python -I study1_state_first/scripts/fraud_branch_run.py check ; summary
 ```
 산출: `artifacts/study1/fraud_branch_v1`(git 제외), `reports/PREPARE.json`, `REPRO_*.json`, `CHECK*.json`, `DECODE_*.json`, `UTILITY_*.csv`, `SUMMARY.json`.
+
+## 9. 채택 — 2026-12-02 사용자 결정 (결과를 본 뒤의 추가; 위 절들은 고치지 않았다)
+
+사용자 "네, 넣어"([결과](RESULTS.md)의 등록 판정 "오른다" 뒤). M과 C를 **채택 스택에 넣는다.**
+
+- 구성: 기존 채택 스택(`R`/`RA`) + 사기 행의 쓰던 가맹점 무게(M) + 사기 행 결제방식 표(C). 이 문서의 팔 `T`/`TA`와 같다.
+- 고정한 것: 표 `artifacts/study1/fraud_branch_v1/tables.json`(sha256 `e475a0ec695426d3365ee69b7352f50c7b9ad17a09a09c5ef4916c1b71eb584a`, `reports/PREPARE.json`에 기록), alpha 1.0, kappa_c .5. 표는 git에 넣지 않으며 `prepare`가 train 표에서 다시 만든다. 모듈 인자는 `calibration["fraud_repeat_weight"]`(가맹점 모듈)와 `fraud_channel_by_category`(속성 모듈)다.
+- 뜻: 이후 이 PC에서 하는 development 비교의 기준은 `TA`다(.5256, 표준편차 .042, fit 2 × seed 12의 24개; 표는 `artifacts/study1/fraud_branch_v1/runs/TA_*`). M과 C는 함께만 쓴다(C만으로는 −.043).
+- 그대로인 것: 저장된 수치(`RA` 서버 CPU .4665, 이 PC .5003), 등록된 탐지기와 평가.
+- **확인 연도 평가(C1)는 바꾸지 않았다.** [동결 등록](../c1_confirmation_years/FREEZE.md)의 전체 구성은 `RA`(이 수정 없음)이고 그 해들의 표 추정과 생성도 이 수정 없이 만들어져 있다. 이 수정을 확인 연도에 넣으려면 날짜를 적은 수정안과 사용자 결정이 따로 필요하다.
+- 아닌 것: 부품·기여가 아니다(§4 그대로). 성능 우위 주장도 아니다 — 다른 생성 방법과 비교하지 않았고 development 한 벌의 결과다.
