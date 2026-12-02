@@ -1,0 +1,78 @@
+{
+ "rows": {
+  "gate": 1122214,
+  "repeat": 1014728,
+  "stay": 988779,
+  "fraud_card_present": 202,
+  "card": 1122214
+ },
+ "held_out_mean_log_likelihood": {
+  "first_visit": {
+   "adopted_table": -0.24906360670431316,
+   "with_place": -0.22431923958284494
+  },
+  "repeat_choice": {
+   "count": -3.1165694085069195,
+   "with_place": -3.028725751069192
+  },
+  "stay": {
+   "constant_by_state": -0.14100560654663535,
+   "with_stretch_length": -0.1231054706460577,
+   "with_stretch_length_quadratic_not_used": -0.1307845032269348
+  },
+  "used_card": {
+   "by_usage_count": -1.0586419881115876,
+   "fitted_exponent": -1.0547242327787805,
+   "uniform_over_used_cards": -1.0889953872012292,
+   "exponent_fitted_on_even": 0.8
+  }
+ },
+ "gate_coefficients": {
+  "const": 0.6372,
+  "log1p(k)": -0.0638,
+  "log1p(k)^2": -0.0647,
+  "k==0": 2.1576,
+  "away": 0.9396,
+  "no place yet": -4.0082
+ },
+ "repeat_log_weight": 1.35,
+ "stay": {
+  "home": [
+   1.6773540492752887,
+   0.6451908033550985,
+   0.0
+  ],
+  "away": [
+   -1.189161822509922,
+   1.4201457874919248,
+   0.0
+  ]
+ },
+ "stay_rate": {
+  "home": 0.9783371391583433,
+  "away": 0.7454278926350907
+ },
+ "to_home_when_leaving_an_away_place": 0.7642165038519577,
+ "card_usage_exponent": 0.7,
+ "fraud": {
+  "same_place_as_previous_fraud_row": 0.9545454545454546,
+  "away_share": 0.8564356435643564,
+  "at_the_owners_current_place": 0.13366336633663367,
+  "places_used": 14
+ },
+ "new_card_rate_by_cards_so_far": [
+  1.0,
+  0.002634418497226643,
+  0.001652273451256183,
+  0.0008798377269999742,
+  0.000538474283414992,
+  0.00036888571920419056,
+  0.0002920880645514623,
+  0.000292525961679099,
+  0.0
+ ],
+ "customers_with_a_known_home": 988,
+ "seconds": 48.5,
+ "development_or_test_rows_read": 0,
+ "params_sha256": "e457685a57b79f38373d07424813137f6a3e3aff4d2152cbf9ed32ad0ddd9300"
+}
