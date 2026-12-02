@@ -1,0 +1,186 @@
+{
+ "repeat_fraud_rows": 582,
+ "fit_rows": 295,
+ "scored_rows": 287,
+ "mean_candidates": 70.5446735395189,
+ "held_out_mean_log_likelihood_of_the_merchant": {
+  "uniform over the known merchants": -4.214270669934416,
+  "by visit counts (R)": -4.708360575849727,
+  "visit counts x type weight (M, adopted)": -3.439099801212944
+ },
+ "scorer_by_feature_set_and_l2": {
+  "type": {
+   "0.1": -3.4911859318128347,
+   "0.3": -3.3914135219819186,
+   "1.0": -3.3379497042381514,
+   "3.0": -3.3679080145586884
+  },
+  "type+habit": {
+   "0.1": -3.379288162858615,
+   "0.3": -3.281321621838472,
+   "1.0": -3.228722904171577,
+   "3.0": -3.255882176524573
+  },
+  "type+habit+fraud memory": {
+   "0.1": -3.305624004032907,
+   "0.3": -3.2077975513313715,
+   "1.0": -3.153381844658675,
+   "3.0": -3.173572952525691
+  },
+  "full": {
+   "0.1": -3.2452318187826235,
+   "0.3": -3.1493097296020727,
+   "1.0": -3.097622454453529,
+   "3.0": -3.1199102142984274
+  },
+  "habit+fraud memory+recency (no type)": {
+   "0.1": -3.5718542106714875,
+   "0.3": -3.5718542106714875,
+   "1.0": -3.5718542106714875,
+   "3.0": -3.5718542106714875
+  }
+ },
+ "feature_names": [
+  "log1p(visits in normal rows)",
+  "1[visited in a normal row]",
+  "log1p(visits in earlier fraud rows)",
+  "1[visited in an earlier fraud row]",
+  "that x log1p(earlier fraud rows of the card)",
+  "-log(rows since the last visit)"
+ ],
+ "chosen": {
+  "H": {
+   "l2": 1.0,
+   "features": "full",
+   "theta": [
+    -0.0827448543821818,
+    -0.2274049887192714,
+    1.1874263387079083,
+    -1.598820856966981,
+    0.487771577171628,
+    0.2733338005038143
+   ]
+  },
+  "P": {
+   "l2": 1.0,
+   "features": "type+habit",
+   "theta": [
+    0.17362136235450995,
+    -1.5804928718774978,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "type_bias_H": {
+  "highest": [
+   {
+    "type": "4829",
+    "bias": 2.6529676456038076,
+    "repeat_fraud_rows": 117
+   },
+   {
+    "type": "3596",
+    "bias": 1.9794843947333536,
+    "repeat_fraud_rows": 14
+   },
+   {
+    "type": "3387",
+    "bias": 1.8815824908900982,
+    "repeat_fraud_rows": 9
+   },
+   {
+    "type": "5300",
+    "bias": 1.8750722280588523,
+    "repeat_fraud_rows": 101
+   },
+   {
+    "type": "3390",
+    "bias": 1.8006609158463092,
+    "repeat_fraud_rows": 8
+   },
+   {
+    "type": "3405",
+    "bias": 1.7803735738628552,
+    "repeat_fraud_rows": 8
+   },
+   {
+    "type": "3389",
+    "bias": 1.7132513939535798,
+    "repeat_fraud_rows": 11
+   },
+   {
+    "type": "3684",
+    "bias": 1.6276251585767585,
+    "repeat_fraud_rows": 8
+   },
+   {
+    "type": "3359",
+    "bias": 1.6102145987459833,
+    "repeat_fraud_rows": 9
+   },
+   {
+    "type": "3393",
+    "bias": 1.6088638475731558,
+    "repeat_fraud_rows": 5
+   }
+  ],
+  "lowest": [
+   {
+    "type": "5541",
+    "bias": -1.159310955682645,
+    "repeat_fraud_rows": 2
+   },
+   {
+    "type": "7349",
+    "bias": -1.173609688243199,
+    "repeat_fraud_rows": 0
+   },
+   {
+    "type": "5921",
+    "bias": -1.196858946068139,
+    "repeat_fraud_rows": 0
+   },
+   {
+    "type": "6300",
+    "bias": -1.3881504924310302,
+    "repeat_fraud_rows": 0
+   },
+   {
+    "type": "5814",
+    "bias": -1.4244843083513585,
+    "repeat_fraud_rows": 1
+   },
+   {
+    "type": "4900",
+    "bias": -1.6241884566524027,
+    "repeat_fraud_rows": 0
+   },
+   {
+    "type": "4899",
+    "bias": -1.655244632167379,
+    "repeat_fraud_rows": 0
+   },
+   {
+    "type": "5499",
+    "bias": -1.7373153782577522,
+    "repeat_fraud_rows": 0
+   },
+   {
+    "type": "5812",
+    "bias": -1.7439192471594933,
+    "repeat_fraud_rows": 1
+   },
+   {
+    "type": "7538",
+    "bias": -1.9895334542628975,
+    "repeat_fraud_rows": 0
+   }
+  ]
+ },
+ "seconds": 11.5,
+ "development_or_test_rows_read": 0,
+ "scorer_sha256": "d02e82481a898a2e27fc5c2e53020d9fdbb848752be87b87a54dc8d84a397c6b"
+}

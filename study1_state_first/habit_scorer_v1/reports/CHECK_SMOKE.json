@@ -1,0 +1,73 @@
+{
+ "real_train": {
+  "fraud_rows": 1303,
+  "repeat_share": 0.45049884881043745,
+  "at_a_merchant_of_normal_rows": 0.3561013046815042,
+  "at_a_merchant_of_earlier_fraud_rows": 0.1918649270913277,
+  "at_a_merchant_of_earlier_fraud_rows_only": 0.09439754412893323,
+  "owner_visits_of_the_chosen_merchant_median": 7.0,
+  "owner_visits_mean_log1p": 2.1885451386382546,
+  "owner_share_of_the_chosen_merchant_mean": 0.023040140576813396,
+  "chosen_is_the_owners_most_visited": 0.023706896551724137,
+  "repeat_frauds_in_everyday_types": 0.017035775127768313,
+  "repeat_frauds_in_4829_5300_5311": 0.5093696763202725
+ },
+ "arms": {
+  "H": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.40327868852459015,
+   "at_a_merchant_of_normal_rows": 0.32459016393442625,
+   "at_a_merchant_of_earlier_fraud_rows": 0.2098360655737705,
+   "at_a_merchant_of_earlier_fraud_rows_only": 0.07868852459016394,
+   "owner_visits_of_the_chosen_merchant_median": 8.0,
+   "owner_visits_mean_log1p": 2.1902314771438944,
+   "owner_share_of_the_chosen_merchant_mean": 0.019123395117222525,
+   "chosen_is_the_owners_most_visited": 0.010101010101010102,
+   "repeat_frauds_in_everyday_types": 0.016260162601626018,
+   "repeat_frauds_in_4829_5300_5311": 0.6016260162601627,
+   "tv_category_repeat": 0.3010069112616169,
+   "tv_category": 0.2288891964319414
+  },
+  "P": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.39344262295081966,
+   "at_a_merchant_of_normal_rows": 0.29508196721311475,
+   "at_a_merchant_of_earlier_fraud_rows": 0.16393442622950818,
+   "at_a_merchant_of_earlier_fraud_rows_only": 0.09836065573770492,
+   "owner_visits_of_the_chosen_merchant_median": 7.0,
+   "owner_visits_mean_log1p": 2.1480660046893147,
+   "owner_share_of_the_chosen_merchant_mean": 0.020650625161201783,
+   "chosen_is_the_owners_most_visited": 0.03333333333333333,
+   "repeat_frauds_in_everyday_types": 0.03333333333333333,
+   "repeat_frauds_in_4829_5300_5311": 0.4666666666666667,
+   "tv_category_repeat": 0.23344690516751845,
+   "tv_category": 0.2164689304631179
+  },
+  "T": {
+   "tables": 1,
+   "fraud_rows": 305.0,
+   "repeat_share": 0.4,
+   "at_a_merchant_of_normal_rows": 0.3836065573770492,
+   "at_a_merchant_of_earlier_fraud_rows": 0.12459016393442623,
+   "at_a_merchant_of_earlier_fraud_rows_only": 0.01639344262295082,
+   "owner_visits_of_the_chosen_merchant_median": 8.0,
+   "owner_visits_mean_log1p": 2.3183097937760415,
+   "owner_share_of_the_chosen_merchant_mean": 0.022043434596017097,
+   "chosen_is_the_owners_most_visited": 0.02564102564102564,
+   "repeat_frauds_in_everyday_types": 0.01639344262295082,
+   "repeat_frauds_in_4829_5300_5311": 0.5163934426229508,
+   "tv_category_repeat": 0.23241265674309491,
+   "tv_category": 0.18877244190581635
+  }
+ },
+ "floor_of_distances": {
+  "tv_category_repeat": 0.18916460006423635,
+  "tv_category": 0.17106463017248977
+ },
+ "lengths_and_fraud_rows_equal_to_T": {
+  "H": true,
+  "P": true
+ }
+}

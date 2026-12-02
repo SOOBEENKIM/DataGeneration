@@ -119,6 +119,9 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
     # (the weight of the merchant's type among the customer's own past merchants). Absent = unchanged.
     fraud_w = torch.tensor(cal["fraud_repeat_weight"], dtype=torch.float64) if cal.get("fraud_repeat_weight") is not None else None
     p_cat = torch.tensor(cal["p_cat_novel"], dtype=torch.float64) if cal.get("p_cat_novel") is not None else None
+    # habit_scorer_v1 (2026-12-02), optional: fraud_scorer = dict(theta=(F,), bias_code=(V,), features=callable) - the repeat choice of a FRAUD row is a trained
+    # scorer over the customer's known merchants (visits in normal rows, visits in earlier fraud rows, recency, type bias). Absent = unchanged.
+    fs_cal = cal.get("fraud_scorer")
     pool = torch.tensor(params["pool"], dtype=torch.float64); edges = torch.tensor(params["position_edges"], dtype=torch.float64)
     # ibm_merchant_gate_v1 (2026-11-12), optional: the gate table may use its own, finer position edges. Absent = the registered six bins.
     gate_edges = torch.tensor(params.get("gate_position_edges", params["position_edges"]), dtype=torch.float64)
@@ -136,6 +139,8 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             self.mm_stick = stick.to(self.device) if stick is not None else None
             self.mm_prior = prior.to(self.device) if prior is not None else None
             self.mm_fraud_w = fraud_w.to(self.device) if fraud_w is not None else None
+            self.mm_fs_theta = torch.tensor(fs_cal["theta"], dtype=torch.float64, device=self.device) if fs_cal is not None else None
+            self.mm_fs_bias = torch.tensor(fs_cal["bias_code"], dtype=torch.float64, device=self.device) if fs_cal is not None else None
             self.mm_cat_of_m = cat_of_m.to(self.device) if cat_of_m is not None else None; self.mm_p_cat = p_cat.to(self.device) if p_cat is not None else None
             self.embedders.get(label_key).register_forward_pre_hook(self._capture_label)
             self.predictors.register_forward_hook(self._replace_merchant)
@@ -177,6 +182,14 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             if self.mm_fraud_w is not None:  # fraud_branch_v1: a fraud row's repeat goes to the customer's merchants by type, not by visit counts alone
                 rf = repeat * self.mm_fraud_w.unsqueeze(0); rz = rf.sum(1, keepdim=True); rf = torch.where(rz.gt(1e-300), rf / rz.clamp(min=1e-300), repeat)
                 repeat = torch.where(self.mm_label.eq(1).unsqueeze(1), rf, repeat)
+            if self.mm_fs_theta is not None:  # habit_scorer_v1: fraud rows score the customer's known merchants with the trained scorer
+                fi = torch.nonzero(self.mm_label.eq(1), as_tuple=False).reshape(-1)
+                if len(fi):
+                    fc = self.mm_fcounts[fi]; cand = has_past[fi].clone(); cand[:, rare_code] = False
+                    x = fs_cal["features"]((counts[fi] - fc).clamp(min=0), fc, fc.sum(1, keepdim=True).expand_as(fc), (n[fi].unsqueeze(1) - last[fi]).clamp(min=1).double())
+                    sc = ((x * self.mm_fs_theta).sum(-1) + self.mm_fs_bias.unsqueeze(0)).masked_fill(~cand, float("-inf")); ok = cand.any(1)
+                    ps = torch.softmax(torch.where(ok.unsqueeze(1), sc, torch.zeros_like(sc)), -1)
+                    repeat = repeat.clone(); repeat[fi[ok]] = ps[ok]; counter["scorer_rows"] = counter.get("scorer_rows", 0) + int(ok.sum())
             # novel branch: mask the customer's past (the rare bucket stays eligible: it stands for many merchants)
             mask = has_past.clone(); mask[:, rare_code] = False
             nb = backbone.masked_fill(mask, 0.0); nb = nb / nb.sum(1, keepdim=True).clamp(min=1e-12)
@@ -209,17 +222,23 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             if state is None:
                 B = kwargs["batch_size"]
                 counts = torch.zeros((B, V), dtype=torch.float64, device=self.device); last = torch.full((B, V), -1, dtype=torch.long, device=self.device)
+                fcounts = torch.zeros((B, V), dtype=torch.float64, device=self.device) if fs_cal is not None else None
+            elif fs_cal is not None:  # habit_scorer_v1: a third per-customer tensor, the visits made by fraud rows
+                counts, last, fcounts = state[-3][0], state[-2][0], state[-1][0]; kwargs["history_state"] = tuple(state[:-3])
             else:
-                counts, last = state[-2][0], state[-1][0]; kwargs["history_state"] = tuple(state[:-2])
-            self.mm_counts, self.mm_last = counts, last; self.mm_label = None
+                counts, last = state[-2][0], state[-1][0]; kwargs["history_state"] = tuple(state[:-2]); fcounts = None
+            self.mm_counts, self.mm_last, self.mm_fcounts = counts, last, fcounts; self.mm_label = None
             outputs, history, recurrent = super().forward(x, mode, **kwargs)
             m = outputs[merchant_key].reshape(-1).long(); n = counts.sum(1).long()
             counts = counts.clone(); counts[torch.arange(len(m), device=m.device), m] += 1.0
             last = last.clone(); last[torch.arange(len(m), device=m.device), m] = n
+            if fcounts is not None:
+                fcounts = fcounts.clone(); fcounts[torch.arange(len(m), device=m.device), m] += self.mm_label.double()
+                return outputs, history, (*recurrent, counts.unsqueeze(0), last.unsqueeze(0), fcounts.unsqueeze(0))
             return outputs, history, (*recurrent, counts.unsqueeze(0), last.unsqueeze(0))
 
     generation.SequentialModel = MerchantModel
     try:
-        yield dict(arm=arm, lam=lam, pi=pi, merchant_key=merchant_key, counter=counter, sticky=stick is not None, category_first=p_cat is not None, fraud_repeat_weight=fraud_w is not None)
+        yield dict(arm=arm, lam=lam, pi=pi, merchant_key=merchant_key, counter=counter, sticky=stick is not None, category_first=p_cat is not None, fraud_repeat_weight=fraud_w is not None, fraud_scorer=fs_cal is not None)
     finally:
         generation.SequentialModel = parent_model
