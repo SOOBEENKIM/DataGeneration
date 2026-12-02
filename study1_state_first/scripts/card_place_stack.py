@@ -78,18 +78,51 @@ def generate_one(L, arm, fs, gs, dest, extra=None):
     return facts
 
 
+REGISTERED = {fs: [20261100 + 10 * i + j for j in range(4)] + [20261200 + 100 * i + j for j in range(8)] for i, fs in enumerate(FITS)}   # the 12 seeds per fit of the registered development evaluation
+PLACE_PARAMS = OUT / "stack/place_state.json"
+ARM_PARTS = {"L": ("place", "merchant", "fraud", "card"), "Lp": ("place", "merchant"), "Lf": ("fraud", "card")}   # B = none
+
+
+def cmd_fit_place(a):
+    """Train customers only: every fitted piece of the place module, with its held-out likelihoods (fit on even customers, scored on odd)."""
+    import json, time
+    import numpy as np, pandas as pd
+    from benchmarks.argn_place_state import fit_place_state
+    import run_ibm_merchant_marginal_v2 as M2
+    L = Layout(); t0 = time.time(); rd = lambda q: json.loads(Path(q).read_text()); mm = rd(L.parts / "merchant_memory.json"); cal = rd(L.parts / "calibration.json"); stats = L.stats()
+    codes = stats["columns"][ay.MERCHANT]["codes"]; M2.NATIVE = L.prep.parent; rho = M2.type_rates(cal["categories"], set(map(str, codes.keys()))); prior = ay.KAPPA * rho[np.asarray(cal["cat_of_m"])]
+    train = pd.read_parquet(L.prep / "train.parquet"); pc = stats["columns"]["place"]["codes"]; ctx = pd.read_parquet(L.prep / "train_context.parquet")
+    home = {int(c): int(pc.get(h, -1)) for c, h in zip(ctx.customer_id, ctx.home_state.astype(str))}; params, rep = fit_place_state(train, stats, mm["gate"][0], mm["position_edges"], prior, home)
+    rep["customers_with_a_known_home"] = int(sum(v >= 0 for v in home.values()))
+    ay.write(PLACE_PARAMS, params); rep.update(seconds=round(time.time() - t0, 1), development_or_test_rows_read=0, params_sha256=ay.digest(PLACE_PARAMS))
+    ay.write(ROOT / "study1_state_first/card_place_v1/reports/FIT_PLACE.json", rep); print(json.dumps(rep, indent=1))
+
+
+def place_extra(arm):
+    import json
+    from benchmarks.argn_place_state import place_module
+    import pandas as pd
+    params = json.loads(PLACE_PARAMS.read_text()); ctx = pd.read_parquet(Layout().prep / "validation_context.parquet")       # static customer variables (the home state), as every generation uses them
+
+    def enter(st, stats):
+        pc = stats["columns"]["place"]["codes"]; home = [int(pc.get(h, -1)) for h in ctx.home_state.astype(str)]
+        return st.enter_context(place_module(stats, params, parts=ARM_PARTS[arm], home_codes=home))
+    return enter
+
+
 def table_path(arm, fs, gs):
     return OUT / "stack/gen" / f"{arm}_{fs}" / f"generated_validation_{gs}.parquet"
 
 
 def cmd_generate(a):
     L = Layout()
-    for gs in (a.gens or GENS):
-        dest = table_path("B", a.seed, gs)
-        if dest.exists():
-            continue
-        f = generate_one(L, "B", a.seed, gs, dest)
-        print(f"GENERATED B {a.seed} {gs}: events={f['events']} frauds={f['frauds']} fraud customers={f['fraud_customers']} first visit normal={f['first_visit_rate_normal']:.3f} {f['seconds']}s", flush=True)
+    for arm in (a.arms or ["B"]):
+        for gs in (a.gens or (REGISTERED[a.seed] if a.registered else GENS)):
+            dest = table_path(arm, a.seed, gs)
+            if dest.exists():
+                continue
+            f = generate_one(L, arm, a.seed, gs, dest, extra=None if arm == "B" else place_extra(arm))
+            print(f"GENERATED {arm} {a.seed} {gs}: events={f['events']} frauds={f['frauds']} fraud customers={f['fraud_customers']} first visit normal={f['first_visit_rate_normal']:.3f} {f['seconds']}s", flush=True)
 
 
 def cmd_check(a):
@@ -100,17 +133,18 @@ def cmd_check(a):
     rng = np.random.default_rng(20261202); train = pd.read_parquet(cp.PREP / "train.parquet"); real = cp.structure(train); ids = train.entity_id.unique()
     sub = pd.DataFrame([cp.structure(train[train.entity_id.isin(rng.choice(ids, 240, replace=False))]) for _ in range(20)]); res = dict(reading={}, arms={})
     for arm in (a.arms or ["B"]):
-        g = pd.DataFrame([cp.structure(pd.read_parquet(q)) for fs in FITS for q in sorted((OUT / "stack/gen" / f"{arm}_{fs}").glob("generated_validation_*.parquet"))])
+        files = [table_path(arm, fs, gs) for fs in FITS for gs in (a.gens or REGISTERED[fs])] if (a.gens or a.registered) else [q for fs in FITS for q in sorted((OUT / "stack/gen" / f"{arm}_{fs}").glob("generated_validation_*.parquet"))]
+        g = pd.DataFrame([cp.structure(pd.read_parquet(q)) for q in files if q.exists()])
         res["arms"][arm] = dict(tables=int(len(g)), mean=g.mean().to_dict(), min=g.min().to_dict(), max=g.max().to_dict()); res["reading"][arm] = {}
         for k in cp.KEYS + ("fraud_place_break", "fraud_on_one_card_only", "rows_in_the_fraud_span_on_other_cards"):
             lo, hi = real[k] - 3 * sub[k].std(ddof=1), real[k] + 3 * sub[k].std(ddof=1); v = float(g[k].mean()); res["reading"][arm][k] = dict(real=real[k], band=[float(lo), float(hi)], generated=v, inside=bool(lo <= v <= hi))
         res["arms"][arm]["card_present_fraud_rows_in_total"] = int(g.card_present_fraud_rows.sum())
-    res["real_train"] = real; ay.write(ROOT / "study1_state_first/card_place_v1/reports/CHECK_STACK.json", res); pd.set_option("display.width", 250)
+    res["real_train"] = real; ay.write(ROOT / "study1_state_first/card_place_v1/reports" / ("CHECK_REGISTERED.json" if a.registered else "CHECK_STACK.json"), res); pd.set_option("display.width", 250)
     print(pd.DataFrame({"real_train": pd.Series(real), **{arm: pd.Series(v["mean"]) for arm, v in res["arms"].items()}}).round(3).to_string()); print(json.dumps(res["reading"], indent=1))
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["setup", "tables", "heads", "generate", "check"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--arms", nargs="*"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["setup", "tables", "heads", "fit_place", "generate", "check"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--arms", nargs="*"); ap.add_argument("--registered", action="store_true"); a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if a.command == "setup":
         cmd_setup()
@@ -118,6 +152,8 @@ if __name__ == "__main__":
         ay.cmd_tables(Layout())
     elif a.command == "heads":
         ay.cmd_heads(Layout(), a.seed)
+    elif a.command == "fit_place":
+        cmd_fit_place(a)
     elif a.command == "generate":
         cmd_generate(a)
     else:

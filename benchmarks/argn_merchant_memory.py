@@ -167,6 +167,11 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
             ex_s = getattr(self, "ex_s", None) if self.mm_ex_gate is not None else None
             if ex_s is not None:
                 g = torch.where(self.mm_label.eq(0), self.mm_ex_gate[ex_s, b], g)
+            # card_place_v1 (2026-12-02), optional: when a place module (entered after this one) has set `pl_shift` for the row, the first-visit
+            # probability of NORMAL rows is shifted on the logit scale (familiarity with the proposed place). Absent = unchanged.
+            pl_shift = getattr(self, "pl_shift", None)
+            if pl_shift is not None:
+                gq = g.clamp(1e-9, 1 - 1e-9); g = torch.where(self.mm_label.eq(0), torch.sigmoid(torch.log(gq) - torch.log1p(-gq) + pl_shift), g)
             g = torch.where(n.gt(0), g, torch.ones_like(g))
             # repeat branch
             freq = counts / counts.sum(1, keepdim=True).clamp(min=1)
@@ -179,6 +184,10 @@ def merchant_module(stats, params, arm="full", label=LABEL, merchant=MERCHANT, c
                 repeat = repeat * self.mm_stick.unsqueeze(0); repeat = repeat / repeat.sum(1, keepdim=True).clamp(min=1e-300)
             if cal.get("rare_no_repeat"):  # ibm_merchant_marginal_v1 amendment 2: the rare bucket is many merchants, never one habitual merchant
                 repeat = repeat.clone(); repeat[:, rare_code] = 0.0; repeat = repeat / repeat.sum(1, keepdim=True).clamp(min=1e-300)
+            pl_in = getattr(self, "pl_inplace", None)   # card_place_v1, optional: a NORMAL row's repeat prefers merchants last used at the proposed place
+            if pl_in is not None:
+                rp = repeat * torch.where(pl_in, torch.full_like(repeat, self.pl_w), torch.ones_like(repeat)); rz = rp.sum(1, keepdim=True)
+                repeat = torch.where(self.mm_label.eq(0).unsqueeze(1) & rz.gt(1e-300), rp / rz.clamp(min=1e-300), repeat)
             if self.mm_fraud_w is not None:  # fraud_branch_v1: a fraud row's repeat goes to the customer's merchants by type, not by visit counts alone
                 rf = repeat * self.mm_fraud_w.unsqueeze(0); rz = rf.sum(1, keepdim=True); rf = torch.where(rz.gt(1e-300), rf / rz.clamp(min=1e-300), repeat)
                 repeat = torch.where(self.mm_label.eq(1).unsqueeze(1), rf, repeat)
