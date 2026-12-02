@@ -22,31 +22,36 @@ import torch  # noqa: E402
 
 OUT = ROOT / "artifacts/study1/card_place_v1"; REPORTS = ROOT / "study1_state_first/card_place_v1/reports"; SRC = ROOT / "artifacts/study1/card_streams_v1/train_2013_with_card.parquet"
 CORE2 = ["gap", MERCHANT, AMOUNT, "category", "use_chip", "card", "place", LABEL]; CATEGORICAL2 = {MERCHANT, "category", "use_chip", "card", "place", LABEL}
+PREP = OUT / "prep"   # (`prepared` is the half-made folder of the first attempt, which stopped in the engine's encode step; not used)
 ONLINE = "Online Transaction"; FITS = (20261108, 20261109); GENS = (20261011, 20261012, 20261013)
 
 
 def cmd_prepare(a):
     from mostlyai.engine import split, analyze, encode
     from mostlyai.engine._workspace import Workspace
-    base = OUT / "prepared"; base.mkdir(parents=True, exist_ok=False); d = pd.read_parquet(SRC); old = pd.read_parquet(OUT13 / "prepared/train.parquet")
+    base = PREP; base.mkdir(parents=True, exist_ok=False); d = pd.read_parquet(SRC); old = pd.read_parquet(OUT13 / "prepared/train.parquet")
     assert len(d) == len(old) and (d[["entity_id", "event_index"]].to_numpy() == old[["entity_id", "event_index"]].to_numpy()).all()
     online = d.use_chip.astype(str).eq(ONLINE); assert d.state[~online].notna().all() and d.state[online].isna().all()
     d["place"] = d.state.where(~online, "ONLINE").astype(str); d["card"] = d.card.astype(int).astype(str); t = d[["entity_id", "event_index", *CORE2]]; t.to_parquet(base / "train.parquet", index=False)
     parent = pd.read_parquet(OUT13 / "prepared/train_context.parquet"); target = t.rename(columns={"entity_id": "customer_id"})[["customer_id", *CORE2]].copy(); target.gap = target.gap.fillna(0)
     types = {c: "TABULAR_CATEGORICAL" if c in CATEGORICAL2 else "TABULAR_NUMERIC_AUTO" for c in CORE2}; ctypes = {c: "TABULAR_CATEGORICAL" if c == "home_state" else "TABULAR_NUMERIC_AUTO" for c in STATIC}
     seed(CFG["preparation_seed"]); wsdir = base / "child"
+    # Windows only (numpy 1.x: `int` is int32 here, so the engine's dtype assertion rejects int64 lengths): cast before the engine's own function.
+    # The installed engine is not modified and the encoded values are the same.
+    import mostlyai.engine._tabular.encoding as enc
+    original = enc.encode_slen_sidx_sdec; enc.encode_slen_sidx_sdec = lambda vals, **kw: original(vals.astype(int), **kw)
     split(tgt_data=target, ctx_data=parent, tgt_context_key="customer_id", ctx_primary_key="customer_id", tgt_encoding_types=types, ctx_encoding_types=ctypes, workspace_dir=wsdir); analyze(workspace_dir=wsdir); encode(workspace_dir=wsdir)
     stats = Workspace(wsdir).tgt_stats.read()
     rep = dict(train_customers=int(t.entity_id.nunique()), train_events=int(len(t)), same_rows_and_order_as_the_registered_train_table=True,
                target_columns={c: dict(encoding=stats["columns"][c]["encoding_type"], cardinality=len(stats["columns"][c].get("codes", []))) for c in CORE2},
-               train_sha256=digest(base / "train.parquet"), registered_train_sha256=digest(OUT13 / "prepared/train.parquet"), development_event_rows_read=0, test_rows_read=0)
+               windows_dtype_cast_in_encode=True, train_sha256=digest(base / "train.parquet"), registered_train_sha256=digest(OUT13 / "prepared/train.parquet"), development_event_rows_read=0, test_rows_read=0)
     write(REPORTS / "PREPARE.json", rep); print(json.dumps(rep, indent=1))
 
 
 def cmd_fit(a):
     from mostlyai.engine import train
     from mostlyai.engine._workspace import Workspace
-    folder = OUT / "runs" / f"native_{a.seed}"; folder.mkdir(parents=True, exist_ok=False); wsdir = folder / "workspace"; shutil.copytree(OUT / "prepared/child", wsdir)
+    folder = OUT / "runs" / f"native_{a.seed}"; folder.mkdir(parents=True, exist_ok=False); wsdir = folder / "workspace"; shutil.copytree(PREP / "child", wsdir)
     device = "cuda" if torch.cuda.is_available() else "cpu"; assert device == "cuda"; seed(a.seed); t0 = time.monotonic()
     train(max_training_time=CFG["max_training_minutes"], device=device, workspace_dir=wsdir); ws = Workspace(wsdir)
     f = dict(fit_seed=a.seed, seconds=time.monotonic() - t0, weights_sha256=digest(ws.model_tabular_weights_path), device=device, gpu=torch.cuda.get_device_name(0), engine=importlib.metadata.version("mostlyai-engine"))
@@ -101,7 +106,7 @@ KEYS = ("persistence", "first_visit_concentration")
 
 
 def cmd_check(a):
-    rng = np.random.default_rng(20261202); train = pd.read_parquet(OUT / "prepared/train.parquet"); real = structure(train); ids = train.entity_id.unique()
+    rng = np.random.default_rng(20261202); train = pd.read_parquet(PREP / "train.parquet"); real = structure(train); ids = train.entity_id.unique()
     sub = pd.DataFrame([structure(train[train.entity_id.isin(rng.choice(ids, 240, replace=False))]) for _ in range(20)]); rows = []
     for fs in FITS:
         for p in sorted((OUT / "runs" / f"native_{fs}").glob("generated_validation_*.parquet")):
