@@ -76,7 +76,7 @@ def cmd_decode(a):
             assert np.allclose(pd.to_numeric(out.loc[fr, "amount_or_numeric_value"]).to_numpy(dtype=float), pd.to_numeric(ref.loc[fr, "amount_or_numeric_value"]).to_numpy(dtype=float), equal_nan=True), "fraud amounts changed"
             out["card"] = ref.card.to_numpy(); out["place"] = ref.place.to_numpy(); dest.parent.mkdir(parents=True, exist_ok=True); out.to_parquet(dest, index=False)
             res.append(dict(arm=dec, fit_seed=fs, generation_seed=gs, events=int(len(out)), frauds=int(fr.sum()), decode=used)); print("DECODED", dec, fs, gs, flush=True)
-    ay.write(REPORTS / f"DECODE_{fs}.json", res)
+    ay.write(REPORTS / f"DECODE_{a.tag + '_' if a.tag else ''}{fs}.json", res)
 
 
 def feats_v2(frame):
@@ -128,7 +128,7 @@ def cmd_evaluate(a):
     fs = a.seed; jobs = [(arm, fs, gs, str(table_path(arm, fs, gs))) for gs in (a.gens or seeds_of(fs)) for arm in (a.arms or ["BA", "LA"]) if table_path(arm, fs, gs).exists()]
     with ProcessPoolExecutor(max_workers=a.jobs, initializer=_init, initargs=(a.threads,)) as pool:
         rows = list(pool.map(_score, jobs))
-    t = pd.DataFrame(rows); t.to_csv(REPORTS / f"UTILITY_{fs}.csv", index=False); print(t.groupby("arm")[["v2_auprc", "old_auprc", "place_auprc", "card_auprc"]].agg(["mean", "std", "size"]).round(4).to_string())
+    t = pd.DataFrame(rows); t.to_csv(REPORTS / f"UTILITY_{a.tag + '_' if a.tag else ''}{fs}.csv", index=False); print(t.groupby("arm")[["v2_auprc", "old_auprc", "place_auprc", "card_auprc"]].agg(["mean", "std", "size"]).round(4).to_string())
 
 
 def cmd_real(a):
@@ -137,7 +137,7 @@ def cmd_real(a):
 
 def cmd_summary(a):
     from scipy import stats as ss
-    t = pd.concat([pd.read_csv(p) for p in sorted(REPORTS.glob("UTILITY_2*.csv"))], ignore_index=True)
+    t = pd.concat([pd.read_csv(p) for p in sorted(REPORTS.glob("UTILITY_2*.csv")) + (sorted(REPORTS.glob(f"UTILITY_{a.tag}_2*.csv")) if a.tag else [])], ignore_index=True)
 
     def contrast(d):
         d = np.asarray(d.dropna(), float); n = len(d); m = float(d.mean()); se = float(d.std(ddof=1) / np.sqrt(n)); h = float(ss.t.ppf(.975, n - 1) * se)
@@ -157,10 +157,10 @@ def cmd_summary(a):
     c = res["contrasts"].get("LA-BA:v2_auprc", {}).get("all")
     if c and c["n"] == 24:
         res["verdict"] = "works" if (c["mean"] >= .02 and c["ci95"][0] > 0) else "no gain" if c["ci95"][1] < .02 else "not decided"
-    ay.write(REPORTS / "SUMMARY.json", res); print(json.dumps({k: res[k] for k in ("tables", "contrasts", "verdict") if k in res}, indent=1)); print(pd.DataFrame(res["arms"]).round(4).to_string())
+    ay.write(REPORTS / (f"SUMMARY_{a.tag}.json" if a.tag else "SUMMARY.json"), res); print(json.dumps({k: res[k] for k in ("tables", "contrasts", "verdict") if k in res}, indent=1)); print(pd.DataFrame(res["arms"]).round(4).to_string())
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["prepare_dev", "decode", "evaluate", "real", "summary"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int)
-    ap.add_argument("--arms", nargs="*"); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=3); a = ap.parse_args()
+    ap.add_argument("--arms", nargs="*"); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=3); ap.add_argument("--tag", default=""); a = ap.parse_args()
     {"prepare_dev": cmd_prepare_dev, "decode": cmd_decode, "evaluate": cmd_evaluate, "real": cmd_real, "summary": cmd_summary}[a.command](a)
