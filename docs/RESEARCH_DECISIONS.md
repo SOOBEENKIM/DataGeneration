@@ -1815,3 +1815,10 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - **검색 요약만**: "Improve Fidelity and Utility of Synthetic Credit Card Transaction Time Series from Data-centric Perspective"(arXiv 2401.00965; CPAR의 전처리, 모델은 그대로), "EmDT: Embedding Diffusion Transformer for Tabular Data Generation in Fraud Detection"(arXiv 2603.13566; 사기 행을 행 단위로 생성), Transformer + CTGAN으로 사기 행을 만든 뒤 순서로 배열하는 방법(IEEE-CIS), "Banksformer: A Deep Generative Model for Synthetic Transaction Sequences"(사기 없음), CardSim(규칙·베이즈 모의기).
 - **읽기**: 앞의 4회와 합쳐 표준 검색 11회의 범위에서, 학습하는 순차 거래 생성기 안에서 사기를 고객의 카드 한 장에 묶고 사기 장소를 주인과 분리하는 부품은 찾지 못했다. 규칙 기반 모의기(이 자료의 모의기 "Synthesizing Credit Card Transactions" 포함)에는 같은 내용이 규칙으로 있다. "못 찾았다"이지 "없다"가 아니다 — 확장 검색·인용 추적은 하지 않았다.
 - **분류 그대로**: 채택한 후보 부품. 새로움 주장 없음. 자료 특성은 모의기의 규칙이라는 한계도 그대로다.
+
+### card_place_v1: 원형 TabularARGN과의 비교 결과 — 2026-12-03 (development 고객, test 미열람)
+
+[결과 §10](../study1_state_first/card_place_v1/RESULTS.md) · [등록 §13.2](../study1_state_first/card_place_v1/PROTOCOL.md).
+- 주 판정 `LfA − N`(새 열 특성의 AUPRC, 24쌍): **+.5841 ± .0099, [+.5637, +.6046], 24 / 24 → "오른다"**. 원형 `N` .0050(무작위 수준), 기존 채택 스택 `BA` .5283, 채택 모델 `LfA` .5892, 실제 train .7705.
+- 차이의 대부분(+.523)은 이전에 채택한 스택의 몫이고, 이번 사기·카드 부품의 몫은 +.061이다. 원형 모델이 무작위 수준인 것은 기존 열의 기록(.002–.003)과 같다. 원형 표의 사기 행은 고객에게 흩어져 있고 금액·간격이 정상과 같다(표 수치로 확인).
+- 분류: 바탕 방법과의 비교(기준선 재현). 새 부품이 다른 방법보다 낫다는 근거로는 약하다 — 더 강한 다른 계열과의 비교가 남았다.
