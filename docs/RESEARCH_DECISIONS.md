@@ -1803,3 +1803,15 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - 바꾸지 않는 것: 기존 열의 채택 스택(`TA`)·저장 수치·C1 동결 등록.
 - 분류: 후보 부품의 채택. 새로움 주장 없음 — 선행 연구 확인을 넓히는 중이며, 다른 생성 방법과의 비교는 아직이다.
 - 같은 날 등록: 같은 열로 학습한 원형 TabularARGN(`N`)과의 비교(§13.2; 주 판정 `LfA − N`, 24쌍, 같은 규칙). 원형 모델의 탐지 수치는 등록 전에 본 적 없다.
+
+### 채택한 사기·카드 부품의 선행 확인을 넓힘 — 2026-12-03 (표준 검색 7회 추가; 원문 HTML 3편 확인, 나머지는 검색 요약)
+
+부품이 하는 일: (가) 사기 행을 그 고객의 여러 카드 가운데 한 장에 묶는다, (나) 직접 긁은 사기의 장소를 주인의 장소와 따로 둔다(앞 사기의 장소를 따른다), (다) 정상 행의 카드는 사용 기억으로 고른다 — 순차 생성 모델 안에서, train에서 맞춘 값으로.
+
+- **원문 확인**
+  - "Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: A Benchmark on Temporal, Velocity, and Multi-Account Signals"(arXiv 2604.13125): CTGAN·TVAE·GaussianCopula·TabularARGN이 사기의 행동 패턴(거래 간격, 몰림, 기기·IP 공유 구조, 속도 규칙)을 보존하지 못한다는 **평가** 논문. 생성기 부품은 제안하지 않는다. 다루는 패턴도 다르다(카드 한 장 묶음·장소 분리는 없음). 겹침: "일반 생성기는 사기의 구조를 잃는다"는 문제 제기 — 우리 명분을 뒷받침하는 쪽이지 같은 방법이 아니다. 자료는 IEEE-CIS와 Amazon FDB.
+  - "PersonaLedger: Generating Realistic Financial Transactions with Persona Conditioned LLMs and Rule Grounded Feedback"(arXiv 2601.03149): 도용을 "다른 사용자의 하루치 거래를 끼워 넣는 것"으로 만든다(규칙으로 덧씌움, LLM + 규칙 엔진). 학습된 사기–카드 묶음이 아니고 고객당 카드 한 흐름이다.
+  - "Tabular Transformers for Modeling Multivariate Time Series"(arXiv 2011.01843; 이 자료를 공개한 논문): TabGPT는 사용자 한 명씩 따로 학습해 그 사용자의 거래를 이어 쓴다. 사기나 카드를 따로 다루는 구조는 없다.
+- **검색 요약만**: "Improve Fidelity and Utility of Synthetic Credit Card Transaction Time Series from Data-centric Perspective"(arXiv 2401.00965; CPAR의 전처리, 모델은 그대로), "EmDT: Embedding Diffusion Transformer for Tabular Data Generation in Fraud Detection"(arXiv 2603.13566; 사기 행을 행 단위로 생성), Transformer + CTGAN으로 사기 행을 만든 뒤 순서로 배열하는 방법(IEEE-CIS), "Banksformer: A Deep Generative Model for Synthetic Transaction Sequences"(사기 없음), CardSim(규칙·베이즈 모의기).
+- **읽기**: 앞의 4회와 합쳐 표준 검색 11회의 범위에서, 학습하는 순차 거래 생성기 안에서 사기를 고객의 카드 한 장에 묶고 사기 장소를 주인과 분리하는 부품은 찾지 못했다. 규칙 기반 모의기(이 자료의 모의기 "Synthesizing Credit Card Transactions" 포함)에는 같은 내용이 규칙으로 있다. "못 찾았다"이지 "없다"가 아니다 — 확장 검색·인용 추적은 하지 않았다.
+- **분류 그대로**: 채택한 후보 부품. 새로움 주장 없음. 자료 특성은 모의기의 규칙이라는 한계도 그대로다.
