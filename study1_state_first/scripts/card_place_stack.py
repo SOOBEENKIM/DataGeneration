@@ -139,12 +139,12 @@ def cmd_check(a):
         for k in cp.KEYS + ("fraud_place_break", "fraud_on_one_card_only", "rows_in_the_fraud_span_on_other_cards"):
             lo, hi = real[k] - 3 * sub[k].std(ddof=1), real[k] + 3 * sub[k].std(ddof=1); v = float(g[k].mean()); res["reading"][arm][k] = dict(real=real[k], band=[float(lo), float(hi)], generated=v, inside=bool(lo <= v <= hi))
         res["arms"][arm]["card_present_fraud_rows_in_total"] = int(g.card_present_fraud_rows.sum())
-    res["real_train"] = real; ay.write(ROOT / "study1_state_first/card_place_v1/reports" / ("CHECK_REGISTERED.json" if a.registered else "CHECK_STACK.json"), res); pd.set_option("display.width", 250)
+    res["real_train"] = real; ay.write(ROOT / "study1_state_first/card_place_v1/reports" / ((f"CHECK_REGISTERED_{a.tag}.json" if a.tag else "CHECK_REGISTERED.json") if a.registered else "CHECK_STACK.json"), res); pd.set_option("display.width", 250)
     print(pd.DataFrame({"real_train": pd.Series(real), **{arm: pd.Series(v["mean"]) for arm, v in res["arms"].items()}}).round(3).to_string()); print(json.dumps(res["reading"], indent=1))
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["setup", "tables", "heads", "fit_place", "generate", "check"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--arms", nargs="*"); ap.add_argument("--registered", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["setup", "tables", "heads", "fit_place", "generate", "check"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--arms", nargs="*"); ap.add_argument("--registered", action="store_true"); ap.add_argument("--tag", default=""); a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if a.command == "setup":
         cmd_setup()
