@@ -1865,3 +1865,21 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - 고칠 기록: 2026-11-27에 "두 뼈대 모두 심사를 거친 발표처를 찾지 못했다"고 적었다. REaLTabFormer는 심사를 거친 벤치마크(위 Seq2Synth)에서 순차 자료 생성기로 평가돼 있다. TabularARGN은 여전히 찾지 못했다.
 - 따라서 두 뼈대 가운데 문헌 근거는 REaLTabFormer 쪽이 더 두껍다. 이 저장소의 기존 열 기록에서도 원형끼리는 REaLTabFormer .29, TabularARGN .003이다. TabularARGN을 쓴 까닭으로 기록에 남은 것은 고객의 긴 수열을 자르지 않고 받는다는 점(REaLTabFormer는 60행 창)과 구현·재현 기준이라는 점뿐이며, 이는 문헌이 아니라 이 저장소의 사정이다.
 - 열린 결정(사용자): 베이스라인을 (가) TabularARGN으로 두고 근거를 "긴 수열을 자르지 않는 자기회귀 모델"로 세울지, (나) REaLTabFormer로 옮기거나 두 뼈대 모두에 부품을 넣어 보일지. 지금 도는 §14.1 비교가 새 열에서 REaLTabFormer 원형의 위치를 준다. 그 전에는 어느 쪽도 주장하지 않는다.
+
+### 사기·카드 부품의 선행 확인: 확장 검색과 인용 추적 — 2026-12-05 (새 실험 없음; 검색 17회 가운데 확장 7회, 가져와 읽은 쪽 8건 — HTML과 공개 API만, PDF는 열지 않음; 긴 쪽은 뒷부분이 잘려 요약으로만 본 곳이 있음)
+
+사용자 요청: "사기를 고객의 카드 한 장에 묶는" 성질을 규칙이 아니라 자료에 맞춰 생성 모델 안에 넣은 논문이 있는지, 그리고 이를 구조·층·제약으로 넣은 모델이 있는지. 2026-12-03 기록에서 하지 않았던 확장 검색과 인용 추적을 했다.
+
+- **가장 가까운 것 (원문 3절·4.1절 확인)**: "Reconstructing Fraudulent Strategies in Online Payments via Interpretable Inverse Reinforcement Learning"(arXiv 2611.04819, 2026-11-03, 학회 미기재; 방법 이름 PaySeqGen). Ant International의 실제 결제 자료(사용자 약 129만, 결제 2,628만 건). 사기범의 결제 순서를 역강화학습으로 배워 새 사기 순서를 만들고 탐지기 학습에 더한다. 결제 한 건이 (카드, 기기, 맥락, 금액, 대기 시간)이고, 다음 카드는 후보 — "retaining the current resource, returning to a previously used resource, or introducing a new one" — 가운데 학습된 정책망이 고른다.
+  - 겹침: 순차 생성 모델 안에서 다음 거래의 카드를 "지금 카드 유지 / 전에 쓴 카드 / 새 카드" 가운데 학습으로 고른다는 점. 우리 부품의 정상 행 카드 선택(새 카드 확률 + 사용 기억)과 구조가 닮았다. 생성물을 탐지기 학습에 쓰고 탐지 성능으로 평가하는 것도 같다.
+  - 다른 점: (1) 사기를 카드 한 장에 묶지 않는다. 카드를 바꾸는 행동을 배우고, 보상 특징에 "switching cards while retaining the device after a risk rejection"이 있으며, 사례로 "rapid retries across multiple cards"를 든다. (2) 사기 쪽만 만든다 — 정상 거래는 조건으로 읽는 이력일 뿐이고, 한 순서에서 사기 표시는 마지막 결제 하나다. (3) 단위가 결제 플랫폼의 사용자 계정이다(계정에 훔친 카드를 붙여 시도하는 온라인 결제). (4) 고객별 카드 묶음을 따로 기억하는 부분은 본문에서 찾지 못했다. (5) 사기 장소는 다루지 않는다.
+  - 우리 자료 특성에 주는 것: 온라인 결제 계정에서는 실제로 사기가 여러 카드를 오간다는 관찰이다. "사기는 카드 한 장에 붙는다"는 카드 소지자 단위(도난·복제된 카드 한 장)의 성질이고, 계정 탈취형 온라인 결제에는 그대로 옮겨지지 않는다 — 적용 범위의 한계로 적는다.
+- **카드 한 장을 순서의 단위로 삼은 사기 순서 생성 (원문 앞부분 확인)**: "Sequential Adversarial Anomaly Detection for One-Class Event Data"(arXiv 1910.09161). 미국 백화점의 실제 자료, 한 순서 = 도난 카드 한 장의 사기 거래들. LSTM 생성기는 탐지기를 속이는 순서를 만들어 탐지기를 단련하는 수단이다. 고객이 카드 여러 장을 가진 구조도, 정상 거래 생성도, 합성 자료만으로 탐지기를 학습하는 평가도 없다.
+- **거래 흐름 생성 기반 모형 (v1 HTML, 뒷부분은 요약)**: "TransactionGPT"(arXiv 2511.08939, Visa Research 기술 보고서). 한 순서 = 결제 계정 하나. 다음 거래(간격·금액·가맹점·업종)를 생성하고, 이상 탐지는 실제 표지로 함께 학습하는 별도 과제다. 사기를 생성하지 않고 카드 묶음 구조도 없다.
+- **인용 추적**: "Synthesizing Credit Card Transactions"(arXiv 1910.03033)를 인용한 49편(Semantic Scholar 공개 API) 가운데 제목이 생성·합성을 가리키는 11편. 모의기·LLM 규칙·다른 분야가 대부분이다. 본문을 보지 못한 것: "Generating Synthetic Financial Real-Time Payment Data Via Graph and Sequence Models"(ICDMW 2025, 비공개 열람), "FraudAmmo: Large Scale Synthetic Transactional Dataset for Payment Fraud Detection"(IJCNN 2023, Mastercard). 이 둘은 미확인으로 남긴다.
+- **그 밖에 본 것**: "Behavior-Grounded Semantic Enrichment for Financial Fraud Modeling and Reasoning"(arXiv 2609.34211) — 기존 거래에 의미 정보를 덧붙이는 방법, 카드 구조 없음. "Synthetic Tabular Generators Fail to Preserve Behavioral Fraud Patterns: A Benchmark on Temporal, Velocity, and Multi-Account Signals"(arXiv 2604.13125) — 개체의 이력을 조건으로 하는 자기회귀 생성을 유력한 방향으로 제안만 하고 검증하지 않음(검색 요약). 은닉 마르코프 모형으로 사기를 잠재 상태로 보는 계열("Towards automated feature engineering for credit card fraud detection using multi-perspective HMMs", "Posterior Regimes and Latent Deception: Variational Bayesian Inference in Hidden Markov Models for Sequential Fraud Detection in Financial Transactions") — 탐지 모형이고 생성 자료를 만들지 않음(검색 요약). 다중 표 생성기(ClavaDDPM, RelDiff) — 고객–카드–거래 3단 구조에 사기 표지를 둔 벤치마크는 검색에서 나오지 않음. 행 단위 사기 과표집(GAN·확산) — 다수, 순서와 카드 구조 없음. "Temporal Transformer with Conditional Tabular GAN for Credit Card Fraud Detection: A Sequential Deep Learning Approach"(Mathematics 14(7) 1183) — 본문 열람 거부(403), 초록만.
+- **읽기**:
+  - 사용자 물음 1(이 성질을 자료에 맞춰 생성 모델 안에 넣은 논문): 이번 범위에서 찾지 못했다. 가장 가까운 PaySeqGen은 카드 선택을 학습하지만 한 장에 묶지 않고 사기 쪽만 만든다.
+  - 사용자 물음 2(구조·층·제약으로 넣은 모델): 찾지 못했다. 규칙으로 가진 것은 모의기들이다.
+  - 앞의 11회와 합쳐 검색 28회. 여전히 "못 찾았다"이지 "없다"가 아니다. 남은 구멍: 위 미확인 2편, 유료 학술지·특허, 영어 외 문헌.
+- **분류 그대로**: 채택한 후보 부품. 새로움 주장 없음. 가장 가까운 선행을 PaySeqGen으로 갱신한다(이전: 모의기 "Synthesizing Credit Card Transactions"의 규칙). PaySeqGen 코드 공개 여부는 확인하지 않았고, 비교 대상으로 넣자는 제안은 하지 않는다 — 비교 대상은 사용자가 정한 목록을 따른다.
