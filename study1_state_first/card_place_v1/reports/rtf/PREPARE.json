@@ -1,0 +1,41 @@
+{
+  "candidates": [
+    60,
+    50,
+    40,
+    30
+  ],
+  "decoder_limit": 1024,
+  "child_columns": [
+    "window_id",
+    "event_is_fraud",
+    "gap",
+    "receiver_or_mark",
+    "amount_or_numeric_value",
+    "category",
+    "use_chip",
+    "card",
+    "place"
+  ],
+  "measurements": {
+    "60": {
+      "windows": 19229,
+      "max_label_tokens": 962,
+      "output_max_length": 978,
+      "fits_limit": true
+    }
+  },
+  "window": 60,
+  "output_max_length": 978,
+  "train": {
+    "customers": 1000,
+    "windows": 19229,
+    "rows": 1123517
+  },
+  "development": {
+    "customers": 240,
+    "windows": 4602,
+    "rows": 268996,
+    "read": "entity_id and event_index only"
+  }
+}
