@@ -1842,3 +1842,26 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - 등록 전 점검: 창 60행이 디코더 한도에 든다(978). 배치 8은 8GB를 넘어 배치 4가 될 것이다. 학습·저장·불러오기·표본 추출 동작 확인. 탐지 수치는 보지 않았다.
 - 분류: 다른 생성 방법과의 비교(재현 기준). 모델 변경이 아니며 새로움의 주장도 아니다. CPAR·CTGAN은 규칙만 §14.2에 적었고 구체 설정은 그 학습 전에 덧붙인다. TimeAutoDiff는 이 PC로의 내려받기 승인이 없어 넣지 않았다.
 - 남은 빈칸(2026-12-05 기록의 2번·3번): 베이스라인 선택의 근거, 사기·카드 특성의 실제 자료 근거 — 문헌 확인으로 진행한다.
+
+### 설계의 빈칸 2번·3번 문헌 확인 — 2026-12-05 (새 실험 없음; 표준 검색 6회, HTML 5쪽을 가져와 읽은 요약과 원문 인용으로 확인, PDF는 열지 않음; 일부 쪽은 뒷부분이 잘려 요약으로만 봄)
+
+**3번: 사기·카드 특성의 실제 자료 근거**
+
+- 사기가 한 카드에서 이어진다 — 실제 자료 근거가 있다.
+  - "Reproducible Machine Learning for Credit Card Fraud detection - Practical handbook"의 "5. Real-world data"(Worldline 제공, 벨기에 전자상거래 2018-07-25~08-14, 하루 약 40만 건, 사기 약 1,000건, 비공개 자료): 하루에 도용된 카드가 300장 남짓이고 "each compromised card caused an average of 3 fraudulent transactions per day". 도용한 쪽은 가능한 한 많이 결제하려 한다고 적는다.
+  - "The Importance of Future Information in Credit Card Fraud Detection"(arXiv 2204.05265; 결제 회사의 실제 자료 3천만 건, 2017-01~04, 사기 0.0263%): 사기는 흔히 연달아 온다고 쓰고("frauds come in series"), 첫 사기 뒤 한 시간 안에 막히는 카드는 1%, 하루 안에 30%뿐이라고 보고한다. 발표처는 쪽에 적혀 있지 않다.
+  - 두 자료 모두 단위가 카드다. "고객의 여러 카드 가운데 한 장"을 직접 잰 것은 아니지만, 사기가 도용된 카드에 묶여 이어진다는 점은 같다.
+- 사기 장소가 주인과 떨어져 있다 — 집계 수준의 근거만 있다.
+  - European Central Bank "Report on card fraud in 2020 and 2021": SEPA 발급 카드에서 국경을 넘는 거래는 2021년 결제 금액의 11%인데 사기 금액의 63%다. 사기 금액의 약 84%는 비대면이며, 대면(POS·ATM) 사기를 국내/국외로 나눈 수치는 이 쪽에 없다.
+  - 대면 사기가 주인의 지역 밖에서 일어난다는 실제 자료 수치는 찾지 못했다("찾지 못함"이지 "없음"이 아니다). 채택하지 않은 위치·가맹점 쪽에 해당한다.
+- 주의: "Development of New Methods for Detection & Control of Credit Card Fraud Attacks"(arXiv 2503.20477)는 같은 IBM 모의 자료를 쓰므로 실제 자료 근거가 아니다.
+
+**2번: 베이스라인 선택의 근거**
+
+- 자료 특성: 고객당 한 해 평균 1,100행, 가맹점 9천여 종, 수치·범주 혼합, 드문 라벨.
+- 문헌이 받치는 것은 "자기회귀 계열"까지다.
+  - "Autoregressive Synthesis of Sparse and Semi-Structured Mixed-Type Data"(arXiv 2603.01444, 발표처 미기재): GAN·VAE·확산 계열은 범주 열을 원-핫으로 넣어 종류 수가 많으면 불리하고 자기회귀 계열은 범주를 토큰으로 그대로 다룬다고 쓴다. 자기회귀 계열의 비교 대상으로 TabularARGN과 REaLTabFormer를 함께 쓴다(행 하나짜리 자료만 다룸).
+  - "Seq2Synth: Benchmarking Temporal Fidelity in Synthetic Sequential Tabular Data"(CIKM 2026 채택): "Autoregressive models tend to preserve within-trajectory order but struggle with relational cardinality." 여덟 생성기를 재는데 REaLTabFormer는 들어 있고 TabularARGN은 관련 연구 표에만 있다. 사기·카드 거래 자료는 없다.
+- 고칠 기록: 2026-11-27에 "두 뼈대 모두 심사를 거친 발표처를 찾지 못했다"고 적었다. REaLTabFormer는 심사를 거친 벤치마크(위 Seq2Synth)에서 순차 자료 생성기로 평가돼 있다. TabularARGN은 여전히 찾지 못했다.
+- 따라서 두 뼈대 가운데 문헌 근거는 REaLTabFormer 쪽이 더 두껍다. 이 저장소의 기존 열 기록에서도 원형끼리는 REaLTabFormer .29, TabularARGN .003이다. TabularARGN을 쓴 까닭으로 기록에 남은 것은 고객의 긴 수열을 자르지 않고 받는다는 점(REaLTabFormer는 60행 창)과 구현·재현 기준이라는 점뿐이며, 이는 문헌이 아니라 이 저장소의 사정이다.
+- 열린 결정(사용자): 베이스라인을 (가) TabularARGN으로 두고 근거를 "긴 수열을 자르지 않는 자기회귀 모델"로 세울지, (나) REaLTabFormer로 옮기거나 두 뼈대 모두에 부품을 넣어 보일지. 지금 도는 §14.1 비교가 새 열에서 REaLTabFormer 원형의 위치를 준다. 그 전에는 어느 쪽도 주장하지 않는다.
