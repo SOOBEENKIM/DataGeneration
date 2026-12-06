@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 REPORTS = Path(__file__).resolve().parents[1] / "card_place_v1/reports"
-METRICS = ["v2_auprc", "old_auprc", "v2_caught_card_present", "v2_caught_online"]; ARMS = ["LfA", "BA", "R", "N"]
+METRICS = ["v2_auprc", "old_auprc", "v2_caught_card_present", "v2_caught_online"]; ARMS = ["LfA", "BA", "RLf", "R", "N"]       # RLf: PROTOCOL section 16 (2026-12-07)
 
 
 def main():
