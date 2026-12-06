@@ -1894,3 +1894,11 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - **다음(등록된 그대로)**: R의 남은 등록 시드(fit당 10개, 순서대로)를 생성해 한 번 더 읽는다. 다른 연장은 없다. 생성 약 43시간(이 PC GPU 1장).
 - **미리 적어 두는 한계**: 둘째 읽기는 표 24 대 24가 되지만 R의 fit은 2개뿐이고, 지금 보이는 차이의 큰 몫이 fit 사이 차이다(한 fit은 우리 모델과 비슷한 수준, 다른 fit은 사기를 훨씬 적게 만든다). 표 단위 Welch 구간은 이 fit 사이 불확실성을 좁게 잡는다 — 등록한 규칙은 바꾸지 않고, 결과와 함께 fit별 값을 나란히 보고한다.
 - **분류**: 다른 방법과의 비교(설계 4-2단계), 진행 중. 우열 주장 없음. 베이스라인 결정은 사용자에게 남아 있다.
+
+### card_place_v1: 학습 3회로 맞추고 선행 논문의 형식으로 보고 — 2026-12-06 (사용자 결정; 세 번째 학습 전에 등록, [프로토콜 §15](../study1_state_first/card_place_v1/PROTOCOL.md))
+
+- 사용자 지적: "앞선다 / 가르지 못함"이라는 기준이 무엇이며 선행 논문이 결과를 어떻게 내는지 알고 하는 말이냐. 그 기준은 내가 실험 전에 정한 것(차이 ≥ .02, 95% 구간 하한 > 0)이고 문헌에서 온 것이 아니었다. 평균이 더 높은 결과(.589 대 .455)를 진 것처럼 들리게 보고한 것이 내 잘못이다.
+- 확인한 선행 논문의 보고 방식(HTML, 일부는 뒷부분 요약): "REaLTabFormer: Generating Realistic Relational and Tabular Data using Transformers" — 방법별 표, "값 ± 편차", 가장 좋은 값 강조, 검정 없음. "TabularARGN: A Flexible and Efficient Auto-Regressive Framework for Generating High-Fidelity Synthetic Data" — 학습·생성 5회의 평균과 최소·최대, 검정 없음. "Improve Fidelity and Utility of Synthetic Credit Card Transaction Time Series from Data-centric Perspective" — 시드 20개 평균, 편차·검정 없음.
+- 사용자 결정: "3회로 맞춰". §14.1의 연장 생성은 표가 완성되기 전에 멈췄고(둘째 Welch 읽기 없음), fit seed 20261110을 우리 모델(`BA`, `LfA`)과 REaLTabFormer에 더한다. 보고는 방법 × 지표 표, 학습 3회의 평균 ± 표준편차, 학습별 값 병기, 판정 말은 쓰지 않는다.
+- 등록 시점의 표(학습 2회, 같은 형식): `LfA` .589 ± .011, `BA` .528 ± .035, `R` .455 ± .142(표 4개), `N` .005, 실제 train .771.
+- 분류: 반복 수를 늘리는 것. 모델 변경 없음. 우열·새로움 주장 없음. 베이스라인 결정은 사용자에게 남아 있다.
