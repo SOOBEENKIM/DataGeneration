@@ -1,0 +1,55 @@
+{
+  "epoch_cap": 40,
+  "epochs_completed": 17.76866189045528,
+  "global_step": 9600,
+  "stopped_early": true,
+  "seconds": 16032.28801870346,
+  "parents_dropped": 0,
+  "parents_total": 19229,
+  "output_max_length": 978,
+  "best_metric": 1.1079291105270386,
+  "best_model_checkpoint": "C:/Users/user/DataGeneration/artifacts/study1/card_place_v1/rtf/fit/fit_20261109/ckpt_main\\checkpoint-9100",
+  "final_train_loss": 1.038,
+  "final_eval_loss": 1.107973575592041,
+  "best_eval_loss": 1.1079291105270386,
+  "experiment_id": "id000017965073263656189952",
+  "eval_split": {
+    "eval_windows": 1923,
+    "first5_labels_sha256": "b8a081ee80aefb0bd1b799609c53ddec6267c1fd2aeb4d3e323cab765da58e72"
+  },
+  "batch_size": 4,
+  "gradient_accumulation_steps": 8,
+  "model_dir": "C:\\Users\\user\\DataGeneration\\artifacts\\study1\\card_place_v1\\rtf\\fit\\fit_20261109\\model\\id000017965073263656189952",
+  "timing": {
+    "epoch_seconds": 1075.9823577404022,
+    "global_steps_one_epoch": 540,
+    "budget_seconds": 43200,
+    "max_epochs": 40,
+    "epoch_cap": 40,
+    "batch_size": 4,
+    "gradient_accumulation_steps": 8,
+    "memory_trial": [
+      {
+        "batch": 8,
+        "out_of_memory": false,
+        "peak_reserved_bytes": 8910798848,
+        "device_bytes": 8589410304,
+        "fits": false,
+        "seconds": 258.7
+      },
+      {
+        "batch": 4,
+        "out_of_memory": false,
+        "peak_reserved_bytes": 5574230016,
+        "device_bytes": 8589410304,
+        "fits": true,
+        "seconds": 237.3
+      }
+    ],
+    "output_max_length": 978,
+    "parents_dropped": 0,
+    "parents_total": 19229,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "note": "epoch_seconds includes model build / tokenization overhead and periodic eval / checkpoints"
+  }
+}
