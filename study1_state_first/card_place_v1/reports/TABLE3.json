@@ -1,0 +1,202 @@
+{
+ "real_train": {
+  "arm": "real_train",
+  "fit_seed": 0,
+  "generation_seed": 0,
+  "train_events": 1123517,
+  "train_fraud": 1303,
+  "old_auprc": 0.7243139772360718,
+  "old_auroc": 0.9906936917742033,
+  "old_episode_recall_top1": 0.9408284023668639,
+  "old_early_detection_top1": 0.9289940828402367,
+  "old_episodes": 169,
+  "old_alerts": 2690,
+  "old_caught_online": 0.9207459207459208,
+  "old_caught_card_present": 0.6551724137931034,
+  "v2_auprc": 0.7705366696045934,
+  "v2_auroc": 0.9953599955425,
+  "v2_episode_recall_top1": 0.9349112426035503,
+  "v2_early_detection_top1": 0.9349112426035503,
+  "v2_episodes": 169,
+  "v2_alerts": 2690,
+  "v2_caught_online": 0.9300699300699301,
+  "v2_caught_card_present": 0.7241379310344828,
+  "place_auprc": 0.7435412218104318,
+  "place_auroc": 0.991520005566063,
+  "card_auprc": 0.7492769864892067,
+  "card_auroc": 0.994053075037547,
+  "seconds": 201.8
+ },
+ "per_run": {
+  "BA:20261108": {
+   "v2_auprc": 0.5036062965846462,
+   "old_auprc": 0.5286046586348996,
+   "v2_caught_card_present": 0.4813218390804597,
+   "v2_caught_online": 0.8036130536130536,
+   "tables": 12.0,
+   "train_fraud": 414.9166666666667
+  },
+  "BA:20261109": {
+   "v2_auprc": 0.5530520930819968,
+   "old_auprc": 0.5466004992865637,
+   "v2_caught_card_present": 0.5028735632183908,
+   "v2_caught_online": 0.826923076923077,
+   "tables": 12.0,
+   "train_fraud": 509.0
+  },
+  "BA:20261110": {
+   "v2_auprc": 0.5157354725687536,
+   "old_auprc": 0.5314247981137686,
+   "v2_caught_card_present": 0.4324712643678161,
+   "v2_caught_online": 0.8117715617715618,
+   "tables": 12.0,
+   "train_fraud": 370.5
+  },
+  "LfA:20261108": {
+   "v2_auprc": 0.5815076399132394,
+   "old_auprc": 0.5263236830346645,
+   "v2_caught_card_present": 0.6206896551724138,
+   "v2_caught_online": 0.8298368298368298,
+   "tables": 12.0,
+   "train_fraud": 414.9166666666667
+  },
+  "LfA:20261109": {
+   "v2_auprc": 0.5967991529591794,
+   "old_auprc": 0.5479251562860787,
+   "v2_caught_card_present": 0.610632183908046,
+   "v2_caught_online": 0.8277000777000777,
+   "tables": 12.0,
+   "train_fraud": 509.0
+  },
+  "LfA:20261110": {
+   "v2_auprc": 0.575204381516113,
+   "old_auprc": 0.5264766856912753,
+   "v2_caught_card_present": 0.6077586206896551,
+   "v2_caught_online": 0.8389665889665889,
+   "tables": 12.0,
+   "train_fraud": 370.5
+  },
+  "N:20261108": {
+   "v2_auprc": 0.005295125110889441,
+   "old_auprc": 0.0034077336401545084,
+   "v2_caught_card_present": 0.012931034482758607,
+   "v2_caught_online": 0.0524475524475524,
+   "tables": 12.0,
+   "train_fraud": 144.33333333333334
+  },
+  "N:20261109": {
+   "v2_auprc": 0.004721930132594208,
+   "old_auprc": 0.0035997666117833587,
+   "v2_caught_card_present": 0.0186781609195402,
+   "v2_caught_online": 0.05303030303030298,
+   "tables": 12.0,
+   "train_fraud": 113.75
+  },
+  "R:20261108": {
+   "v2_auprc": 0.5551682983064345,
+   "old_auprc": 0.49125011782263994,
+   "v2_caught_card_present": 0.4482758620689654,
+   "v2_caught_online": 0.8776223776223775,
+   "tables": 2.0,
+   "train_fraud": 362.0
+  },
+  "R:20261109": {
+   "v2_auprc": 0.35450537567895934,
+   "old_auprc": 0.26236250172813047,
+   "v2_caught_card_present": 0.24137931034482757,
+   "v2_caught_online": 0.6608391608391608,
+   "tables": 2.0,
+   "train_fraud": 74.0
+  },
+  "R:20261110": {
+   "v2_auprc": 0.5948984740966301,
+   "old_auprc": 0.5109744511216926,
+   "v2_caught_card_present": 0.37068965517241376,
+   "v2_caught_online": 0.8881118881118881,
+   "tables": 2.0,
+   "train_fraud": 402.5
+  }
+ },
+ "table": {
+  "LfA": {
+   "runs": 3,
+   "tables": 36,
+   "v2_auprc": {
+    "mean": 0.5845037247961773,
+    "std": 0.011104770681508733
+   },
+   "old_auprc": {
+    "mean": 0.5335751750040062,
+    "std": 0.012427683796673762
+   },
+   "v2_caught_card_present": {
+    "mean": 0.6130268199233716,
+    "std": 0.006789964980248027
+   },
+   "v2_caught_online": {
+    "mean": 0.8321678321678322,
+    "std": 0.0059840411036322155
+   }
+  },
+  "BA": {
+   "runs": 3,
+   "tables": 36,
+   "v2_auprc": {
+    "mean": 0.5241312874117989,
+    "std": 0.025769923903135143
+   },
+   "old_auprc": {
+    "mean": 0.5355433186784108,
+    "std": 0.00967906136570362
+   },
+   "v2_caught_card_present": {
+    "mean": 0.47222222222222227,
+    "std": 0.03607247137480949
+   },
+   "v2_caught_online": {
+    "mean": 0.8141025641025642,
+    "std": 0.011828544947659971
+   }
+  },
+  "R": {
+   "runs": 3,
+   "tables": 6,
+   "v2_auprc": {
+    "mean": 0.5015240493606746,
+    "std": 0.12886228899654073
+   },
+   "old_auprc": {
+    "mean": 0.4215290235574877,
+    "std": 0.13819460403526782
+   },
+   "v2_caught_card_present": {
+    "mean": 0.3534482758620689,
+    "std": 0.10452030735329428
+   },
+   "v2_caught_online": {
+    "mean": 0.8088578088578089,
+    "std": 0.12829515804787292
+   }
+  },
+  "N": {
+   "runs": 2,
+   "tables": 24,
+   "v2_auprc": {
+    "mean": 0.005008527621741825,
+    "std": 0.00040531005609463516
+   },
+   "old_auprc": {
+    "mean": 0.0035037501259689336,
+    "std": 0.0001357878164501639
+   },
+   "v2_caught_card_present": {
+    "mean": 0.015804597701149403,
+    "std": 0.004063832075784745
+   },
+   "v2_caught_online": {
+    "mean": 0.05273892773892769,
+    "std": 0.00041206688880335014
+   }
+  }
+ }
+}
