@@ -120,7 +120,7 @@ def cmd_fit(a):
 def cmd_generate(a):
     R = bind(); R.mkdirs(); seed = a.seed; assert seed in FITS; m, rep = R.load_fit(seed, "cuda")
     parent = pd.read_parquet(R.PREP / "development_parent.parquet"); wmap = pd.read_parquet(R.PREP / "development_window_map.parquet"); want = wmap.set_index("window_id")["window_rows"]
-    ref = pd.read_parquet(SRC / "train.parquet").head(5); cols = ["entity_id", "event_index", "gap", "receiver_or_mark", "amount_or_numeric_value", "category", "use_chip", R.LABEL, "card", "place"]       # column order of the other arms' tables; res_log = []
+    ref = pd.read_parquet(SRC / "train.parquet").head(5); cols = ["entity_id", "event_index", "gap", "receiver_or_mark", "amount_or_numeric_value", "category", "use_chip", R.LABEL, "card", "place"]; res_log = []       # column order of the other arms' tables
     for gs in (a.gens or GENS[seed]):
         dest = OUT / "stack/gen" / f"R_{seed}" / f"generated_validation_{gs}.parquet"       # where the evaluation looks for arm R
         if dest.exists():
@@ -139,8 +139,7 @@ def cmd_generate(a):
         y = res[R.LABEL].eq("1"); info = dict(arm="R", fit_seed=seed, generation_seed=gs, events=int(len(res)), customers=int(res.entity_id.nunique()), frauds=int(y.sum()), fraud_customers=int(res.entity_id[y].nunique()),
                                              windows=int(len(wmap)), windows_row_count_mismatch=mism, conditioned_on_real_window_lengths=True, mode="package_sample_window_independent", seconds=round(secs, 1))
         res_log.append(info); print("GENERATED R", seed, gs, json.dumps(info), flush=True)
-    if res_log:
-        REPORTS.mkdir(parents=True, exist_ok=True); p = REPORTS / f"GENERATE_{seed}.json"; old = json.loads(p.read_text()) if p.exists() else []; p.write_text(json.dumps(old + res_log, indent=1))
+        REPORTS.mkdir(parents=True, exist_ok=True); p = REPORTS / f"GENERATE_{seed}.json"; old = json.loads(p.read_text()) if p.exists() else []; p.write_text(json.dumps(old + [info], indent=1))       # written per table (2026-12-06: the list was never created and the run stopped after the first table of each fit)
 
 
 if __name__ == "__main__":
