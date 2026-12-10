@@ -1,0 +1,74 @@
+[
+ {
+  "arm": "RLf",
+  "fit_seed": 20261110,
+  "generation_seed": 20261120,
+  "events": 268996,
+  "customers": 240,
+  "frauds": 659,
+  "fraud_customers": 60,
+  "windows": 4602,
+  "windows_row_count_mismatch": 0,
+  "conditioned_on_real_window_lengths": true,
+  "mode": "rounds_over_window_index_with_memory_carry_over",
+  "parts": [
+   "fraud",
+   "card"
+  ],
+  "top_k_in_processor": true,
+  "generate_calls": 70,
+  "gen_batch": 128,
+  "interventions": {
+   "card_rows_normal": 275269,
+   "card_rows_fraud": 719,
+   "card_rows_fraud_first": 61,
+   "place_rows_online": 45580,
+   "place_rows_fraud": 77,
+   "place_rows_fraud_previous": 40,
+   "card_steps": 4176,
+   "place_steps": 4176
+  },
+  "fraud_customers_on_one_card": 1.0,
+  "cards_per_customer": 2.654166666666667,
+  "fraud_place_mass_without_token": 0.0,
+  "params_sha256": "e89ca188bd4420064ee7447bb9c493b216b60bb2baec4747e01d51deadc2df91",
+  "seconds": 8574.6,
+  "smoke": false
+ },
+ {
+  "arm": "RLf",
+  "fit_seed": 20261110,
+  "generation_seed": 20261121,
+  "events": 268996,
+  "customers": 240,
+  "frauds": 383,
+  "fraud_customers": 41,
+  "windows": 4602,
+  "windows_row_count_mismatch": 0,
+  "conditioned_on_real_window_lengths": true,
+  "mode": "rounds_over_window_index_with_memory_carry_over",
+  "parts": [
+   "fraud",
+   "card"
+  ],
+  "top_k_in_processor": true,
+  "generate_calls": 70,
+  "gen_batch": 128,
+  "interventions": {
+   "card_rows_normal": 275604,
+   "card_rows_fraud": 384,
+   "card_rows_fraud_first": 41,
+   "place_rows_online": 44724,
+   "place_rows_fraud": 38,
+   "place_rows_fraud_previous": 15,
+   "card_steps": 4176,
+   "place_steps": 4176
+  },
+  "fraud_customers_on_one_card": 1.0,
+  "cards_per_customer": 2.529166666666667,
+  "fraud_place_mass_without_token": 0.0,
+  "params_sha256": "e89ca188bd4420064ee7447bb9c493b216b60bb2baec4747e01d51deadc2df91",
+  "seconds": 15753.5,
+  "smoke": false
+ }
+]
