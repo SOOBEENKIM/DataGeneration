@@ -1,0 +1,134 @@
+[
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261100,
+  "events": 288617,
+  "frauds": 388,
+  "decode": {
+   "first": 10424,
+   "ref": 262700
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261101,
+  "events": 268604,
+  "frauds": 370,
+  "decode": {
+   "first": 10250,
+   "ref": 243970
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261102,
+  "events": 274534,
+  "frauds": 532,
+  "decode": {
+   "first": 10289,
+   "ref": 249567
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261103,
+  "events": 262810,
+  "frauds": 329,
+  "decode": {
+   "first": 10194,
+   "ref": 238398
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261200,
+  "events": 265407,
+  "frauds": 393,
+  "decode": {
+   "first": 10166,
+   "ref": 241228
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261201,
+  "events": 286812,
+  "frauds": 474,
+  "decode": {
+   "first": 10383,
+   "ref": 260749
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261202,
+  "events": 274820,
+  "frauds": 467,
+  "decode": {
+   "first": 10289,
+   "ref": 249633
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261203,
+  "events": 281858,
+  "frauds": 414,
+  "decode": {
+   "first": 10239,
+   "ref": 256708
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261204,
+  "events": 280788,
+  "frauds": 464,
+  "decode": {
+   "first": 10258,
+   "ref": 255411
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261205,
+  "events": 282319,
+  "frauds": 503,
+  "decode": {
+   "first": 10462,
+   "ref": 257431
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261206,
+  "events": 284817,
+  "frauds": 373,
+  "decode": {
+   "first": 10440,
+   "ref": 259680
+  }
+ },
+ {
+  "arm": "LgA",
+  "fit_seed": 20261108,
+  "generation_seed": 20261207,
+  "events": 265276,
+  "frauds": 272,
+  "decode": {
+   "first": 10140,
+   "ref": 241318
+  }
+ }
+]
