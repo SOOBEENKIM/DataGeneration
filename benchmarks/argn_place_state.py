@@ -210,7 +210,12 @@ def place_module(stats, params, parts=PARTS, home_codes=None):
                     pr = nu.unsqueeze(1) * pn + (1 - nu).unsqueeze(1) * p_used; ok = ~fraud & (can_new | any_used); new[ok] = pr[ok]; counter["card_rows_normal"] += int(ok.sum())
                 if do["fraud"] and fraud.any():
                     fc = st[:, 2]; has = fraud & fc.ge(0); oh = torch.zeros_like(new); oh[ar, fc.clamp(min=0)] = 1.0; new[has] = oh[has]
-                    first = fraud & fc.lt(0) & any_used; new[first] = p_used[first]; counter["card_rows_fraud"] += int(fraud.sum())
+                    first = fraud & fc.lt(0) & any_used; fa = params.get("fraud_card_alpha")      # 2026-12-12 (PROTOCOL section 18): a separate exponent for the first fraud card; absent = the card exponent, as before
+                    if fa is None:
+                        p_first = p_used
+                    else:
+                        cf = torch.where(used, cc.clamp(min=1.0) ** float(fa), torch.zeros_like(cc)); p_first = cf / cf.sum(1, keepdim=True).clamp(min=1e-300)
+                    new[first] = p_first[first]; counter["card_rows_fraud"] += int(fraud.sum())
             elif sub == place_key and (do["place"] or do["fraud"]) and self.pl_u is not None:
                 online = self.pl_u.eq(on_u); oh_on = torch.zeros_like(new); oh_on[:, on_p] = 1.0; new[online] = oh_on[online]; counter["place_rows_online"] += int(online.sum())
                 pres = ~online; nb_ = back.clone(); nb_[:, on_p] = 0.0; nb_ = nb_ / nb_.sum(1, keepdim=True).clamp(min=1e-300); new[pres] = nb_[pres]              # a card-present row is never ONLINE

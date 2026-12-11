@@ -321,3 +321,13 @@ C2 등록([c2_other_families/PROTOCOL.md](../c2_other_families/PROTOCOL.md))의 
   - `RLg`도 `R`과 생성 절차가 다르다(§16). 학습 3회, REaLTabFormer는 학습당 표 2개, 자료 한 벌, 탐지기 하나.
 - **분류**: 채택한 부품 안의 값 하나를 바꾸는 후보. 새로움·우열 주장 없음.
 - 실행: `scripts/card_place_fraud_card.py fit` → `card_place_stack.py generate --arms Lg --registered` → `card_place_eval.py decode / evaluate`(tag `fcard`) → `card_place_rtf_part.py export / generate --arm RLg` → `evaluate`(tag `rtffcard`).
+
+### 18.1 맞춘 값과 생성 전 점검 (2026-12-12; 탐지 수치 없음, 채점하지 않음)
+
+- **맞춘 값(`reports/FIT_FRAUD_CARD.json`)**: α_F = **−.25** (train 사기 고객 116명 가운데 첫 사기 전에 카드를 2장 이상 쓴 101명; 나머지 15명은 그 전에 쓴 카드가 1장, 새 카드에서 난 첫 사기는 0명). 부트스트랩 95% 구간 [−.65, .25] — 균등(0)을 포함하고 지금 값(.7)은 포함하지 않는다. 평균 로그우도: α_F −1.235, 균등 −1.241, .7 −1.317.
+  - 홀수 고객에서 잰 값(짝수 54명에서 맞춤 → 홀수 47명): 짝수에서 맞춘 지수(−.45) −1.286, 균등 −1.263, .7 −1.288. 떼어 놓은 고객에서는 균등이 가장 높다 — 맞춘 값이 균등보다 낫다는 근거는 없다. 등록한 규칙대로 −.25를 쓴다.
+- **구현**: `benchmarks/argn_place_state.py`(값이 주어진 팔에서만 첫 사기 카드에 α_F를 쓴다; 없으면 앞과 같음), `benchmarks/rtf_card_state.py`(같음), 팔 `Lg`(`card_place_stack.py`), `LgA`(`card_place_eval.py`), `RLg`(`card_place_rtf_part.py --arm RLg`). 앞의 팔(`Lf`, `RLf`)의 생성 결과는 바뀌지 않는다(값이 없으면 같은 식).
+- **처리기 점검(REaLTabFormer 쪽, 지어낸 행; 카드별 지난 행 수 100 / 10 / 1)**: 첫 사기 행의 카드 확률 — α_F 없이 .807 / .161 / .032(= n^.7), α_F = −.25로 .168 / .299 / .532(= n^−.25). 정상 행은 두 경우가 같다.
+- **시험 생성, TabularARGN 쪽(`Lg`, fit 20261108, 등록 밖 seed 20261012; 채점하지 않음)**: 282,072행, 사기 476행·28명, 사기가 카드 한 장인 고객 1.000, 고객당 카드 2.67장, 온라인 행의 장소 어긋남 0. 첫 사기 카드가 가장 많이 쓴 카드인 비율 .368(19명; 같은 고객에 n^−.25면 .327, n^.7이면 .483), 지난 몫 .334(.349 / .414). 로그의 Traceback 0, 가중치 불러오기 실패 0.
+- **시험 생성, REaLTabFormer 쪽(`RLg`, fit 20261108, seed 20261012, 고객 12명; `artifacts/.../rtf/smoke_part/RLg_20261108/`, 채점하지 않음)**: 16,059행, 창 행 수 불일치 0 / 274, 고객당 카드 2.58장, 사기 1행(첫 사기 카드 규칙이 1번 쓰임). 로그에 `fraud_card_alpha -0.25`가 찍힌다. Traceback 0.
+- 본 생성 순서: `Lg` 36표 → 금액 단계 → 채점(tag `fcard`) → 구조 통계 → `RLg` 6표 → 채점(tag `rtffcard`) → 구조 통계.

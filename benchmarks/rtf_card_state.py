@@ -66,7 +66,7 @@ class FraudCardProcessor(LogitsProcessor):
         self.g, self.c, self.top_k = geom, cg, top_k; dev = counts0.device; self.do_fraud, self.do_card = "fraud" in parts, "card" in parts
         self.counts0, self.fc0, self.fp0, self.n0 = counts0, fraud_card0, fraud_place0, rows0
         self.nu = torch.tensor(params["nu"], dtype=torch.float64, device=dev); self.edges = torch.tensor(params["pos_edges"], dtype=torch.float64, device=dev)
-        self.alpha = float(params["card_alpha"]); self.r = float(params["r_same"]); self.fp = fraud_places.to(dev)
+        self.alpha = float(params["card_alpha"]); self.alpha_f = float(params.get("fraud_card_alpha", params["card_alpha"])); self.r = float(params["r_same"]); self.fp = fraud_places.to(dev)
         self.card_ids, self.place_ids = cg.card_ids.to(dev), cg.place_ids.to(dev); self.card_compact, self.place_compact = cg.card_compact.to(dev), cg.place_compact.to(dev)
         self.counter = dict(card_rows_normal=0, card_rows_fraud=0, card_rows_fraud_first=0, place_rows_online=0, place_rows_fraud=0, place_rows_fraud_previous=0, card_steps=0, place_steps=0)
 
@@ -107,7 +107,8 @@ class FraudCardProcessor(LogitsProcessor):
             pr = nu.unsqueeze(1) * pn + (1 - nu).unsqueeze(1) * p_used; ok = ~fraud & (can_new | any_used); new[ok] = pr[ok]; replaced |= ok; self.counter["card_rows_normal"] += int(ok.sum())
         if self.do_fraud and fraud.any():
             has = fraud & fc.ge(0); oh = torch.zeros_like(new); oh[ar, fc.clamp(min=0)] = 1.0; new[has] = oh[has]
-            first = fraud & fc.lt(0) & any_used; new[first] = p_used[first]; replaced |= has | first
+            cf = torch.where(used, counts.clamp(min=1.0) ** self.alpha_f, torch.zeros_like(counts)); p_first = cf / cf.sum(1, keepdim=True).clamp(min=1e-300)      # 2026-12-12 (section 18): the first fraud card has its own exponent (default = alpha)
+            first = fraud & fc.lt(0) & any_used; new[first] = p_first[first]; replaced |= has | first
             self.counter["card_rows_fraud"] += int(fraud.sum()); self.counter["card_rows_fraud_first"] += int((fraud & fc.lt(0)).sum())
         self.counter["card_steps"] += 1; out = torch.full_like(scores, -math.inf); out[:, self.card_ids] = new.clamp(min=1e-12).log().to(scores.dtype)
         return torch.where(replaced.unsqueeze(1), out, native)
