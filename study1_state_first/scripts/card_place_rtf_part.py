@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts")); sys.path.insert(0, str(Path(__file__).resolve().parent))
 OUT = ROOT / "artifacts/study1/card_place_v1"; REPORTS = ROOT / "study1_state_first/card_place_v1/reports/rtf"
 PARAMS = OUT / "stack/place_state.json"; BY_VALUE = OUT / "stack/place_state_by_value.json"; STATS = OUT / "runs/native_20261108/workspace/ModelStore/tgt-stats/stats.json"
-ARM = "RLf"; PARTS = ("fraud", "card")
+ARM = "RLf"; PARTS = ("fraud", "card"); FRAUD_CARD = OUT / "stack/fraud_card.json"      # section 18: arm RLg = RLf with the first fraud card drawn by usage ** alpha_F
 
 
 def cmd_export(a):
@@ -40,8 +40,12 @@ def cmd_generate(a):
     import card_place_rtf as CR
     from benchmarks.rtf_ibm_module import Geometry
     from benchmarks.rtf_card_state import CardGeometry, FraudCardProcessor, empty_state, update_state
-    R = CR.bind(); R.mkdirs(); seed = a.seed; assert seed in CR.FITS; device = "cuda"; m, rep = R.load_fit(seed, device); geom = Geometry(m); cg = CardGeometry(geom)
-    params = json.loads(BY_VALUE.read_text()); fplaces, lost = cg.fraud_places(params["fraud_place_by_value"]); print("geometry", dict(S=geom.S, cards=cg.card_values, places=cg.P, fraud_place_mass_without_token=lost), flush=True)
+    global ARM
+    ARM = a.arm; R = CR.bind(); R.mkdirs(); seed = a.seed; assert seed in CR.FITS; device = "cuda"; m, rep = R.load_fit(seed, device); geom = Geometry(m); cg = CardGeometry(geom)
+    params = json.loads(BY_VALUE.read_text())
+    if ARM == "RLg":
+        params["fraud_card_alpha"] = float(json.loads(FRAUD_CARD.read_text())["fraud_card_alpha"])
+    print("arm", ARM, "card_alpha", params["card_alpha"], "fraud_card_alpha", params.get("fraud_card_alpha", "as card_alpha"), flush=True); fplaces, lost = cg.fraud_places(params["fraud_place_by_value"]); print("geometry", dict(S=geom.S, cards=cg.card_values, places=cg.P, fraud_place_mass_without_token=lost), flush=True)
     parent = pd.read_parquet(R.PREP / "development_parent.parquet"); wmap = pd.read_parquet(R.PREP / "development_window_map.parquet")
     if a.customers:
         keep = sorted(wmap.entity_id.unique())[:a.customers]; wmap = wmap[wmap.entity_id.isin(keep)]; parent = parent[parent.window_id.isin(wmap.window_id)]
@@ -82,7 +86,7 @@ def cmd_generate(a):
         info = dict(arm=ARM, fit_seed=seed, generation_seed=gs, events=int(len(res)), customers=int(res.entity_id.nunique()), frauds=int(y.sum()), fraud_customers=int(fr.entity_id.nunique()), windows=int(len(wmap)), windows_row_count_mismatch=mism,
                     conditioned_on_real_window_lengths=True, mode="rounds_over_window_index_with_memory_carry_over", parts=list(PARTS), top_k_in_processor=True, generate_calls=calls, gen_batch=a.gen_batch, interventions=counter,
                     fraud_customers_on_one_card=None if one is None else float(one), cards_per_customer=float(res.groupby("entity_id").card.nunique().mean()), fraud_place_mass_without_token=lost,
-                    params_sha256=hashlib.sha256(BY_VALUE.read_bytes()).hexdigest(), seconds=round(secs, 1), smoke=bool(a.smoke))
+                    params_sha256=hashlib.sha256(BY_VALUE.read_bytes()).hexdigest(), fraud_card_alpha=params.get("fraud_card_alpha"), seconds=round(secs, 1), smoke=bool(a.smoke))
         print("GENERATED", ARM, seed, gs, json.dumps(info), flush=True)
         if not a.smoke:
             REPORTS.mkdir(parents=True, exist_ok=True); p = REPORTS / f"GENERATE_{ARM}_{seed}.json"; old = json.loads(p.read_text()) if p.exists() else []; p.write_text(json.dumps(old + [info], indent=1))
@@ -92,5 +96,5 @@ def cmd_generate(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["export", "generate"]); ap.add_argument("--seed", type=int, default=20261108); ap.add_argument("--gens", nargs="*", type=int)
-    ap.add_argument("--gen-batch", type=int, default=128); ap.add_argument("--customers", type=int, default=0); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--gen-batch", type=int, default=128); ap.add_argument("--customers", type=int, default=0); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--arm", choices=["RLf", "RLg"], default="RLf"); a = ap.parse_args()
     {"export": cmd_export, "generate": cmd_generate}[a.command](a)

@@ -80,7 +80,8 @@ def generate_one(L, arm, fs, gs, dest, extra=None):
 
 REGISTERED = {fs: [20261100 + 10 * i + j for j in range(4)] + [20261200 + 100 * i + j for j in range(8)] for i, fs in enumerate(FITS)}   # the 12 seeds per fit of the registered development evaluation
 PLACE_PARAMS = OUT / "stack/place_state.json"
-ARM_PARTS = {"L": ("place", "merchant", "fraud", "card"), "Lp": ("place", "merchant"), "Lf": ("fraud", "card")}   # B = none
+ARM_PARTS = {"L": ("place", "merchant", "fraud", "card"), "Lp": ("place", "merchant"), "Lf": ("fraud", "card"), "Lg": ("fraud", "card")}
+FRAUD_CARD = OUT / "stack/fraud_card.json"      # section 18: arm Lg = Lf with the first fraud card drawn by usage ** alpha_F (fitted on train, card_place_fraud_card.py)   # B = none
 
 
 def cmd_fit_place(a):
@@ -102,7 +103,10 @@ def place_extra(arm):
     import json
     from benchmarks.argn_place_state import place_module
     import pandas as pd
-    params = json.loads(PLACE_PARAMS.read_text()); ctx = pd.read_parquet(Layout().prep / "validation_context.parquet")       # static customer variables (the home state), as every generation uses them
+    params = json.loads(PLACE_PARAMS.read_text())
+    if arm == "Lg":
+        params["fraud_card_alpha"] = float(json.loads(FRAUD_CARD.read_text())["fraud_card_alpha"])
+    ctx = pd.read_parquet(Layout().prep / "validation_context.parquet")       # static customer variables (the home state), as every generation uses them
 
     def enter(st, stats):
         pc = stats["columns"]["place"]["codes"]; home = [int(pc.get(h, -1)) for h in ctx.home_state.astype(str)]

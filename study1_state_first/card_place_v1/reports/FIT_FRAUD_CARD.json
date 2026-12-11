@@ -1,0 +1,37 @@
+{
+ "section": "PROTOCOL 18",
+ "customers": {
+  "fraud_customers": 116,
+  "no_row_before": 0,
+  "new_card": 0,
+  "one_card_before": 15
+ },
+ "customers_used": 101,
+ "fraud_card_is_the_most_used_card": 0.26732673267326734,
+ "alpha_F": -0.25,
+ "grid": [
+  -2.0,
+  2.0,
+  0.05
+ ],
+ "mean_log_likelihood": {
+  "alpha_F": -1.234745637145472,
+  "current_exponent_0_7": -1.3170202160791378,
+  "uniform": -1.2405640487123122
+ },
+ "held_out": {
+  "fit_customers": 54,
+  "scored_customers": 47,
+  "exponent_fitted_on_even": -0.45,
+  "fitted": -1.285659454655687,
+  "current_exponent_0_7": -1.2878304685829496,
+  "uniform": -1.263041643352527
+ },
+ "bootstrap_95": [
+  -0.65,
+  0.25
+ ],
+ "bootstrap_draws": 2000,
+ "development_or_test_rows_read": 0,
+ "value_sha256": "afa3aac1b3abcad383c6c384c214ba4308924be2db8dfe53a61d8a5144040ef2"
+}
