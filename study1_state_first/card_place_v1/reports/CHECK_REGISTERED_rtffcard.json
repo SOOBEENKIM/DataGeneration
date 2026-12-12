@@ -1,0 +1,165 @@
+{
+ "reading": {
+  "RLg": {
+   "persistence": {
+    "real": 0.7828938045151523,
+    "band": [
+     0.7390373059724168,
+     0.8267503030578879
+    ],
+    "generated": 0.7497863004305155,
+    "inside": true
+   },
+   "first_visit_concentration": {
+    "real": 0.21950539337491223,
+    "band": [
+     0.17717150767017517,
+     0.2618392790796493
+    ],
+    "generated": 0.0888172034612257,
+    "inside": false
+   },
+   "fraud_place_break": {
+    "real": 0.5038506149165263,
+    "band": [
+     0.2651411412135743,
+     0.7425600886194783
+    ],
+    "generated": 0.6016681307136943,
+    "inside": true
+   },
+   "fraud_on_one_card_only": {
+    "real": 0.9568965517241379,
+    "band": [
+     0.8348233705581842,
+     1.0789697328900916
+    ],
+    "generated": 1.0,
+    "inside": true
+   },
+   "rows_in_the_fraud_span_on_other_cards": {
+    "real": 0.4114930733709595,
+    "band": [
+     0.17526079260398347,
+     0.6477253541379355
+    ],
+    "generated": 0.38588618184971496,
+    "inside": true
+   }
+  }
+ },
+ "arms": {
+  "RLg": {
+   "tables": 6,
+   "mean": {
+    "events": 268996.0,
+    "customers": 240.0,
+    "fraud_rows": 300.1666666666667,
+    "card_present_fraud_rows": 35.0,
+    "online_rows_with_a_state": 0.0,
+    "card_present_rows_marked_online": 0.0,
+    "normal_away_share": 0.07672933011654387,
+    "next_away_given_away": 0.7684594311220073,
+    "next_away_given_home": 0.01867313069149177,
+    "persistence": 0.7497863004305155,
+    "first_visit_rate_away": 0.1536269669561983,
+    "first_visit_rate_home": 0.06480976349497262,
+    "first_visit_concentration": 0.0888172034612257,
+    "same_place_as_previous_normal_first_visit": 0.883002224756389,
+    "same_place_as_previous_normal_repeat": 0.9643448582563509,
+    "same_place_as_previous_fraud": 0.28133409404269477,
+    "fraud_away_share": 0.9874999999999999,
+    "fraud_place_break": 0.6016681307136943,
+    "cards_per_customer_mean": 2.5722222222222224,
+    "top_card_share_mean": 0.6025074243579982,
+    "next_row_same_card": 0.4074282960376601,
+    "fraud_customers": 32.0,
+    "fraud_on_one_card_only": 1.0,
+    "share_of_fraud_rows_on_the_main_fraud_card": 1.0,
+    "rows_in_the_fraud_span_on_other_cards": 0.38588618184971496
+   },
+   "min": {
+    "events": 268996.0,
+    "customers": 240.0,
+    "fraud_rows": 94.0,
+    "card_present_fraud_rows": 14.0,
+    "online_rows_with_a_state": 0.0,
+    "card_present_rows_marked_online": 0.0,
+    "normal_away_share": 0.061740275066951116,
+    "next_away_given_away": 0.7220136895561934,
+    "next_away_given_home": 0.016956057069736456,
+    "persistence": 0.7037167837576531,
+    "first_visit_rate_away": 0.14277475168215314,
+    "first_visit_rate_home": 0.0636433417402871,
+    "first_visit_concentration": 0.07886693902506459,
+    "same_place_as_previous_normal_first_visit": 0.8722569572146622,
+    "same_place_as_previous_normal_repeat": 0.9604714370428938,
+    "same_place_as_previous_fraud": 0.18421052631578946,
+    "fraud_away_share": 0.9583333333333334,
+    "fraud_place_break": 0.384423076923077,
+    "cards_per_customer_mean": 2.3666666666666667,
+    "top_card_share_mean": 0.5827560092444408,
+    "next_row_same_card": 0.3913721716818288,
+    "fraud_customers": 19.0,
+    "fraud_on_one_card_only": 1.0,
+    "share_of_fraud_rows_on_the_main_fraud_card": 1.0,
+    "rows_in_the_fraud_span_on_other_cards": 0.017035775127768313
+   },
+   "max": {
+    "events": 268996.0,
+    "customers": 240.0,
+    "fraud_rows": 658.0,
+    "card_present_fraud_rows": 72.0,
+    "online_rows_with_a_state": 0.0,
+    "card_present_rows_marked_online": 0.0,
+    "normal_away_share": 0.09904011566194502,
+    "next_away_given_away": 0.8159201649175413,
+    "next_away_given_home": 0.02036095577020844,
+    "persistence": 0.795881235625536,
+    "first_visit_rate_away": 0.17144537568004706,
+    "first_visit_rate_home": 0.06645886109686819,
+    "first_visit_concentration": 0.1070647034274008,
+    "same_place_as_previous_normal_first_visit": 0.8947807665147333,
+    "same_place_as_previous_normal_repeat": 0.9671528479179731,
+    "same_place_as_previous_fraud": 0.5,
+    "fraud_away_share": 1.0,
+    "fraud_place_break": 0.7035105708387862,
+    "cards_per_customer_mean": 2.654166666666667,
+    "top_card_share_mean": 0.646467624155452,
+    "next_row_same_card": 0.4251490001967175,
+    "fraud_customers": 60.0,
+    "fraud_on_one_card_only": 1.0,
+    "share_of_fraud_rows_on_the_main_fraud_card": 1.0,
+    "rows_in_the_fraud_span_on_other_cards": 0.6765714285714286
+   },
+   "card_present_fraud_rows_in_total": 210
+  }
+ },
+ "real_train": {
+  "events": 1123517,
+  "customers": 1000,
+  "fraud_rows": 1303,
+  "card_present_fraud_rows": 202,
+  "online_rows_with_a_state": 0.0,
+  "card_present_rows_marked_online": 0.0,
+  "normal_away_share": 0.09963840412859841,
+  "next_away_given_away": 0.8045594340292932,
+  "next_away_given_home": 0.021665629514140843,
+  "persistence": 0.7828938045151523,
+  "first_visit_rate_away": 0.2749949300344758,
+  "first_visit_rate_home": 0.055489536659563556,
+  "first_visit_concentration": 0.21950539337491223,
+  "same_place_as_previous_normal_first_visit": 0.8503852683818728,
+  "same_place_as_previous_normal_repeat": 0.9626295842463226,
+  "same_place_as_previous_fraud": 0.3465346534653465,
+  "fraud_away_share": 0.8564356435643564,
+  "fraud_place_break": 0.5038506149165263,
+  "cards_per_customer_mean": 2.572,
+  "top_card_share_mean": 0.6104910367273833,
+  "next_row_same_card": 0.4499966769002592,
+  "fraud_customers": 116,
+  "fraud_on_one_card_only": 0.9568965517241379,
+  "share_of_fraud_rows_on_the_main_fraud_card": 0.9868873499758058,
+  "rows_in_the_fraud_span_on_other_cards": 0.4114930733709595
+ }
+}
