@@ -17,7 +17,7 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 import card_place_eval as ce  # noqa: E402  (feats_v2 only; _init, which reads the development table, is never called)
 
 REPORTS = ce.REPORTS; ARMS = ["BA", "LfA", "R", "RLf"]; FITS = [20261108, 20261109, 20261110]; FEATS = ce.PLACE_F + ce.CARD_F
-SETS = ["old", "place", "card", "v2"]
+SETS = ["old", "place", "card", "v2"]; TAG = ""          # 2026-12-13 (PROTOCOL section 18): --arms / --tag re-measure A, B, D on other arms into separately named files
 
 
 def seeds(i):
@@ -99,17 +99,25 @@ def measure_d():
     for arm in ARMS:
         per = [dict(fit_seed=fs, generation_seed=gs, **first_card(pd.read_parquet(ce.table_path(arm, fs, gs)))) for i, fs in enumerate(FITS) for gs in seeds(i)]
         keys = [k for k in per[0] if k not in ("fit_seed", "generation_seed")]; out[arm] = dict(tables=len(per), mean={k: float(np.mean([q[k] for q in per if k in q])) for k in keys}, per_table=per); print(arm, flush=True)
-    (REPORTS / "DIAG_RTF_PART_FIRSTCARD.json").write_text(json.dumps(dict(section="PROTOCOL 17.1 (added after A-C were seen; table statistics only)", D_first_fraud_card=out), indent=1), encoding="utf-8")
+    (REPORTS / f"DIAG_RTF_PART_FIRSTCARD{TAG}.json").write_text(json.dumps(dict(section="PROTOCOL 17.1 (added after A-C were seen; table statistics only)", D_first_fraud_card=out), indent=1), encoding="utf-8")
     for k, v in out.items():
         print(k, json.dumps({a: round(b, 3) for a, b in (v if k == "real_train" else v["mean"]).items()}))
 
 
 def main():
+    global ARMS, TAG
+    if "--arms" in sys.argv:
+        i = sys.argv.index("--arms"); j = i + 1
+        while j < len(sys.argv) and not sys.argv[j].startswith("--"):
+            j += 1
+        ARMS = sys.argv[i + 1:j]
+    if "--tag" in sys.argv:
+        TAG = "_" + sys.argv[sys.argv.index("--tag") + 1]
     if len(sys.argv) > 1 and sys.argv[1] == "first_card":
         return measure_d()
     t = scores(); res = dict(section="PROTOCOL 17 (diagnostic; no detector run, the development table is not read)", A_auprc_by_feature_group=measure_a(t), C_fraud_rows_and_auprc=measure_c(t))
     res["B_feature_separation"] = measure_b()
-    (REPORTS / "DIAG_RTF_PART.json").write_text(json.dumps(res, indent=1), encoding="utf-8"); print("written", REPORTS / "DIAG_RTF_PART.json")
+    (REPORTS / f"DIAG_RTF_PART{TAG}.json").write_text(json.dumps(res, indent=1), encoding="utf-8"); print("written", REPORTS / f"DIAG_RTF_PART{TAG}.json")
 
 
 if __name__ == "__main__":
