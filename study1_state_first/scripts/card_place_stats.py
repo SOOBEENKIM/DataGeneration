@@ -32,8 +32,8 @@ def main():
         for m in ("v2_auprc", "v2_caught_card_present"):
             fa = d[d.arm.eq(a)].groupby("fit_seed")[m].mean(); fb = d[d.arm.eq(b)].groupby("fit_seed")[m].mean(); t = ss.ttest_ind(fa, fb, equal_var=False)
             res["unpaired"][f"{a}-{b}:{m}"] = dict(difference=float(fa.mean() - fb.mean()), welch_t=float(t.statistic), p=float(t.pvalue))
-    res["note"] = "With 3 paired training runs the smallest two-sided p of a sign, signed-rank or sign-flip test is 2/8 = .25. Table-level tests are conditional on the 3 trained backbones. Several tests, no correction: p values are descriptive."
-    (REPORTS / "STATS_POSTHOC.json").write_text(json.dumps(res, indent=1), encoding="utf-8"); print("written")
+    nf = int(d[d.arm.eq("LfA")].fit_seed.nunique()); res["training_runs"] = nf; res["note"] = f"With {nf} paired training runs the smallest two-sided p of a sign, signed-rank or sign-flip test is 2/{2 ** nf} = {2 / 2 ** nf:.4f}. Table-level tests are conditional on the trained backbones. Several tests, no correction: p values are descriptive."
+    (REPORTS / ("STATS_POSTHOC.json" if nf == 3 else f"STATS_{nf}runs.json")).write_text(json.dumps(res, indent=1), encoding="utf-8"); print("written")
     for k, v in res["variance"].items():
         print(k, {a: (round(b, 3) if isinstance(b, float) else b) for a, b in v.items()})
 

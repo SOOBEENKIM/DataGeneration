@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 OUT = ROOT / "artifacts/study1/card_place_v1"; SRC = OUT / "task/prepared"; RTF = OUT / "rtf"
 REPORTS = ROOT / "study1_state_first/card_place_v1/reports/rtf"
-FITS = (20261108, 20261109, 20261110)       # the third fit: PROTOCOL section 15 (2026-12-06)
+FITS = (20261108, 20261109, 20261110, 20261111, 20261112)       # the third fit: PROTOCOL section 15 (2026-12-06); runs 4 and 5: section 20 (2026-12-13)
 GENS = {fs: [20261100 + 10 * i + j for j in range(2)] for i, fs in enumerate(FITS)}        # the first two registered seeds of each fit
 EXTRA = ["card", "place"]
 BATCHES = (8, 4, 2); EFFECTIVE = 32          # batch x gradient accumulation (the package default 8 x 4), kept at 32 whatever batch fits
