@@ -485,3 +485,133 @@ fit별: `LfA` +.0779 / +.0437, `LpA` +.0197 / −.0293.
 - TabularARGN 쪽: 2026-12-12, 생성 36표 → 금액 단계 → 채점 → 구조 통계 모두 rc 0, 로그(`logs/card_place_v1/fcard_*.log`)의 Traceback 0, 가중치 불러오기 실패 0.
 - REaLTabFormer 쪽: 2026-12-12 – 13, 표 6개(표당 약 4.4시간) → 채점 → 구조 통계 모두 rc 0, 창 행 수 불일치 0 / 4,602(표 6개 모두), 로그(`logs/cmp_models/rtf_fcard_*.log`)의 Traceback 0.
 - 다시 잰 진단: `card_place_rtf_diag.py --arms LfA LgA RLf RLg --tag fcard`(이름을 따로 붙인 파일에 씀; §13의 파일은 그대로). 탐지기 학습 없음, development 표 미열람.
+
+## 15. 결과의 불확실성: 지금까지의 차이를 무엇까지 말할 수 있는가 (§19; 2026-12-13; development 고객, test 미열람)
+
+사용자 요청(2026-12-13): "결과 분석을 더 이론적으로 정확하게", "지금 실험이 제대로 된 것인지, 유의미한 결과라고 할 수 있는지", "타 논문이 결과를 어떻게 내고 어떻게 주장했는지". 모델·생성·탐지기·특성은 바꾸지 않았고 새 표를 만들지 않았다. §15.2는 사후 계산(§19.1), §15.3은 측정 전에 등록한 측정(§19.2)이다.
+
+### 15.1 선행 논문은 결과를 어떻게 내고 어떻게 주장했는가
+
+읽은 범위: HTML 본문(ar5iv / arxiv.org/html / 저널 HTML). "확인"은 내가 원문 페이지에서 해당 문장을 다시 찾은 것, 나머지는 읽기 보고(하위 에이전트)에 근거한다.
+
+| 논문 (정확한 제목) | 생성 모델 학습 반복 | ±의 뜻 | 검정 | 주장 방식 |
+|---|---|---|---|---|
+| "TabDDPM: Modelling Tabular Data with Diffusion Models" | 적지 않음 | 생성 seed 5 × 분류기 seed 10의 평균 (확인) | 없음 | "significantly outperforms" (검정 없이; 확인) |
+| "Mixed-Type Tabular Data Synthesis with Score-based Diffusion in Latent Space" | 없음 | 20회 무작위 분할의 평균·표준편차 (확인) | 없음 | "consistently outperforms" — 6개 자료 중 5개에서 TabDDPM과의 차이 .002–.008 AUC, ± 겹침 (확인) |
+| "REaLTabFormer: Generating Realistic Relational and Tabular Data using Transformers" | 적지 않음 | 정의 없음 | 없음 | "best or second-best"로 한정 |
+| "Modeling Tabular Data using Conditional GAN" | 없음 | ± 없음 | 없음 | 단일 수치 |
+| "TabularARGN: A Flexible and Efficient Auto-Regressive Framework for Generating High-Fidelity Synthetic Data" | 있음 — 학습 + 생성 전체를 5회(순차 자료는 3회 이상) (확인) | 평균 [최소, 최대] | 없음 | downstream 탐지 성능은 재지 않음 |
+| "TimeAutoDiff: A Unified Framework for Generation, Imputation, Forecasting, and Time-Varying Metadata Conditioning of Heterogeneous Time Series Tabular Data" | 1회 | 표본 10벌의 평균(표준편차) | 없음 | 카드 거래 "Is Fraud?" 예측 점수는 실제 대 실제와 같은 값(포화) |
+| "ClavaDDPM: Multi-relational Data Synthesis with Cluster-guided Diffusion Models" | 없음 | 표본 3벌 | 없음 | — |
+| "Conditional Wasserstein GAN-based oversampling of tabular data for imbalanced learning" (Expert Systems with Applications 2021) | 적지 않음 | 무작위 분할 6회 | Friedman 검정 + Iman–Davenport 보정 (확인) | 자료 7개 × 분류기 5개의 순위; 어떤 방법도 평균 순위 1위가 아님을 그대로 보고 |
+| "CTAB-GAN+: enhancing tabular data synthesis" (Frontiers in Big Data 2024) | 3회 반복 | 평균 ± 표준편차(표 2개에서만) | 없음 | — |
+
+- 생성 모델 논문에서 ±는 대부분 **생성 seed·분류기 seed**에 대한 것이고, 생성 모델을 다시 학습한 것은 TabularARGN 논문뿐이다. 유의성 검정을 쓴 생성 모델 논문은 없다.
+- 읽은 저널 논문 11편(대부분 사기 자료 증강): 생성 모델 학습을 반복했다고 분명히 적은 것 0편, 한 번 돌린 결과 6편, 표준편차 4편, 검정 3편(제대로 명시된 것 1편). 가장 좋은 비교 대상과의 차이는 보통 F1 .005–.08. AUPRC는 1편, Recall@k는 0편. 사기 행 수를 맞춘 논문은 없다.
+- 실제 카드 거래 순서를 생성해 TSTR(생성 자료로 학습, 실제 자료로 평가)로 평가하면서 생성 모델 학습을 반복한 논문은 찾지 못했다.
+- 방법론 쪽: "Accounting for Variance in Machine Learning Benchmarks" — 평가 자료 표본이 가장 큰 변동 원천이며, 그 변동보다 작은 차이는 일반화되지 않는다(확인). "Deep Reinforcement Learning at the Edge of the Statistical Precipice" — 3회 이하의 실행으로 개선을 주장하는 것은 의심받을 수 있으며, 이분법 검정 대신 차이의 구간을 보고하라(확인). "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" — 묶인 표본은 묶음 단위 표준오차, 비교는 짝지은 차이. "Area Under the Precision-Recall Curve: Point Estimates and Confidence Intervals" — AUPRC의 구간은 양성 수에 달려 있다(초록·저자 코드만 읽음).
+- 읽지 못한 것(본문 미확인): "Statistical Comparisons of Classifiers over Multiple Data Sets", "The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing", "Time-series Generative Adversarial Networks".
+
+### 15.2 점수 파일로 한 계산 (사후; `reports/STATS_POSTHOC.json`)
+
+**(가) 보고한 ±의 정체** — `v2` AUPRC
+
+| 팔 | 학습 사이 표준편차(보고한 ±) | 같은 학습 안에서 표 사이 표준편차 | 표만으로 기대되는 학습 평균의 표준편차 | 학습당 표 수 |
+|---|---|---|---|---|
+| `BA` | .026 | .043 | .012 | 12 |
+| `LfA` | .011 | .052 | .015 | 12 |
+| `LgA` | .010 | .037 | .011 | 12 |
+| `R` | .129 | .072 | .051 | 2 |
+| `RLf` | .124 | .096 | .068 | 2 |
+| `RLg` | .118 | .023 | .017 | 2 |
+
+- 우리 쪽 팔의 ± .011은 표 12개 평균의 표본오차 크기와 같다. 학습 사이의 차이가 따로 있다는 증거가 없다.
+- REaLTabFormer 쪽은 학습당 표가 2개여서, 두 계열의 ±는 같은 것을 재지 않는다. 표의 ±를 나란히 읽으면 안 된다.
+
+**(나) 짝지은 차이** (같은 fit·같은 생성 seed)
+
+| 비교 | `v2` AUPRC 차이 | 학습별 차이 | 학습 단위 t (n = 3) | 표 단위 |
+|---|---|---|---|---|
+| `LfA − BA` | +.060 | +.078 / +.044 / +.060 | p .026 | 32 / 36 높다 |
+| `LgA − LfA` | +.016 | +.017 / +.015 / +.016 | p .002 | 27 / 36 높다 |
+| `RLf − R` | +.009 | — | p .19 | 4 / 6 높다 |
+| `RLg − RLf` | +.013 | −.047 / +.038 / +.047 | p .71 | 2 / 6 높다 |
+
+- 학습 3회로는 분포 가정 없는 검정(부호·부호순위·부호 바꾸기)의 가장 작은 양측 p가 .25다. 위의 t 검정 p는 정규성 가정에 기대는 값이며 n = 3에서는 참고 이상이 아니다.
+- 뼈대가 다른 팔 사이(학습 단위 Welch): AUPRC `LfA − R` +.083, p .38; `LgA − RLg` +.077, p .38. Recall@1% (card-present 사기) `LfA − R` +.260, p .049; `LgA − RLg` +.162, p .008.
+- `RLg − RLf` +.013을 표 단위로 가르려면 표 약 290쌍이 필요하다(지금 6쌍; 표 하나 약 4.4시간).
+
+### 15.3 평가 고객 표본의 불확실성 (§19.2 등록; `reports/BOOT.json`, `reports/BOOT_SCORES.json`)
+
+- 채점 재현: 표 127개를 등록 탐지기로 다시 채점한 AUPRC가 저장된 값과 같다(최대 차이 5.6e-17). 부트스트랩의 점 추정값은 보고한 표의 값과 같다.
+- 평가 쪽: development 고객 240명, 사기 487행(card-present 58, online 429). **사기가 있는 고객은 39명**, 한 고객의 최대 몫 .072, 상위 5명의 몫 .238.
+- 고객 단위 부트스트랩 2,000회(seed 20261213). 구간은 95% 백분위 구간. (i) 고객만 다시 뽑음, (ii) 고객과 fit을 함께 다시 뽑음.
+
+**팔의 값** (`v2` AUPRC; (i))
+
+| 팔 | 값 | 평가 고객 표본의 표준편차 | 95% 구간 |
+|---|---|---|---|
+| `BA` | .524 | .034 | [.451, .581] |
+| `LfA` | .585 | .031 | [.516, .638] |
+| `LgA` | .600 | .032 | [.533, .657] |
+| `R` | .502 | .037 | [.421, .565] |
+| `RLf` | .510 | .034 | [.434, .568] |
+| `RLg` | .523 | .038 | [.442, .590] |
+| 실제 train | .771 | .034 | [.696, .828] |
+
+- 팔 하나의 AUPRC는 평가 고객을 바꾸면 ± .03쯤 흔들린다 — 보고한 ± .011의 세 배다. 다만 모든 팔을 같은 고객으로 채점했으므로 **차이**의 구간은 이보다 좁다.
+
+**짝지은 차이** (점 추정 [95% 구간]; 굵은 글씨는 0을 포함하지 않는 구간)
+
+| 비교 | AUPRC (i) | AUPRC (ii) | Recall@1% (card-present 사기) (i) | (ii) |
+|---|---|---|---|---|
+| `LfA − BA` | +.060 **[.035, .085]** | **[.027, .090]** | +.141 [−.007, .257] | [−.010, .263] |
+| `LgA − LfA` | +.016 [−.000, .033] | [−.000, .034] | −.011 [−.028, .003] | [−.033, .007] |
+| `LgA − BA` | +.076 **[.045, .106]** | **[.038, .110]** | +.129 [−.015, .242] | [−.021, .247] |
+| `RLf − R` | +.009 [−.030, .047] | [−.039, .057] | +.132 **[.059, .209]** | **[.021, .263]** |
+| `RLg − RLf` | +.013 [−.028, .057] | [−.051, .081] | −.046 [−.104, .011] | [−.148, .044] |
+| `RLg − R` | +.021 [−.026, .069] | [−.042, .099] | +.086 **[.033, .144]** | [−.018, .195] |
+| `LfA − R` | +.083 **[.029, .139]** | [−.029, .228] | +.260 **[.171, .346]** | **[.130, .394]** |
+| `LgA − R` | +.099 **[.044, .154]** | [−.011, .247] | +.248 **[.163, .332]** | **[.119, .379]** |
+| `LfA − RLf` | +.074 **[.039, .112]** | [−.028, .208] | +.127 **[.081, .174]** | **[.047, .214]** |
+| `LgA − RLg` | +.077 **[.040, .115]** | [−.035, .195] | +.162 **[.099, .226]** | **[.092, .239]** |
+| 실제 train − `LgA` | +.170 **[.117, .220]** | **[.115, .222]** | +.123 **[.019, .256]** | **[.018, .257]** |
+
+- 그 밖: `old` AUPRC `LfA − BA` −.002 [−.005, .001](그대로); `RLf − R` +.036 (i) **[.001, .072]**, (ii) [−.005, .082]. Recall@1% (online 사기) `LfA − BA` +.018 (i) **[.006, .031]**, (ii) [−.001, .036].
+
+### 15.4 미리 적은 규칙(§19.2)으로 읽기
+
+- **부품을 넣으면 TabularARGN 기반에서 AUPRC가 오른다(+.060)**: (i)·(ii) 모두 0을 포함하지 않는다 → 학습과 평가 고객 둘 다를 넘는 차이. 이 연구에서 가장 단단한 결과다. 이 이득은 카드·장소 특성을 쓸 때만 있다(`old` AUPRC는 그대로).
+- **부품을 넣으면 Recall@1% (card-present 사기)가 오른다**: REaLTabFormer에서는 (i)·(ii) 모두 0을 포함하지 않는다(+.132). TabularARGN 기반에서는 표 36개 모두에서 높지만(+.141) 고객 구간이 0에 걸친다([−.007, .257]; card-present 사기 58행) → 이 고객 수로는 가르지 못하는 차이. 방향은 두 뼈대에서 같다.
+- **첫 사기 카드 규칙 수정(`LgA − LfA`, +.016)**: (i) 구간이 0에 닿는다([−.000, .033]) → 이 고객 수로는 가르지 못하는 차이. Recall@1% (card-present 사기)는 두 뼈대 모두에서 내려가는 쪽이다(구간은 0을 포함). §14의 "3회 모두 높다"는 주어진 평가 고객 안에서의 진술이었다.
+- **REaLTabFormer에서의 AUPRC(`RLf − R`, `RLg − RLf`)**: 구간이 0을 넓게 포함한다 → 가르지 못한다.
+- **우리 모델 대 REaLTabFormer**: Recall@1% (card-present 사기)는 (i)·(ii) 모두 우리 쪽이 높다(`LfA − R` +.260, `LfA − RLf` +.127). AUPRC는 (i)에서는 높지만 (ii)에서는 0을 포함한다 — REaLTabFormer의 학습 사이 차이(.355–.595)가 커서, 학습 3회로는 AUPRC의 우열을 말할 수 없다.
+- **실제 train과의 거리**: AUPRC +.170 **[.117, .220]** — 생성 표는 아직 실제 자료보다 분명히 낮다.
+
+### 15.5 실험 설계에서 지킨 것과 부족한 것
+
+지킨 것: 측정 전 등록, train / development / test 고객 분리와 test 미열람, 같은 fit·같은 생성 seed의 짝, 같은 탐지기, 생성 모델 전체를 3회 다시 학습(읽은 생성 모델 논문 대부분보다 엄격하다), 채점 재현 확인.
+
+부족한 것:
+
+1. **학습 3회** — (ii)는 fit 3개를 다시 뽑은 것이라 거칠고, 변동을 작게 잡는 쪽이다. 뼈대 사이 비교에는 부족하다.
+2. **±가 계열마다 다른 것을 잼** — 우리 쪽 학습당 표 12개, REaLTabFormer 쪽 2개.
+3. **평가 고객 표본의 불확실성을 보고하지 않았음** — 사기가 있는 고객 39명, card-present 사기 58행(한 행 = .017). 이 절에서 처음 쟀다.
+4. **REaLTabFormer의 사기 행 수를 맞추지 않음** — 표마다 94–658행으로 다르고 AUPRC와 함께 움직인다(§13.3).
+5. **탐지기 하나, 탐지기 seed 하나, 자료 한 벌**(IBM 합성 자료).
+6. **development 고객을 여러 번 본 뒤의 구간** — 낙관적일 수 있다. 등록된 test 확인을 대신하지 않는다. 비교가 여러 개인데 구간을 보정하지 않았다.
+
+고치는 방법(모두 새 등록이 필요하며 실행은 사용자 결정): 학습 횟수를 5회로(TabularARGN 논문의 5회와 같게), 두 계열의 학습당 표 수를 같게, 결과 표에 평균 ± 표준편차와 함께 **짝지은 차이의 95% 구간**을 적기, 탐지기 seed·탐지기 추가, 등록된 일회 test 확인.
+
+### 15.6 한계
+
+- (ii)는 fit 3개의 복원추출이다. 가능한 조합이 27개뿐이라 구간이 실제보다 좁을 수 있다.
+- 구간 44개(비교 11 × 지표 4)를 보정 없이 적었다. `LfA − BA`의 AUPRC는 2,000회 모두에서 0보다 크다.
+- §15.2는 값을 본 뒤에 정한 계산이다. 새 채택 기준을 만들지 않았고, 채택 모델은 `LfA` 그대로다.
+- 분류: 평가의 불확실성 측정(진단)과 문헌 정리. 모델 변경 없음, 새로움·우열 주장 없음.
+
+### 15.7 실행 기록
+
+- `scripts/card_place_stats.py`(기본 Python) → `reports/STATS_POSTHOC.json`.
+- `scripts/card_place_boot.py scores --jobs 4`(rc 0; 표 127개) → `reports/BOOT_SCORES.json`; `boot`(rc 0) → `reports/BOOT.json`. 로그 `logs/card_place_v1/boot_scores.log`, `boot_boot.log`(Traceback 0). 행별 점수(`artifacts/study1/card_place_v1/boot/`)는 git에 넣지 않는다.
+- `card_place_boot.py`는 §19 등록 커밋(`963fba9`) 뒤, 행별 점수를 만들기 전에 세 곳을 고쳤다: 상위 1% 행 수를 등록된 채점과 같이 round로, 줄 가운데 주석으로 잘린 식 복구, 앞쪽 가중치가 0일 때의 0/0 방지. 만든 숫자로 sklearn의 가중 AP와 맞춰 본 뒤(최대 차이 3.3e-16) 실행했다.
