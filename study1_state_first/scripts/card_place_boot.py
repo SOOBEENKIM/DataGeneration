@@ -58,8 +58,9 @@ def prep(p, y):
 
 
 def stat(o, ends, w, y, cp, on, frac=.01):
-    ws = w[o]; cw = np.cumsum(ws); cy = np.cumsum(ws * y[o]); tp = cy[ends]; ap = float(np.sum(np.diff(np.r_[0.0, tp]) * tp / cw[ends]) / cy[-1])
-    j = int(np.searchsorted(cw, frac * cw[-1], side="right")); a = np.zeros(len(o)); a[o[:j]] = 1.0; wc = w * cp; wo = w * on
+    """Weighted average precision and Recall@1% by channel. Alerts = rows inside the budget round(1% of the rows), as in the registered evaluation (k = round(.01 n))."""
+    ws = w[o]; cw = np.cumsum(ws); cy = np.cumsum(ws * y[o]); tp = cy[ends]; tot = cw[ends]; ap = float(np.sum(np.diff(np.r_[0.0, tp]) * np.divide(tp, tot, out=np.zeros_like(tp), where=tot > 0)) / cy[-1])
+    j = int(np.searchsorted(cw, round(frac * cw[-1]), side="right")); a = np.zeros(len(o)); a[o[:j]] = 1.0; wc = w * cp; wo = w * on
     return ap, float((a * wc).sum() / wc.sum()) if wc.sum() > 0 else np.nan, float((a * wo).sum() / wo.sum()) if wo.sum() > 0 else np.nan
 
 

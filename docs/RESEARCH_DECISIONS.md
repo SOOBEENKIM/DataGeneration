@@ -1952,3 +1952,21 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - **읽기**: TabularARGN 기반에서는 AUPRC가 학습 3회 모두 높다(+.015 – .017; 표 27 / 36). REaLTabFormer에서는 평균만 높고(학습 2 / 3, 표 2 / 6) 학습 사이의 차이(.12)보다 훨씬 작아 올랐다고 말할 수 없다. Recall@1% (card-present 사기)는 두 뼈대에서 모두 내려갔다(−.011, −.046) — 이유는 확인하지 않았다.
 - 한계: α_F는 101명에서 맞췄다. development 고객으로 고른 일이 한 번 더 늘었다. `card_share_past`는 아직 실제와 멀다(`LgA` .501). REaLTabFormer는 학습당 표 2개.
 - 분류: 채택한 부품 안의 값 하나를 바꾼 후보의 결과. 새로움·우열 주장 없음. **채택은 사용자 결정 대기** — 그때까지 채택 모델은 `LfA`.
+
+### card_place_v1: 결과의 불확실성 분석과 선행 논문의 보고 방식 — 2026-12-13 (사용자 "결과 분석을 더 이론적으로 정확하게 … 유의미한 결과가 나왔다고 할 수 있어? … 타 논문 해외저널들을 꼼꼼하게 읽어보고와"; 등록 §19; development 고객, test 미열람)
+
+- **분류**: 평가의 불확실성 측정(진단)과 문헌 정리. 모델·생성·탐지기·특성 변경 없음, 새 표 없음, 새로움·우열 주장 없음.
+- **한 것**: (1) 선행 논문의 보고·주장 방식 읽기(생성 모델 논문, 저널 논문 11편, 방법론 논문; RESULTS §15.1 — 원문에서 다시 확인한 것과 읽기 보고에만 근거한 것을 구분). (2) 점수 파일로 한 사후 계산(§19.1; `STATS_POSTHOC.json`). (3) 측정 전에 등록한 고객 단위 부트스트랩(§19.2; development 고객 240명, 2,000회; `BOOT.json`).
+- **결과**
+  - 보고해 온 ±(학습 3회의 표준편차)는 우리 쪽 팔에서는 표 12개 평균의 표본오차 크기(.011 대 .015)이고, REaLTabFormer 쪽은 학습당 표 2개라 두 계열의 ±는 나란히 읽을 수 없다.
+  - 학습 3회로는 분포 가정 없는 검정의 가장 작은 양측 p가 .25다.
+  - 평가 쪽: 사기가 있는 development 고객 39명. 팔 하나의 AUPRC는 평가 고객을 바꾸면 ± .03쯤 흔들린다.
+  - `LfA − BA` AUPRC +.060, 95% 구간 [.035, .085](고객만), [.027, .090](고객과 fit) — 둘 다 0을 포함하지 않는다. Recall@1% (card-present 사기) +.141 [−.007, .257] — 0에 걸친다.
+  - `LgA − LfA` AUPRC +.016 [−.000, .033] — 0에 닿는다. Recall@1% (card-present 사기) −.011 [−.028, .003].
+  - `RLf − R` AUPRC +.009 [−.030, .047]; Recall@1% (card-present 사기) +.132 [.059, .209], 고객과 fit [.021, .263].
+  - 우리 모델 대 REaLTabFormer: Recall@1% (card-present 사기) `LfA − R` +.260 [.130, .394], `LfA − RLf` +.127 [.047, .214](고객과 fit) — 0을 포함하지 않는다. AUPRC는 고객만 다시 뽑으면 0을 포함하지 않지만(+.083 [.029, .139]) fit까지 다시 뽑으면 포함한다([−.029, .228]).
+  - 실제 train − `LgA` AUPRC +.170 [.117, .220].
+- **읽기(§19.2에 미리 적은 규칙)**: 부품이 TabularARGN 기반에서 AUPRC를 올린다는 것만 "학습과 평가 고객 둘 다를 넘는 차이"다. Recall@1% (card-present 사기)의 이득은 REaLTabFormer에서 둘 다를 넘고, TabularARGN 기반에서는 방향이 같지만 이 고객 수로는 가르지 못한다. 첫 사기 카드 규칙 수정의 이득과 REaLTabFormer에서의 AUPRC 차이는 가르지 못한다. REaLTabFormer보다 AUPRC가 높다는 주장은 학습 3회로는 할 수 없다.
+- **선행 논문**: 읽은 생성 모델 논문 중 생성 모델을 다시 학습한 것은 "TabularARGN: A Flexible and Efficient Auto-Regressive Framework for Generating High-Fidelity Synthetic Data"뿐이고, 유의성 검정을 쓴 것은 없다. ±는 대부분 생성·분류기 seed에 대한 것이다. 저널 쪽에서 검정을 제대로 명시한 것은 "Conditional Wasserstein GAN-based oversampling of tabular data for imbalanced learning" 1편. 방법론 논문("Accounting for Variance in Machine Learning Benchmarks", "Deep Reinforcement Learning at the Edge of the Statistical Precipice")의 기준으로는 학습 3회가 부족하고 차이의 구간을 보고해야 한다.
+- **부족한 것**: 학습 3회, 계열 사이에 다른 학습당 표 수, REaLTabFormer의 사기 행 수 미통제, 탐지기·탐지기 seed·자료 각 하나, development 고객을 여러 번 본 뒤의 구간(test 확인을 대신하지 않음), 여러 비교의 미보정.
+- **남은 결정(사용자)**: 첫 사기 카드 규칙 수정의 채택 여부(채택 모델은 `LfA` 그대로), 학습 횟수를 늘릴지. 둘 다 실행 전 새 등록이 필요하다.
