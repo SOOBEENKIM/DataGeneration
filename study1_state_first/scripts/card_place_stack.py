@@ -16,7 +16,7 @@ win_engine_shim.apply()
 import argn_year as ay  # noqa: E402
 from argn_year import ROOT  # noqa: E402
 
-OUT = ROOT / "artifacts/study1/card_place_v1"; OUT13 = ROOT / "artifacts/ibm_tabformer_v1"; FITS = [20261108, 20261109, 20261110]; GENS = (20261011, 20261012, 20261013)
+OUT = ROOT / "artifacts/study1/card_place_v1"; OUT13 = ROOT / "artifacts/ibm_tabformer_v1"; FITS = [20261108, 20261109, 20261110, 20261111, 20261112]; GENS = (20261011, 20261012, 20261013)
 FRAUD_TABLES = ROOT / "artifacts/study1/fraud_branch_v1/tables.json"   # the adopted fraud-row tables (same train rows; merchant, category and channel codes of the new fits are identical)
 
 

@@ -1970,3 +1970,12 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - **선행 논문**: 읽은 생성 모델 논문 중 생성 모델을 다시 학습한 것은 "TabularARGN: A Flexible and Efficient Auto-Regressive Framework for Generating High-Fidelity Synthetic Data"뿐이고, 유의성 검정을 쓴 것은 없다. ±는 대부분 생성·분류기 seed에 대한 것이다. 저널 쪽에서 검정을 제대로 명시한 것은 "Conditional Wasserstein GAN-based oversampling of tabular data for imbalanced learning" 1편. 방법론 논문("Accounting for Variance in Machine Learning Benchmarks", "Deep Reinforcement Learning at the Edge of the Statistical Precipice")의 기준으로는 학습 3회가 부족하고 차이의 구간을 보고해야 한다.
 - **부족한 것**: 학습 3회, 계열 사이에 다른 학습당 표 수, REaLTabFormer의 사기 행 수 미통제, 탐지기·탐지기 seed·자료 각 하나, development 고객을 여러 번 본 뒤의 구간(test 확인을 대신하지 않음), 여러 비교의 미보정.
 - **남은 결정(사용자)**: 첫 사기 카드 규칙 수정의 채택 여부(채택 모델은 `LfA` 그대로), 학습 횟수를 늘릴지. 둘 다 실행 전 새 등록이 필요하다.
+
+### card_place_v1: 학습 5회로 늘리기 등록 — 2026-12-13 (사용자 "네, 5회로"; 등록 §20; 학습 전)
+
+- **분류**: 반복 수 늘리기(넣기 전·후 비교, 다른 방법과의 비교). 모델 변경 없음, 새 후보 없음.
+- **결정(사용자)**: 결과 §15(학습 3회로는 REaLTabFormer와의 AUPRC 우열, 첫 사기 카드 규칙 수정을 가르지 못함)를 보고 학습을 3회에서 5회로 늘린다.
+- **등록한 것**: fit seed 20261111·20261112를 두 뼈대 모두에 더한다. 설정·절차·생성 seed 규칙·채점은 세 번째 학습과 같다(팔 `BA`, `LfA`, `LgA` 12표씩; `R`, `RLf`, `RLg` 2표씩). 보고는 학습 5회의 평균 ± 표준편차와, §19.2의 고객 단위 부트스트랩을 5회 전체에 다시 한 짝지은 차이의 95% 구간. 읽는 규칙은 §19.2 그대로.
+- **멈추는 규칙**: 5회로 고정. 5회의 결과를 보고 더 늘리지 않는다. 3회보다 나쁘게 나와도 그대로 적는다.
+- **미리 적은 한계**: 학습 5회의 짝으로는 분포 가정 없는 검정의 최소 양측 p가 .0625다(구간으로 읽는다). 평가 고객·탐지기·자료는 그대로이고 test 확인을 대신하지 않는다. 학습당 표 수(12 대 2)와 REaLTabFormer의 사기 행 수는 앞의 세 학습과 같게 두었다.
+- **채택**: 바뀌지 않는다(`LfA`). 첫 사기 카드 규칙 수정의 채택은 사용자 결정 대기.
