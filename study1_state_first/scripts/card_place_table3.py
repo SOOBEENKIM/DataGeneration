@@ -19,7 +19,8 @@ def main():
     for arm in ARMS:
         if arm in run.index.get_level_values(0):
             r = run.loc[arm]; res["table"][arm] = dict(runs=int(len(r)), tables=int(r.tables.sum()), **{m: dict(mean=float(r[m].mean()), std=float(r[m].std(ddof=1)) if len(r) > 1 else None) for m in METRICS})
-    (REPORTS / "TABLE3.json").write_text(json.dumps(res, indent=1)); pd.set_option("display.width", 200)
+    nf = max(v["runs"] for v in res["table"].values())                                                        # section 20: with 5 training runs the table goes to TABLE3_5runs.json (the 3-run file is kept)
+    (REPORTS / ("TABLE3.json" if nf == 3 else f"TABLE3_{nf}runs.json")).write_text(json.dumps(res, indent=1)); pd.set_option("display.width", 200)
     print(run.round(4).to_string()); print()
     for arm, v in res["table"].items():
         print(f"{arm:4s} runs {v['runs']} tables {v['tables']:3d}  " + "  ".join(f"{m} {v[m]['mean']:.3f} +/- {(v[m]['std'] or 0):.3f}" for m in METRICS))
