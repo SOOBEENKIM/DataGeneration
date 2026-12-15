@@ -378,3 +378,7 @@ C2 등록([c2_other_families/PROTOCOL.md](../c2_other_families/PROTOCOL.md))의 
 - **예상 시간(앞의 기록에서)**: TabularARGN 기반 학습 하나에 약 2.5시간(표 36개), REaLTabFormer 학습 약 4.5–5시간, 표 하나 약 2.2–2.4시간(GPU를 혼자 쓸 때; 앞의 4.4시간은 다른 생성과 함께 돌 때의 값이다). 모두 약 45시간.
 - 실행: `card_place_run.py fit` → `card_place_stack.py heads` → `generate --arms B Lf Lg --registered` → `card_place_eval.py decode --tag fit45` → `evaluate --arms BA LfA LgA --tag fit45`; `card_place_rtf.py fit` → `generate` → `card_place_rtf_part.py generate --arm RLf` → `evaluate --arms R RLf --tag rtf45`; `card_place_rtf_part.py generate --arm RLg` → `evaluate --arms RLg --tag rtf45g`; 끝난 뒤 `card_place_table3.py`, `card_place_stats.py`, `card_place_boot.py scores` → `boot`.
 - 스크립트에서 바꾼 것(학습 전): fit 목록에 두 seed를 더했다(`card_place_stack.py`, `card_place_rtf.py`; 앞 세 학습의 생성 seed는 같은 식에서 그대로 나온다). `card_place_boot.py`는 fit 수를 3으로 적어 둔 곳을 fit 목록의 길이로 바꾸고 5회의 기록을 `_5runs` 파일에 쓰게 했다. `card_place_stats.py`도 같다.
+
+### 20.1 결정 (2026-12-16 추가; 5회의 결과를 본 뒤 — 앞 절은 고치지 않음)
+
+사용자 결정(2026-12-16): "첫 사기 카드 규칙 수정은 채택하지 않고 지금 모델(LfA)로 둬". §18의 팔 `LgA`, `RLg`는 채택하지 않는다([결과 §16](RESULTS.md): `LgA − LfA` AUPRC +.013 [−.002, .032], Recall@1% (card-present 사기) −.010). 채택 모델은 `LfA`, REaLTabFormer 쪽은 `RLf`다. `LgA`·`RLg`의 표와 점수는 그대로 남긴다.
