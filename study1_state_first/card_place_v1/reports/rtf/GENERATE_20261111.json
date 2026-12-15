@@ -1,0 +1,30 @@
+[
+ {
+  "arm": "R",
+  "fit_seed": 20261111,
+  "generation_seed": 20261130,
+  "events": 268996,
+  "customers": 240,
+  "frauds": 289,
+  "fraud_customers": 33,
+  "windows": 4602,
+  "windows_row_count_mismatch": 0,
+  "conditioned_on_real_window_lengths": true,
+  "mode": "package_sample_window_independent",
+  "seconds": 7919.0
+ },
+ {
+  "arm": "R",
+  "fit_seed": 20261111,
+  "generation_seed": 20261131,
+  "events": 268996,
+  "customers": 240,
+  "frauds": 379,
+  "fraud_customers": 42,
+  "windows": 4602,
+  "windows_row_count_mismatch": 0,
+  "conditioned_on_real_window_lengths": true,
+  "mode": "package_sample_window_independent",
+  "seconds": 7943.8
+ }
+]
