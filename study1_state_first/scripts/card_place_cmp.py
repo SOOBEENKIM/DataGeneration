@@ -69,7 +69,7 @@ class _Clock:
     def __iter__(self):
         for x in self.it:
             EPOCH_T.append(time.time())
-            if (len(EPOCH_T) - 1) % 10 == 0:
+            if len(EPOCH_T) <= 7 or (len(EPOCH_T) - 1) % 10 == 0:
                 print("EPOCH", len(EPOCH_T) - 1, "at", round(EPOCH_T[-1] - EPOCH_T[0]), "s", flush=True)
             yield x
         EPOCH_T.append(time.time())
@@ -163,13 +163,35 @@ def cpar_frame(d, ctx, K, stats=None):
     df["home_state"] = df.home_state.astype(str); return df, stats, n_m
 
 
-def cpar_fit(d, ctx, K, epochs, seed, form, device):
+def par_batched_loss(self, X, Y, seq_len):
+    """deepecho 0.8.1 `PARModel._compute_loss` without its Python loop over sequences (PROTOCOL section 21.1). Same formula, same sum.
+    The library's loop slices one sequence at a time and the backward pass of every slice fills a zero tensor of the whole batch, so an
+    epoch grows with the square of the number of sequences (18,249 segments here). Only for sequences of one common length."""
+    import torch
+    B = X.shape[1]; n = torch.as_tensor(seq_len); assert bool((n == n[0]).all()) and int(n[0]) >= X.shape[0], "batched loss: every sequence must fill the batch"
+    ll = 0.0
+    for p in self._data_map.values():
+        if p["type"] in ("continuous", "timestamp"):
+            a, b, c = p["indices"]; dist = torch.distributions.normal.Normal(Y[:, :, a], torch.nn.functional.softplus(Y[:, :, b])); q = torch.nn.LogSigmoid()(Y[:, :, c]); t = X[:, :, c]
+            ll = ll + dist.log_prob(X[:, :, a]).sum() + (t * q).sum() + ((1.0 - t) * torch.log(1.0 - torch.exp(q))).sum()
+        elif p["type"] in ("categorical", "ordinal"):
+            idx = list(p["indices"].values()); ll = ll + torch.nn.functional.log_softmax(Y[:, :, idx], dim=2).gather(2, X[:, :, idx].argmax(dim=2, keepdim=True)).sum()
+        else:
+            raise ValueError(p["type"])
+    return -ll / (B * len(self._data_map) * B)
+
+
+def cpar_fit(d, ctx, K, epochs, seed, form, device, batched=True):
     from sdv.sequential import PARSynthesizer
+    import deepecho.models.par as par
+    if not hasattr(par.PARModel, "_library_loss"):
+        par.PARModel._library_loss = par.PARModel._compute_loss
+    use = batched and form == "segment"; par.PARModel._compute_loss = par_batched_loss if use else par.PARModel._library_loss      # whole customers differ in length -> the library's own loop
     df, stats, n_m = cpar_frame(d, ctx, K); seed_all(seed)
     syn = PARSynthesizer(meta(df, "entity_id"), context_columns=STATIC, epochs=epochs, segment_size=SEG if form == "segment" else None, cuda=(device == "cuda"), verbose=False)
     clock("deepecho.models.par"); t0 = time.time(); syn.fit(df)
     syn._c2_home_states = ctx.home_state.astype(str).value_counts().index.tolist()          # train values, most frequent first (kept with the saved model)
-    return syn, dict(merchant_values=n_m, rows=int(len(df)), amount_stats=stats, form=form, device=device, **clock_info(t0))
+    return syn, dict(merchant_values=n_m, rows=int(len(df)), amount_stats=stats, form=form, device=device, loss_code="batched" if use else "library", **clock_info(t0))
 
 
 def cpar_generate(syn, info, d, tctx, seed):
@@ -219,6 +241,16 @@ def cmd_smoke(a):
     print("SMOKE ok", a.model, dict(rows=len(g), customers=int(g.entity_id.nunique()), rows_per_customer=[int(g.groupby("entity_id").size().min()), int(g.groupby("entity_id").size().max())], seconds=round(time.time() - t0, 1),
                                     info={k: v for k, v in info.items() if k != "amount_stats"}, note=note))
     print(g.head(4).to_string())
+
+
+def cmd_losscheck(a):
+    """Section 21.1 code check: the same 3-epoch fits on 12 train customers with the library's loss and with the batched one. No detection number."""
+    import torch
+    d, ctx = load_train(limit=12); out = {}
+    for b in (False, True):
+        syn, info = cpar_fit(d, ctx, 100, 3, 1, "segment", "cpu", batched=b); m = syn._model; out[b] = (m.loss_values.Loss.to_numpy(dtype=float), torch.cat([p.detach().flatten() for p in m._model.parameters()]), info["train_seconds"], sorted({p["type"] for p in m._data_map.values()}))
+    l, w = out[False], out[True]; print("LOSSCHECK", json.dumps(dict(column_types=l[3], loss_library=l[0].tolist(), loss_batched=w[0].tolist(), max_weight_difference=float((l[1] - w[1]).abs().max()), max_weight=float(l[1].abs().max()), seconds=[l[2], w[2]])))
+    assert np.allclose(l[0], w[0], rtol=1e-4) and float((l[1] - w[1]).abs().max()) < 1e-4
 
 
 def cmd_settings(a):
@@ -291,6 +323,6 @@ def cmd_generate(a):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["smoke", "settings", "fit", "generate"]); ap.add_argument("--model", choices=list(ARM), required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["smoke", "losscheck", "settings", "fit", "generate"]); ap.add_argument("--model", choices=list(ARM), required=True)
     ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--form", choices=["whole", "segment"], default="segment"); a = ap.parse_args()
-    {"smoke": cmd_smoke, "settings": cmd_settings, "fit": cmd_fit, "generate": cmd_generate}[a.command](a)
+    {"smoke": cmd_smoke, "losscheck": cmd_losscheck, "settings": cmd_settings, "fit": cmd_fit, "generate": cmd_generate}[a.command](a)
