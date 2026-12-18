@@ -1,0 +1,192 @@
+{
+ "model": "cpar",
+ "budget_seconds": 25920,
+ "default_epochs": 128,
+ "rows": 1123517,
+ "trials": [
+  {
+   "K": null,
+   "form": "whole",
+   "device": "cuda",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 25332,
+   "estimated_gb": 3292.3,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 2000,
+   "form": "whole",
+   "device": "cuda",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 2245,
+   "estimated_gb": 293.6,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 500,
+   "form": "whole",
+   "device": "cuda",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 745,
+   "estimated_gb": 98.7,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 100,
+   "form": "whole",
+   "device": "cuda",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 345,
+   "estimated_gb": 46.8,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": null,
+   "form": "whole",
+   "device": "cpu",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 25332,
+   "estimated_gb": 3292.3,
+   "cap_gb": 32,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 2000,
+   "form": "whole",
+   "device": "cpu",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 2245,
+   "estimated_gb": 293.6,
+   "cap_gb": 32,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 500,
+   "form": "whole",
+   "device": "cpu",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 745,
+   "estimated_gb": 98.7,
+   "cap_gb": 32,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 100,
+   "form": "whole",
+   "device": "cpu",
+   "padded_time_steps": 4981000,
+   "one_hot_width": 345,
+   "estimated_gb": 46.8,
+   "cap_gb": 32,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": null,
+   "form": "segment",
+   "device": "cuda",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 25332,
+   "estimated_gb": 747.9,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 2000,
+   "form": "segment",
+   "device": "cuda",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 2245,
+   "estimated_gb": 66.7,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 500,
+   "form": "segment",
+   "device": "cuda",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 745,
+   "estimated_gb": 22.4,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 100,
+   "form": "segment",
+   "device": "cuda",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 345,
+   "estimated_gb": 10.6,
+   "cap_gb": 7,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": null,
+   "form": "segment",
+   "device": "cpu",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 25332,
+   "estimated_gb": 747.9,
+   "cap_gb": 32,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 2000,
+   "form": "segment",
+   "device": "cpu",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 2245,
+   "estimated_gb": 66.7,
+   "cap_gb": 32,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 500,
+   "form": "segment",
+   "device": "cpu",
+   "padded_time_steps": 1131438,
+   "one_hot_width": 745,
+   "estimated_gb": 22.4,
+   "cap_gb": 32,
+   "timed_epochs": 6,
+   "seconds_total": 394.2,
+   "train_seconds": 291.2,
+   "before_training_seconds": 98.9,
+   "epoch_seconds": [
+    50.79,
+    48.71,
+    47.96,
+    48.04,
+    47.71,
+    47.95
+   ],
+   "seconds_per_epoch": 48.074,
+   "epochs": 128,
+   "gpu_peak_gb": 0.0,
+   "peak_rss_gb": 32.69
+  }
+ ],
+ "K": 500,
+ "form": "segment",
+ "device": "cpu",
+ "epochs": 128,
+ "rule": "first step, in the registered order, whose timing run fits in memory and whose epoch rule gives at least a quarter of the default; else the last step that fits"
+}

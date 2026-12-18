@@ -1,0 +1,42 @@
+[
+ {
+  "arm": "CTG",
+  "model": "ctgan",
+  "fit_seed": 20261111,
+  "generation_seed": 20261130,
+  "events": 258932,
+  "customers": 240,
+  "frauds": 15801,
+  "fraud_customers": 240,
+  "rows_per_customer": {
+   "min": 245,
+   "median": 1032.5,
+   "max": 2410
+  },
+  "rare_merchant_share": 0.2257697001529359,
+  "cards_per_customer": 8.0,
+  "seconds": 4.7,
+  "sha256": "55ce1633c3fce939087e8f9756e55da898bbae6ca1ae7eecc0cd2ec66fe17301",
+  "lengths": "drawn from the train customers' length distribution"
+ },
+ {
+  "arm": "CTG",
+  "model": "ctgan",
+  "fit_seed": 20261111,
+  "generation_seed": 20261131,
+  "events": 271468,
+  "customers": 240,
+  "frauds": 16262,
+  "fraud_customers": 240,
+  "rows_per_customer": {
+   "min": 168,
+   "median": 1033.5,
+   "max": 4220
+  },
+  "rare_merchant_share": 0.22575036468386697,
+  "cards_per_customer": 8.0,
+  "seconds": 4.6,
+  "sha256": "1c7d6484ba283a6078865ed5283cf2ec2eb77ca7ef1c610e022bd919802a3aa9",
+  "lengths": "drawn from the train customers' length distribution"
+ }
+]
