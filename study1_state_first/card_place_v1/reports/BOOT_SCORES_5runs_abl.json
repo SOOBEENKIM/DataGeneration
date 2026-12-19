@@ -1,0 +1,10 @@
+{
+ "section": "PROTOCOL 20 + 23",
+ "training_runs": 5,
+ "tables": 180,
+ "max_abs_difference_from_the_stored_auprc": {
+  "v2": 5.551115123125783e-17,
+  "old": 5.551115123125783e-17
+ },
+ "same_as_the_stored_scores": true
+}
