@@ -1,0 +1,15 @@
+{
+ "stage1": {
+  "generations": 24,
+  "columns": 61,
+  "max_abs_diff": 0.0,
+  "nan_pattern_equal": true
+ },
+ "structure": {
+  "generations": 24,
+  "columns": 59,
+  "max_abs_diff": 0.0,
+  "nan_pattern_equal": true
+ },
+ "all_reproduced": true
+}

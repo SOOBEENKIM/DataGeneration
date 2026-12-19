@@ -1,0 +1,224 @@
+{
+ "protocol": "study1_state_first/clustering_check_v1/PROTOCOL.md",
+ "selftest": false,
+ "real": {
+  "rows": 1123517,
+  "customers": 1000,
+  "frauds": 1303
+ },
+ "rule": {
+  "precondition": 0.05,
+  "support": 0.5,
+  "reject": 0.8,
+  "lost": 0.5
+ },
+ "arms": {
+  "RA": {
+   "tables": 24,
+   "auprc_given": 0.3789058840186474,
+   "auprc_shuffled": 0.3958449252786776,
+   "drop": -0.016939041260030274,
+   "drop_sem": 0.009230449918641258,
+   "stats": {
+    "category_run": {
+     "given": 0.6208183548171858,
+     "shuffled": 0.4741858138582975,
+     "index": 0.14663254095888836,
+     "ratio_to_real": 1.7115302397993108,
+     "real_has_it": true,
+     "lost": false
+    },
+    "new_merchant_burst": {
+     "given": 0.5754898731642549,
+     "shuffled": 0.8356771968283803,
+     "index": -0.2601873236641253,
+     "ratio_to_real": -1.1052393041805573,
+     "real_has_it": true,
+     "lost": true
+    },
+    "amount_coherence": {
+     "given": -1.1648201352012342,
+     "shuffled": -1.1660234120030248,
+     "index": 0.001203276801790637,
+     "ratio_to_real": -8.972408727856843,
+     "real_has_it": false,
+     "lost": false
+    },
+    "channel_run": {
+     "given": 0.8271358594900309,
+     "shuffled": 0.8066370468365719,
+     "index": 0.02049881265345888,
+     "ratio_to_real": 10.113455357247847,
+     "real_has_it": false,
+     "lost": false
+    },
+    "merchant_recency": {
+     "given": 0.2929578204819188,
+     "shuffled": 0.18833982583120898,
+     "index": 0.1046179946507098,
+     "ratio_to_real": 1.5823916537045573,
+     "real_has_it": true,
+     "lost": false
+    }
+   },
+   "real_drop_minus_arm_drop": 0.14549402810129808,
+   "se": 0.01755910587550815,
+   "verdict": "behaves as if the arrangement is already lost"
+  },
+  "argn_native": {
+   "tables": 4,
+   "auprc_given": 0.0016858442896351131,
+   "auprc_shuffled": 0.001431507807245327,
+   "drop": 0.0002543364823897861,
+   "drop_sem": 0.00024167421888856208,
+   "stats": {
+    "category_run": {
+     "given": 0.9749876457231728,
+     "shuffled": 0.8157182327788612,
+     "index": 0.15926941294431152,
+     "ratio_to_real": 1.8590308450407387,
+     "real_has_it": true,
+     "lost": false
+    },
+    "new_merchant_burst": {
+     "given": 1.986679790827486,
+     "shuffled": 1.907358660143707,
+     "index": 0.0793211306837791,
+     "ratio_to_real": 0.33694505193084034,
+     "real_has_it": true,
+     "lost": true
+    },
+    "amount_coherence": {
+     "given": -1.1418045587356247,
+     "shuffled": -1.1528237613873298,
+     "index": 0.011019202651705085,
+     "ratio_to_real": -82.16628950134496,
+     "real_has_it": false,
+     "lost": false
+    },
+    "channel_run": {
+     "given": 0.7829638668114185,
+     "shuffled": 0.7638612173103949,
+     "index": 0.019102649501023528,
+     "ratio_to_real": 9.424633328757977,
+     "real_has_it": false,
+     "lost": false
+    },
+    "merchant_recency": {
+     "given": 0.2822930450453912,
+     "shuffled": 0.2306113650560477,
+     "index": 0.05168167998934351,
+     "ratio_to_real": 0.7817073854035316,
+     "real_has_it": true,
+     "lost": false
+    }
+   },
+   "real_drop_minus_arm_drop": 0.12830065035887803,
+   "se": 0.014939190067565104,
+   "verdict": "behaves as if the arrangement is already lost"
+  },
+  "real_subset": {
+   "tables": 12,
+   "auprc_given": 0.5197583490550987,
+   "auprc_shuffled": 0.39120336221383084,
+   "drop": 0.12855498684126782,
+   "drop_sem": 0.014937235133944985,
+   "stats": {
+    "category_run": {
+     "given": 0.7496566364438072,
+     "shuffled": 0.6639832796142591,
+     "index": 0.08567335682954809,
+     "ratio_to_real": 1.0,
+     "real_has_it": true,
+     "lost": false
+    },
+    "new_merchant_burst": {
+     "given": 0.9811443233182543,
+     "shuffled": 0.745731664105024,
+     "index": 0.2354126592132303,
+     "ratio_to_real": 1.0,
+     "real_has_it": true,
+     "lost": false
+    },
+    "amount_coherence": {
+     "given": -1.0474022217439727,
+     "shuffled": -1.0472681131853585,
+     "index": -0.0001341085586142321,
+     "ratio_to_real": 1.0,
+     "real_has_it": false,
+     "lost": false
+    },
+    "channel_run": {
+     "given": 0.822654979358258,
+     "shuffled": 0.8206280941909875,
+     "index": 0.002026885167270583,
+     "ratio_to_real": 1.0,
+     "real_has_it": false,
+     "lost": false
+    },
+    "merchant_recency": {
+     "given": 0.37894473211205093,
+     "shuffled": 0.3128308882948219,
+     "index": 0.06611384381722898,
+     "ratio_to_real": 1.0,
+     "real_has_it": true,
+     "lost": false
+    }
+   }
+  },
+  "rtf_table": {
+   "tables": 14,
+   "auprc_given": 0.3204014679537214,
+   "auprc_shuffled": 0.3149406303882799,
+   "drop": 0.0054608375654414615,
+   "drop_sem": 0.01155102375184089,
+   "stats": {
+    "category_run": {
+     "given": 0.8810957706305055,
+     "shuffled": 0.6330652950357543,
+     "index": 0.24803047559475128,
+     "ratio_to_real": 2.8950712890615655,
+     "real_has_it": true,
+     "lost": false
+    },
+    "new_merchant_burst": {
+     "given": 0.6553012130113613,
+     "shuffled": 0.6608164579105953,
+     "index": -0.0055152448992339,
+     "ratio_to_real": -0.023427987762707117,
+     "real_has_it": true,
+     "lost": true
+    },
+    "amount_coherence": {
+     "given": -1.096795486598826,
+     "shuffled": -1.1061097775104536,
+     "index": 0.009314290911627388,
+     "ratio_to_real": -69.4533667938395,
+     "real_has_it": false,
+     "lost": false
+    },
+    "channel_run": {
+     "given": 0.7851803385645588,
+     "shuffled": 0.7605198368951366,
+     "index": 0.024660501669422148,
+     "ratio_to_real": 12.166698966291287,
+     "real_has_it": false,
+     "lost": false
+    },
+    "merchant_recency": {
+     "given": 0.4599504904801659,
+     "shuffled": 0.34038160877995366,
+     "index": 0.11956888170021228,
+     "ratio_to_real": 1.8085301775942597,
+     "real_has_it": true,
+     "lost": false
+    }
+   },
+   "real_drop_minus_arm_drop": 0.12309414927582635,
+   "se": 0.018882455962145203,
+   "verdict": "behaves as if the arrangement is already lost"
+  }
+ },
+ "test_or_development_rows_read": 0,
+ "seconds": 1200
+}

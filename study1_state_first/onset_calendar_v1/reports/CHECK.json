@@ -1,0 +1,62 @@
+{
+ "real_train": {
+  "events": 1123517,
+  "fraud_rows": 1303,
+  "customers_with_fraud": 116,
+  "fraud_runs": 490,
+  "fraud_rows_before_position_400": 0.10360706062931696,
+  "customers_whose_first_fraud_is_before_position_400": 0.15517241379310345,
+  "fraud_rows_in_decile_0": 0.0,
+  "fraud_rows_in_decile_1": 0.04144282425172678,
+  "fraud_rows_in_decile_2": 0.010744435917114352,
+  "fraud_rows_in_decile_3": 0.0,
+  "fraud_rows_in_decile_4": 0.0,
+  "fraud_rows_in_decile_5": 0.1281657712970069,
+  "fraud_rows_in_decile_6": 0.15042210283960092,
+  "fraud_rows_in_decile_7": 0.32233307751343054,
+  "fraud_rows_in_decile_8": 0.15349194167306215,
+  "fraud_rows_in_decile_9": 0.19339984650805833
+ },
+ "arms": {
+  "O": {
+   "tables": 24,
+   "events": 266919.4583333333,
+   "fraud_rows": 353.375,
+   "customers_with_fraud": 27.958333333333332,
+   "fraud_runs": 134.20833333333334,
+   "fraud_rows_before_position_400": 0.12542293335326762,
+   "customers_whose_first_fraud_is_before_position_400": 0.1639906126690117,
+   "fraud_rows_in_decile_0": 0.0038985928630245795,
+   "fraud_rows_in_decile_1": 0.07013965926655001,
+   "fraud_rows_in_decile_2": 0.015191619177878384,
+   "fraud_rows_in_decile_3": 0.00667168684301378,
+   "fraud_rows_in_decile_4": 0.00851587813061072,
+   "fraud_rows_in_decile_5": 0.12394597855707694,
+   "fraud_rows_in_decile_6": 0.11536424552715337,
+   "fraud_rows_in_decile_7": 0.25657105458669743,
+   "fraud_rows_in_decile_8": 0.20967977133779817,
+   "fraud_rows_in_decile_9": 0.1900215137101966,
+   "tv_fraud_rows_by_decile_against_real": 0.10841800577697236
+  },
+  "T": {
+   "tables": 24,
+   "events": 266919.4583333333,
+   "fraud_rows": 392.5416666666667,
+   "customers_with_fraud": 27.791666666666668,
+   "fraud_runs": 153.16666666666666,
+   "fraud_rows_before_position_400": 0.3328316181559469,
+   "customers_whose_first_fraud_is_before_position_400": 0.4412844921647265,
+   "fraud_rows_in_decile_0": 0.10653480084758905,
+   "fraud_rows_in_decile_1": 0.10092228509363095,
+   "fraud_rows_in_decile_2": 0.08261757041297091,
+   "fraud_rows_in_decile_3": 0.08566786675998239,
+   "fraud_rows_in_decile_4": 0.09813606090356675,
+   "fraud_rows_in_decile_5": 0.1186027265139636,
+   "fraud_rows_in_decile_6": 0.0910852512070577,
+   "fraud_rows_in_decile_7": 0.11740207109510775,
+   "fraud_rows_in_decile_8": 0.10383721836824562,
+   "fraud_rows_in_decile_9": 0.09519414879788528,
+   "tv_fraud_rows_by_decile_against_real": 0.42169132384889896
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "rows": 1122214,
+ "fit_rows": 559531,
+ "scored_rows": 562683,
+ "A_first_visit": {
+  "held_out_log_likelihood_per_row": {
+   "position_table": -0.249099232579094,
+   "position_table_plus_place": -0.22383689499696838
+  },
+  "coefficients": {
+   "const": 0.3056,
+   "log1p(k)": 0.1407,
+   "log1p(k)^2": -0.0959,
+   "k==0": 2.8868,
+   "away": 1.0965,
+   "no place yet": -4.5009
+  },
+  "first_visit_rate_by_k": {
+   "0": 0.865,
+   "1": 0.2514,
+   "2-3": 0.421,
+   "4-7": 0.319,
+   "8-15": 0.229,
+   "16-31": 0.1107,
+   "32+": 0.0328
+  },
+  "implied_first_visit_rate_card_present": {
+   "real": {
+    "away": 0.2818321137948153,
+    "home": 0.05475933539647007
+   },
+   "position_table": {
+    "away": 0.07755845277312698,
+    "home": 0.08435163283089549
+   },
+   "with_place": {
+    "away": 0.25867493420109555,
+    "home": 0.06370590185951651
+   }
+  }
+ },
+ "B_repeat_choice": {
+  "repeat_rows_scored": 517167,
+  "fitted_log_weight_of_merchants_used_at_the_place": 1.6,
+  "held_out_log_likelihood_of_the_merchant": {
+   "count": -3.2803360147562075,
+   "count_x_place": -3.1695206677181322
+  },
+  "share_of_repeat_rows_at_a_merchant_already_used_at_the_place": 0.8743713345979152,
+  "share_of_the_count_mass_at_the_place": 0.6963028240850397
+ },
+ "seconds": 40.2,
+ "development_or_test_rows_read": 0
+}

@@ -1,0 +1,44 @@
+{
+  "train_customers": 1000,
+  "train_events": 1123517,
+  "same_rows_and_order_as_the_registered_train_table": true,
+  "target_columns": {
+    "gap": {
+      "encoding": "TABULAR_NUMERIC_BINNED",
+      "cardinality": 2
+    },
+    "receiver_or_mark": {
+      "encoding": "TABULAR_CATEGORICAL",
+      "cardinality": 9411
+    },
+    "amount_or_numeric_value": {
+      "encoding": "TABULAR_NUMERIC_BINNED",
+      "cardinality": 1
+    },
+    "category": {
+      "encoding": "TABULAR_CATEGORICAL",
+      "cardinality": 110
+    },
+    "use_chip": {
+      "encoding": "TABULAR_CATEGORICAL",
+      "cardinality": 3
+    },
+    "card": {
+      "encoding": "TABULAR_CATEGORICAL",
+      "cardinality": 9
+    },
+    "place": {
+      "encoding": "TABULAR_CATEGORICAL",
+      "cardinality": 108
+    },
+    "event_is_fraud": {
+      "encoding": "TABULAR_CATEGORICAL",
+      "cardinality": 3
+    }
+  },
+  "windows_dtype_cast_in_encode": true,
+  "train_sha256": "8044249442ddaa4fda5726d78a8975b7d1950b18209cfdb9f2d1fd33ec60c94c",
+  "registered_train_sha256": "063a1c0f4c30806e5f7254e75b426c75b368be589dd15be047321572747ab719",
+  "development_event_rows_read": 0,
+  "test_rows_read": 0
+}

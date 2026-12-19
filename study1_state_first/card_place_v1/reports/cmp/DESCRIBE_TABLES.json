@@ -1,0 +1,66 @@
+{
+ "train": {
+  "rows": 1123517,
+  "fraud": 1303,
+  "rate": 0.00116,
+  "fraud_online": 0.845,
+  "all_online": 0.119,
+  "one_card": 0.957,
+  "fraud_cust": 116,
+  "cards": 2.57,
+  "fraud_amt_med": 86.0,
+  "amt_med": 29.1
+ },
+ "CTG": {
+  "tables": 10,
+  "rows": 269263.8,
+  "fraud": 16165.2,
+  "rate": 0.06,
+  "fraud_online": 0.8112,
+  "all_online": 0.2074,
+  "one_card": 0.0,
+  "fraud_cust": 240.0,
+  "cards": 8.0,
+  "fraud_amt_med": 82.42,
+  "amt_med": 33.15
+ },
+ "PAR": {
+  "tables": 10,
+  "rows": 269263.8,
+  "fraud": 3702.5,
+  "rate": 0.0137,
+  "fraud_online": 0.1584,
+  "all_online": 0.1317,
+  "one_card": 0.0277,
+  "fraud_cust": 239.1,
+  "cards": 7.977,
+  "fraud_amt_med": 42.6,
+  "amt_med": 42.6
+ },
+ "LfA": {
+  "tables": 10,
+  "rows": 270451.3,
+  "fraud": 400.6,
+  "rate": 0.0015,
+  "fraud_online": 0.8565,
+  "all_online": 0.1177,
+  "one_card": 1.0,
+  "fraud_cust": 26.8,
+  "cards": 2.562,
+  "fraud_amt_med": 90.54,
+  "amt_med": 30.86
+ },
+ "R": {
+  "tables": 10,
+  "rows": 268996.0,
+  "fraud": 250.8,
+  "rate": 0.0009,
+  "fraud_online": 0.8935,
+  "all_online": 0.1773,
+  "one_card": 0.4908,
+  "fraud_cust": 27.9,
+  "cards": 3.526,
+  "fraud_amt_med": 83.9,
+  "amt_med": 33.38
+ }
+}

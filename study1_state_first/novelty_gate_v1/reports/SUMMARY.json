@@ -1,0 +1,158 @@
+{
+ "protocol": "study1_state_first/novelty_gate_v1/PROTOCOL.md",
+ "selftest": false,
+ "real": {
+  "rows": 1123517,
+  "customers": 1000,
+  "frauds": 1303
+ },
+ "rule": {
+  "precondition": 0.05,
+  "works": 0.03,
+  "works_replicated": 0.015,
+  "drop": 0.02
+ },
+ "arms": {
+  "RA": {
+   "tables": 24,
+   "given": {
+    "auprc": 0.3789058840186474,
+    "burst": 0.5754898731642549,
+    "new_rate": 0.08266751925443967,
+    "merchants_per_customer": 93.13020833333333,
+    "minus_pos": 0.03818622845626209,
+    "minus_pos_sem": 0.006576086667032393,
+    "tables_above_pos": 23
+   },
+   "pos": {
+    "auprc": 0.34071965556238526,
+    "burst": 0.6151509487004795,
+    "new_rate": 0.08252734925139306,
+    "merchants_per_customer": 92.96475694444446
+   },
+   "hist": {
+    "auprc": 0.337431177106688,
+    "burst": 0.9421091893874419,
+    "new_rate": 0.08220833756202425,
+    "merchants_per_customer": 92.60590277777777,
+    "minus_pos": -0.003288478455697262,
+    "minus_pos_sem": 0.006421662316070749,
+    "tables_above_pos": 10
+   },
+   "long": {
+    "auprc": 0.3429516934116486,
+    "burst": 0.9539834593438762,
+    "new_rate": 0.08281470630496504,
+    "merchants_per_customer": 93.27621527777778,
+    "minus_pos": 0.0022320378492633277,
+    "minus_pos_sem": 0.006337221023479642,
+    "tables_above_pos": 14
+   },
+   "real": {
+    "auprc": 0.3212406104838103,
+    "burst": 0.8839139111621579,
+    "new_rate": 0.07561879775709524,
+    "merchants_per_customer": 85.25156249999999,
+    "minus_pos": -0.019479045078574956,
+    "minus_pos_sem": 0.005973868867695725,
+    "tables_above_pos": 7
+   }
+  },
+  "real_subset": {
+   "tables": 12,
+   "given": {
+    "auprc": 0.5197583490550987,
+    "burst": 0.9811443233182543,
+    "new_rate": 0.08316997431903018,
+    "merchants_per_customer": 93.59166666666665,
+    "minus_pos": 0.1323251161368236,
+    "minus_pos_sem": 0.010125524041294501,
+    "tables_above_pos": 12
+   },
+   "pos": {
+    "auprc": 0.38743323291827503,
+    "burst": 0.6198498523991101,
+    "new_rate": 0.08303555143905131,
+    "merchants_per_customer": 93.43993055555556
+   },
+   "hist": {
+    "auprc": 0.43609890288524505,
+    "burst": 0.9386692882309022,
+    "new_rate": 0.08280347016182937,
+    "merchants_per_customer": 93.17847222222223,
+    "minus_pos": 0.04866566996697003,
+    "minus_pos_sem": 0.010246278866043195,
+    "tables_above_pos": 12
+   },
+   "long": {
+    "auprc": 0.45014128136497317,
+    "burst": 0.9456454154419642,
+    "new_rate": 0.08275316886482002,
+    "merchants_per_customer": 93.12118055555555,
+    "minus_pos": 0.06270804844669808,
+    "minus_pos_sem": 0.013782064146224172,
+    "tables_above_pos": 11
+   }
+  },
+  "rtf_table": {
+   "tables": 14,
+   "given": {
+    "auprc": 0.32040146795372143,
+    "burst": 0.6553012130113613,
+    "new_rate": 0.06879602233380104,
+    "merchants_per_customer": 77.38214285714287,
+    "minus_pos": 0.06969134047719695,
+    "minus_pos_sem": 0.007509652627135342,
+    "tables_above_pos": 14
+   },
+   "pos": {
+    "auprc": 0.25071012747652444,
+    "burst": 0.611847364557086,
+    "new_rate": 0.08247891029982968,
+    "merchants_per_customer": 92.69315476190476
+   },
+   "hist": {
+    "auprc": 0.23055603922723308,
+    "burst": 0.941593767784832,
+    "new_rate": 0.0825019309842907,
+    "merchants_per_customer": 92.71904761904761,
+    "minus_pos": -0.020154088249291335,
+    "minus_pos_sem": 0.007300599008632578,
+    "tables_above_pos": 2
+   },
+   "long": {
+    "auprc": 0.2360175635360671,
+    "burst": 0.9444843863366688,
+    "new_rate": 0.08254476328976389,
+    "merchants_per_customer": 92.7669642857143,
+    "minus_pos": -0.014692563940457374,
+    "minus_pos_sem": 0.008153150982578697,
+    "tables_above_pos": 5
+   },
+   "real": {
+    "auprc": 0.2153218454919005,
+    "burst": 0.8871037399072413,
+    "new_rate": 0.07642477567680506,
+    "merchants_per_customer": 85.91845238095239,
+    "minus_pos": -0.03538828198462394,
+    "minus_pos_sem": 0.007142202054767459,
+    "tables_above_pos": 1
+   }
+  }
+ },
+ "test_or_development_rows_read": 0,
+ "precondition_real_given_minus_pos": 0.1323251161368236,
+ "verdict": "drop: even the real arrangement does not raise the synthetic tables",
+ "replicated_in_rtf_table": false,
+ "short_memory_alone_works": false,
+ "share_of_gap_to_real": {
+  "RA": 0.01246679031063287,
+  "rtf_table": -0.054609407392668764
+ },
+ "given_reproduces_clustering_check_v1": {
+  "real_subset": true,
+  "RA": true,
+  "rtf_table": true
+ },
+ "seconds": 2684
+}

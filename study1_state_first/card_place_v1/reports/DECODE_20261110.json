@@ -1,0 +1,266 @@
+[
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261120,
+  "events": 246406,
+  "frauds": 394,
+  "decode": {
+   "first": 9995,
+   "ref": 225243
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261121,
+  "events": 264971,
+  "frauds": 297,
+  "decode": {
+   "first": 10086,
+   "ref": 242637
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261122,
+  "events": 258274,
+  "frauds": 354,
+  "decode": {
+   "first": 10164,
+   "ref": 236066
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261123,
+  "events": 266234,
+  "frauds": 320,
+  "decode": {
+   "first": 10094,
+   "ref": 243934
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261400,
+  "events": 258108,
+  "frauds": 488,
+  "decode": {
+   "first": 10085,
+   "ref": 235861
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261401,
+  "events": 257082,
+  "frauds": 273,
+  "decode": {
+   "first": 10106,
+   "ref": 235427
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261402,
+  "events": 267649,
+  "frauds": 259,
+  "decode": {
+   "first": 10145,
+   "ref": 245382
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261403,
+  "events": 262702,
+  "frauds": 317,
+  "decode": {
+   "first": 10116,
+   "ref": 241078
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261404,
+  "events": 285058,
+  "frauds": 288,
+  "decode": {
+   "first": 10231,
+   "ref": 261658
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261405,
+  "events": 261473,
+  "frauds": 384,
+  "decode": {
+   "first": 10130,
+   "ref": 239764
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261406,
+  "events": 265272,
+  "frauds": 365,
+  "decode": {
+   "first": 10074,
+   "ref": 243013
+  }
+ },
+ {
+  "arm": "BA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261407,
+  "events": 281792,
+  "frauds": 707,
+  "decode": {
+   "first": 10337,
+   "ref": 257900
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261120,
+  "events": 246406,
+  "frauds": 394,
+  "decode": {
+   "first": 9980,
+   "ref": 225288
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261121,
+  "events": 264971,
+  "frauds": 297,
+  "decode": {
+   "first": 10079,
+   "ref": 242682
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261122,
+  "events": 258274,
+  "frauds": 354,
+  "decode": {
+   "first": 10105,
+   "ref": 236438
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261123,
+  "events": 266234,
+  "frauds": 320,
+  "decode": {
+   "first": 10085,
+   "ref": 244074
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261400,
+  "events": 258108,
+  "frauds": 488,
+  "decode": {
+   "first": 10064,
+   "ref": 235936
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261401,
+  "events": 257082,
+  "frauds": 273,
+  "decode": {
+   "first": 10134,
+   "ref": 235181
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261402,
+  "events": 267649,
+  "frauds": 259,
+  "decode": {
+   "first": 10210,
+   "ref": 245364
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261403,
+  "events": 262702,
+  "frauds": 317,
+  "decode": {
+   "first": 10153,
+   "ref": 241339
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261404,
+  "events": 285058,
+  "frauds": 288,
+  "decode": {
+   "first": 10275,
+   "ref": 262148
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261405,
+  "events": 261473,
+  "frauds": 384,
+  "decode": {
+   "first": 10167,
+   "ref": 239735
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261406,
+  "events": 265272,
+  "frauds": 365,
+  "decode": {
+   "first": 10061,
+   "ref": 243458
+  }
+ },
+ {
+  "arm": "LfA",
+  "fit_seed": 20261110,
+  "generation_seed": 20261407,
+  "events": 281792,
+  "frauds": 707,
+  "decode": {
+   "first": 10342,
+   "ref": 257950
+  }
+ }
+]

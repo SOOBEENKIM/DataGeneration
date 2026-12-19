@@ -1,0 +1,9 @@
+{
+ "section": "PROTOCOL 19.2",
+ "tables": 127,
+ "max_abs_difference_from_the_stored_auprc": {
+  "v2": 5.551115123125783e-17,
+  "old": 5.551115123125783e-17
+ },
+ "same_as_the_stored_scores": true
+}

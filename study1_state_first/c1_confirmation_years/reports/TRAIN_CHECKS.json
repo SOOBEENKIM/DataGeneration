@@ -1,0 +1,157 @@
+{
+ "2013": {
+  "train_customers": 1000,
+  "rows": 1123517,
+  "fraud_rows": 1303,
+  "fraud_customers": 116,
+  "fraud_runs": 490,
+  "mean_run_length": 2.659183673469388,
+  "continuation": 0.6239447429009977,
+  "fraud": {
+   "online": 0.8449731389102072,
+   "merchant_abroad": 0.0,
+   "chip": 0.0,
+   "swipe": 0.15502686108979277
+  },
+  "normal": {
+   "online": 0.11801225078282752,
+   "merchant_abroad": 0.006344600940640556
+  },
+  "fraud_rows_by_quarter": {
+   "1": 68,
+   "2": 0,
+   "3": 549,
+   "4": 686
+  },
+  "fraud_abroad_by_quarter": {
+   "1": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  }
+ },
+ "2015": {
+  "train_customers": 994,
+  "rows": 1132162,
+  "fraud_rows": 2156,
+  "fraud_customers": 261,
+  "fraud_runs": 906,
+  "mean_run_length": 2.3796909492273732,
+  "continuation": 0.5803156917363046,
+  "fraud": {
+   "online": 0.8483302411873841,
+   "merchant_abroad": 0.0,
+   "chip": 0.08441558441558442,
+   "swipe": 0.06725417439703155
+  },
+  "normal": {
+   "online": 0.12317014245942057,
+   "merchant_abroad": 0.006750406635009018
+  },
+  "fraud_rows_by_quarter": {
+   "1": 10,
+   "2": 587,
+   "3": 686,
+   "4": 873
+  },
+  "fraud_abroad_by_quarter": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  }
+ },
+ "2016": {
+  "train_customers": 988,
+  "rows": 1122650,
+  "fraud_rows": 2490,
+  "fraud_customers": 535,
+  "fraud_runs": 1223,
+  "mean_run_length": 2.0359771054783318,
+  "continuation": 0.5088353413654618,
+  "fraud": {
+   "online": 0.8602409638554217,
+   "merchant_abroad": 0.0,
+   "chip": 0.07951807228915662,
+   "swipe": 0.060240963855421686
+  },
+  "normal": {
+   "online": 0.12295922011141265,
+   "merchant_abroad": 0.006183938008855878
+  },
+  "fraud_rows_by_quarter": {
+   "1": 742,
+   "2": 625,
+   "3": 621,
+   "4": 502
+  },
+  "fraud_abroad_by_quarter": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  }
+ },
+ "2018": {
+  "train_customers": 975,
+  "rows": 1114721,
+  "fraud_rows": 1578,
+  "fraud_customers": 159,
+  "fraud_runs": 1051,
+  "mean_run_length": 1.5014272121788772,
+  "continuation": 0.3343908629441624,
+  "fraud": {
+   "online": 0.062103929024081114,
+   "merchant_abroad": 0.9258555133079848,
+   "chip": 0.8453738910012675,
+   "swipe": 0.09252217997465145
+  },
+  "normal": {
+   "online": 0.12353219667194601,
+   "merchant_abroad": 0.006192376002005133
+  },
+  "fraud_rows_by_quarter": {
+   "1": 315,
+   "2": 440,
+   "3": 339,
+   "4": 484
+  },
+  "fraud_abroad_by_quarter": {
+   "1": 1.0,
+   "2": 1.0,
+   "3": 1.0,
+   "4": 0.7582644628099173
+  }
+ },
+ "2019": {
+  "train_customers": 970,
+  "rows": 1105307,
+  "fraud_rows": 1488,
+  "fraud_customers": 160,
+  "fraud_runs": 1065,
+  "mean_run_length": 1.3971830985915492,
+  "continuation": 0.2842741935483871,
+  "fraud": {
+   "online": 0.0,
+   "merchant_abroad": 1.0,
+   "chip": 0.9025537634408602,
+   "swipe": 0.09744623655913978
+  },
+  "normal": {
+   "online": 0.12329195275674726,
+   "merchant_abroad": 0.006777379262360949
+  },
+  "fraud_rows_by_quarter": {
+   "1": 423,
+   "2": 491,
+   "3": 390,
+   "4": 184
+  },
+  "fraud_abroad_by_quarter": {
+   "1": 1.0,
+   "2": 1.0,
+   "3": 1.0,
+   "4": 1.0
+  }
+ },
+ "note": "train-role customers of each year only; no development or test customer read; nothing here was used to choose or change any setting"
+}

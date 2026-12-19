@@ -1,0 +1,32 @@
+{
+ "model": "ctgan",
+ "year": 2013,
+ "budget_seconds": 10800,
+ "default_epochs": 300,
+ "trials": [
+  {
+   "K": null,
+   "one_hot_width": 25221,
+   "estimated_gb": 211.1,
+   "cap_gb": 40,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 2000,
+   "one_hot_width": 2134,
+   "estimated_gb": 17.9,
+   "cap_gb": 40,
+   "seconds": [
+    1071.6,
+    1139.0
+   ],
+   "seconds_per_epoch": 33.7216671705246,
+   "epochs": 300,
+   "gpu_peak_gb": 0.5
+  }
+ ],
+ "K": 2000,
+ "epochs": 300,
+ "rule": "largest K whose timing run fits in memory and whose epoch rule gives at least a quarter of the default; else the last step that fits"
+}

@@ -1,0 +1,23 @@
+{
+ "sources": {
+  "train": "/home/ssd-990/soobeenkim/cof-seqgen-0707-2119-Version3-complete/research-argn-state-first/artifacts/ibm_tabformer_v1/prepared/train.parquet",
+  "dev": "/home/ssd-990/soobeenkim/cof-seqgen-0707-2119-Version3-complete/research-argn-state-first/artifacts/ibm_tabformer_v1/prepared/validation.parquet"
+ },
+ "source_sha256": {
+  "train": "063a1c0f4c30806e5f7254e75b426c75b368be589dd15be047321572747ab719",
+  "dev": "00e2ee35671c6ceee60c2b98fd4742d06ac67665555ca0f5d492715d221210ea"
+ },
+ "protocol_sha256": "d0920d7acd164dd5f97261e83f57a04b775bfd88f198725d398dec2edaea8e2b",
+ "script_sha256": "3e4d742e4361702f12ec87bae75c3483fa48d9aa27fc8775e33980504c84f7a3",
+ "fraud_utility_sha256": "f6bbbf9cc3875ce6b52a156a7ab6d6b0bbeb7b9e48a1c721bc06acf22720bed9",
+ "seed": 20261128,
+ "floor_draws": 100,
+ "real_draws": 8,
+ "delay_days": 7,
+ "min_others": 5,
+ "generations": 12,
+ "skipped": 0,
+ "test_read": false,
+ "seconds": 879,
+ "created_utc": "2026-11-27T08:36:15Z"
+}

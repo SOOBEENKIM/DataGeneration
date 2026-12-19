@@ -1,0 +1,53 @@
+{
+ "model": "ctgan",
+ "budget_seconds": 25920,
+ "default_epochs": 300,
+ "rows": 1123517,
+ "trials": [
+  {
+   "K": null,
+   "cuda": true,
+   "one_hot_width": 25332,
+   "estimated_gb": 212.2,
+   "cap_gb": 10,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 2000,
+   "cuda": true,
+   "one_hot_width": 2245,
+   "estimated_gb": 19.0,
+   "cap_gb": 10,
+   "out_of_memory": true,
+   "error": "estimated memory above the cap; not attempted"
+  },
+  {
+   "K": 500,
+   "cuda": true,
+   "one_hot_width": 745,
+   "estimated_gb": 6.4,
+   "cap_gb": 10,
+   "timed_epochs": 6,
+   "seconds_total": 647.2,
+   "train_seconds": 427.1,
+   "before_training_seconds": 216.5,
+   "epoch_seconds": [
+    71.56,
+    71.29,
+    70.79,
+    71.6,
+    71.12,
+    70.77
+   ],
+   "seconds_per_epoch": 71.114,
+   "epochs": 300,
+   "gpu_peak_gb": 0.18,
+   "peak_rss_gb": 17.13
+  }
+ ],
+ "K": 500,
+ "cuda": true,
+ "epochs": 300,
+ "rule": "first step, in the registered order, whose timing run fits in memory and whose epoch rule gives at least a quarter of the default; else the last step that fits"
+}
