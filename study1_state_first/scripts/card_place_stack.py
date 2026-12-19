@@ -80,7 +80,8 @@ def generate_one(L, arm, fs, gs, dest, extra=None):
 
 REGISTERED = {fs: [20261100 + 10 * i + j for j in range(4)] + [20261200 + 100 * i + j for j in range(8)] for i, fs in enumerate(FITS)}   # the 12 seeds per fit of the registered development evaluation
 PLACE_PARAMS = OUT / "stack/place_state.json"
-ARM_PARTS = {"L": ("place", "merchant", "fraud", "card"), "Lp": ("place", "merchant"), "Lf": ("fraud", "card"), "Lg": ("fraud", "card")}
+ARM_PARTS = {"L": ("place", "merchant", "fraud", "card"), "Lp": ("place", "merchant"), "Lf": ("fraud", "card"), "Lg": ("fraud", "card"),
+             "Lnc": ("fraud",), "Lnf": ("card", "fraud_place"), "Lnp": ("card", "fraud_card")}      # section 23 (ablation of Lf): without the card memory of normal rows / without the fraud-card rule / without the place side
 FRAUD_CARD = OUT / "stack/fraud_card.json"      # section 18: arm Lg = Lf with the first fraud card drawn by usage ** alpha_F (fitted on train, card_place_fraud_card.py)   # B = none
 
 

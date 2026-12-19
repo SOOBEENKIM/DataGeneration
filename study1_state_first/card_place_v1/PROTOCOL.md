@@ -452,3 +452,43 @@ C2 등록([c2_other_families/PROTOCOL.md](../c2_other_families/PROTOCOL.md))의 
 - **분류**: 평가의 폭을 넓히는 확인. 모델 변경 없음, 새 후보 없음, 새로움 주장의 근거 아님.
 - **실행**: `card_place_boot.py scores --cmp --detector logistic`(행별 점수는 `artifacts/…/boot_logistic/`, 표별 값은 `reports/UTILITY_det_logistic.csv`) → `boot --cmp --detector logistic`(`reports/BOOT_5runs_cmp_logistic.json`). 스크립트에는 탐지기 이름을 받는 인자와 출력 이름만 더한다. `stable`의 계산과 저장된 파일은 그대로 둔다.
 - **등록 전 점검(탐지 수치 없음)**: 없음. 코드가 끝까지 도는지는 임시 폴더에 표 2개·재표본 3회로만 확인하고 값은 보지 않는다.
+
+## 23. 부품을 조각별로 하나씩 뺀 실험 (2026-12-19 추가; 새 팔의 등록 표를 하나도 생성하기 전 — 앞 절은 고치지 않음)
+
+사용자 결정(2026-12-19): "push하고 2번 시작"(남은 일 가운데 "아이디어의 어느 부분이 효과를 내는가 — 조각별 실험 표, 학습 5회").
+
+- **묻는 것**: 채택 모델 `LfA`의 부품은 세 조각으로 되어 있다. 조각 하나를 빼면 탐지 성능이 내려가는가 — 어느 조각이 `LfA − BA`(+.068; [결과 §16](RESULTS.md))를 만드는가.
+- **조각 셋**(`benchmarks/argn_place_state.py`; 채택 모델은 `("fraud", "card")` = 셋 모두)
+  1. **정상 거래의 카드 기억**(`card`): 정상 행의 카드를 새 카드(확률 ν) 또는 쓰던 카드(사용 횟수^α에 비례)로 고른다.
+  2. **사기 카드 규칙**(`fraud_card`): 사기 행의 카드는 그 고객의 사기 카드 한 장(첫 사기 행에서는 쓰던 카드 가운데 사용 횟수^α에 비례해 고름).
+  3. **장소 쪽**(`fraud_place`): card-present 사기 행의 장소는 앞 사기와 같은 장소(확률 r) 또는 사기 장소 분포 π_F. 이 조각에는 "online 행의 장소는 ONLINE, card-present 행의 장소는 ONLINE이 아니다"라는 맞춤(모든 행)이 함께 들어 있다 — 지금까지 `fraud`가 켜지면 함께 켜지던 것이며 따로 떼지 않는다.
+- **팔(새로 생성하는 것 셋 — 하나씩 뺀 것)**
+  - `Lnc`(금액 단계 뒤 `LncA`): 조각 1을 뺌 = `("fraud",)`. 정상 행의 카드는 뼈대의 출력 그대로.
+  - `Lnf`(`LnfA`): 조각 2를 뺌 = `("card", "fraud_place")`. 사기 행의 카드는 뼈대의 출력 그대로.
+  - `Lnp`(`LnpA`): 조각 3을 뺌 = `("card", "fraud_card")`. 장소는 모든 행에서 뼈대의 출력 그대로.
+  - 비교의 양 끝은 이미 있는 것 그대로다: `BA`(셋 모두 없음), `LfA`(셋 모두 있음). 다시 생성하지 않는다.
+- **설정**: 학습 5회(fit seed 20261108 – 20261112)의 뼈대와 사기 전용 출력층 그대로(새 학습 없음). 생성 seed는 `BA`·`LfA`와 같은 등록 목록 12개씩 → 팔마다 표 60개, 모두 180개. train에서 맞춘 값(`place_state.json`: ν, α, r, π_F)은 지금 것 그대로이며 다시 맞추지 않는다. 금액 단계와 채점은 지금까지와 같다(`card_place_eval.py decode` → `evaluate`, tag `abl`; 등록 탐지기 `stable`, `old`·`v2` 특성, development 고객). test는 열지 않는다.
+- **보고**
+  1. 표: 방법이 행(`LfA`, 조각 1을 뺀 것, 조각 2를 뺀 것, 조각 3을 뺀 것, `BA`), 칸 = 학습 5회의 평균 ± 표준편차(n − 1) — AUPRC(`v2` 주, `old` 함께), Recall@1% (card-present 사기), Recall@1% (online 사기). 학습별 값도 적는다(`card_place_table3.py` → `reports/TABLE3_5runs_abl.json`).
+  2. 짝지은 차이의 95% 구간: §19.2의 절차 그대로(B = 2,000, seed 20261213, (i) 고객만 / (ii) 고객과 fit; 다섯 팔은 같은 뼈대이므로 같은 fit 재표본을 쓴다). 비교 일곱: `LfA − BA`, `LfA − LncA`, `LfA − LnfA`, `LfA − LnpA`, `LncA − BA`, `LnfA − BA`, `LnpA − BA`. 기록 `reports/BOOT_5runs_abl.json`, `BOOT_SCORES_5runs_abl.json`. 점검: 여기서 다시 계산된 `LfA − BA`와 두 팔의 값이 `BOOT_5runs.json`의 값과 같아야 한다(같은 난수, 같은 표).
+  3. 구조 통계(§4)를 새 팔 셋에서 잰 값: 사기가 카드 한 장인 고객의 비율, 고객당 카드 수 등(`card_place_stack.py check --registered --tag abl`; 생성 표와 train만 읽음).
+  4. 두 번째 탐지기(§22의 `logistic`, 같은 설정)로 새 표 180개를 채점한 값과 같은 일곱 비교의 구간을 나란히 적는다(`reports/UTILITY_det_logistic_abl.csv`, `TABLE3_5runs_abl_logistic.json`, `BOOT_5runs_abl_logistic.json`). 주 결과는 `stable`이다.
+- **어떻게 읽는가(미리 적음)**: 구간은 §19.2의 규칙 그대로 읽는다. 조각 하나에 대해 `LfA − (그 조각을 뺀 것)`이
+  - 양수이고 (i) 구간이 0을 포함하지 않는다 → "이 조각을 빼면 내려간다"((ii)도 0을 포함하지 않으면 "학습과 평가 고객 둘 다를 넘는 차이").
+  - (i) 구간이 0을 포함한다 → "이 고객 수로는 가르지 못한다".
+  - 음수이고 (i) 구간이 0을 포함하지 않는다 → "이 조각을 빼면 오른다". 그대로 적는다.
+  - 두 탐지기를 함께 읽는 말은 §22의 셋에 "부호는 같고 두 탐지기 모두에서 가르지 못한다"를 더한 넷이다(§18에서 드러난 빈틈을 여기서는 미리 메운다).
+  - 새 판정 말이나 채택 기준을 만들지 않는다. 주 지표는 `v2` AUPRC다.
+- **바꾸지 않는 것(미리 적음)**: 결과가 어떻든 채택 모델은 `LfA` 그대로다. 어떤 조각이 효과가 없거나 빼는 쪽이 높게 나와도 그대로 적고, 모델을 바꾸려면 사용자의 결정과 날짜 있는 수정안이 필요하다. 팔은 이 셋으로 고정한다 — 결과를 본 뒤 팔을 더하려면 새 등록이 필요하다. 학습 횟수(5)와 학습당 표 수(12)도 그대로다.
+- **한계(미리 적음)**
+  - 하나씩 뺀 것만 한다. 조각 하나만 넣은 팔, 둘씩 뺀 팔은 없다 — 조각 사이의 상호작용(예: 사기 카드 규칙은 카드 기억이 있어야 뜻이 있는가)은 이 표에서 일부만 보인다.
+  - TabularARGN 기반만 한다. REaLTabFormer 쪽은 표 하나의 생성에 약 2.3시간이 걸려(팔 셋 × 표 10개 ≈ 69시간) 하지 않는다.
+  - 조각 3에는 장소와 결제방식의 맞춤이 함께 들어 있어, "사기 장소의 이어짐"만의 효과를 따로 떼지 못한다.
+  - 뺀 팔에서 값(ν, α, r, π_F)을 다시 맞추지 않는다. 탐지기의 `v2` 특성은 카드 5개·장소 4개를 모두 쓴다(뺀 조각에 맞춰 특성을 줄이지 않는다).
+  - 자료 한 벌, development 고객 240명(card-present 사기 58행)을 여러 번 본 뒤의 구간이다. 구간은 여러 비교에 대해 보정하지 않는다. test 확인을 대신하지 않는다.
+- **앞의 기록과의 관계**: 2026-12-03의 부분별 실험(§12 등록, [결과 §9](RESULTS.md))은 "위치·가맹점 쪽(`LpA`)"과 "사기·카드 쪽(`LfA`)"을 학습 2회로 갈랐고, 그 결과로 `LfA`를 채택했다. 이 절은 채택된 `LfA` 안을 다시 세 조각으로 나누어 학습 5회로 잰다. `LpA`는 다시 하지 않는다.
+- **분류**: 진단용 대조(조각별 제거 실험). 모델 변경 없음, 새 후보 없음, 새로움 주장의 근거 아님.
+- **구현(생성 전)**: `benchmarks/argn_place_state.py`에 `fraud`의 두 반쪽을 따로 켜는 이름 `fraud_card`, `fraud_place`를 더했다(`fraud`가 켜지면 둘 다 켜짐 — 앞의 팔의 계산은 같다). `card_place_stack.py`의 팔 목록에 `Lnc`, `Lnf`, `Lnp`, `card_place_eval.py`의 금액 단계 이름에 `LncA`, `LnfA`, `LnpA`, `card_place_table3.py`의 팔 목록과 출력 이름(`_abl`), `card_place_boot.py`에 `--abl`(읽는 팔 다섯, 비교 일곱, 출력 이름 `_abl`; 표별 재표본 계산을 여러 프로세스로 나눔 — 계산식과 더하는 순서는 같다).
+- **등록 전 점검(탐지 수치 없음)**: (1) 바꾼 모듈로 `Lf`의 등록 표 하나(fit 20261108, seed 20261100)를 임시 폴더에 다시 생성해 저장된 표와 sha256이 같은지 본다. (2) 새 팔 셋을 등록 목록에 없는 seed(20269901)로 임시 폴더에 한 번씩 생성해 끝까지 도는지와 모듈의 행 수 세기(뺀 조각이 0행에 작용하는지)만 본다. 탐지기는 돌리지 않는다. (3) `--abl` 경로는 이미 있는 팔(`LgA`)을 대신 넣고 재표본 3회·표 30개로 여러 프로세스와 한 프로세스의 결과가 같은지만 본다(값은 보지 않음).
+- **예상 시간(앞의 기록에서)**: 표 하나 생성 약 3.1분 → 180개 약 9.5시간. 금액 단계·채점 약 1시간, 구간 계산(두 탐지기) 약 1 – 2시간. 모두 약 12 – 13시간. GPU는 하나씩 차례로 쓴다.
+- **실행**: 팔마다 fit 다섯을 차례로 `card_place_stack.py generate --seed {fit} --arms {팔} --registered` → `card_place_eval.py decode --seed {fit} --arms Lnc Lnf Lnp --tag abl` → `evaluate --seed {fit} --arms LncA LnfA LnpA --tag abl` → `card_place_table3.py` → `card_place_boot.py scores --abl` → `boot --abl` → `scores --abl --detector logistic` → `boot --abl --detector logistic` → `card_place_stack.py check --arms B Lf Lnc Lnf Lnp --registered --tag abl`(구조 통계는 마지막에; 여기서 실패해도 앞의 채점은 남는다). 어느 단계가 실패하면 거기서 멈추고 기록한다. 점수 파일은 180개가 모두 채점된 뒤에 처음 읽는다.

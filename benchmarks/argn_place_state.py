@@ -27,7 +27,7 @@ import pandas as pd
 import torch
 
 LABEL, MERCHANT, CHANNEL, CARD, PLACE, RARE, ONLINE, ONLINE_PLACE = "event_is_fraud", "receiver_or_mark", "use_chip", "card", "place", "_RARE_", "Online Transaction", "ONLINE"
-PARTS = ("place", "merchant", "fraud", "card")
+PARTS = ("place", "merchant", "fraud", "card", "fraud_card", "fraud_place")      # 2026-12-19 (PROTOCOL section 23): "fraud" = "fraud_card" + "fraud_place"; the two halves can be switched separately for the ablation arms
 GATE_FEATURES = ["const", "log1p(k)", "log1p(k)^2", "k==0", "away", "no place yet"]
 ALPHAS = np.round(np.linspace(0.0, 1.5, 16), 2)      # exponent on a card's past usage when a used card is chosen
 
@@ -156,7 +156,7 @@ def place_module(stats, params, parts=PARTS, home_codes=None):
     c1 = int(stats["columns"][LABEL]["codes"]["1"]); rare = int(stats["columns"][MERCHANT]["codes"][RARE]); on_u = int(stats["columns"][CHANNEL]["codes"][ONLINE]); on_p = int(stats["columns"][PLACE]["codes"][ONLINE_PLACE])
     P, C, V = len(stats["columns"][PLACE]["codes"]), len(stats["columns"][CARD]["codes"]), len(stats["columns"][MERCHANT]["codes"]); assert P == params["n_places"] and C == params["n_cards"]
     card_real = torch.tensor([i for s, i in stats["columns"][CARD]["codes"].items() if str(s).isdigit()], dtype=torch.long)       # real card codes (not the rare / null tokens)
-    parent_model = generation.SequentialModel; do = {p: (p in parts) for p in PARTS}
+    parent_model = generation.SequentialModel; do = {p: (p in parts) for p in PARTS}; do_fc = do["fraud"] or do["fraud_card"]; do_fp = do["fraud"] or do["fraud_place"]      # with "fraud" both are on, as before
     counter = dict(rows=0, proposals_stay=0.0, proposals_move=0.0, place_rows_from_state=0, place_rows_from_backbone=0, place_rows_online=0, fraud_place_rows=0, card_rows_normal=0, card_rows_fraud=0, gate_rows=0)
 
     class PlaceModel(parent_model):
@@ -202,13 +202,13 @@ def place_module(stats, params, parts=PARTS, home_codes=None):
             if sub not in (card_key, place_key) or self.pl_label is None:
                 return output
             fraud = self.pl_label.eq(c1); B = len(fraud); dev = output.device; ar = torch.arange(B, device=dev); back = torch.softmax(output[:, -1, :].double(), -1); new = back.clone(); st = self.pl_st
-            if sub == card_key and (do["card"] or do["fraud"]):
+            if sub == card_key and (do["card"] or do_fc):
                 cc = self.pl_ccount.double(); used = cc.gt(0); any_used = used.any(1); ca = torch.where(used, cc.clamp(min=1.0) ** params.get("card_alpha", 1.0), torch.zeros_like(cc)); p_used = ca / ca.sum(1, keepdim=True).clamp(min=1e-300)
                 if do["card"]:
                     real = torch.zeros(C, dtype=torch.bool, device=dev); real[self.pl_card_real] = True; pn = back.masked_fill(used | ~real.unsqueeze(0), 0.0); can_new = pn.sum(1).gt(1e-12); pn = pn / pn.sum(1, keepdim=True).clamp(min=1e-300)
                     n = self.mm_counts.sum(1); b = torch.bucketize(n, self.pl_edges, right=True); nu = self.pl_nu[used.sum(1).clamp(max=8), b]; nu = torch.where(any_used, nu, torch.ones_like(nu)); nu = torch.where(can_new, nu, torch.zeros_like(nu))
                     pr = nu.unsqueeze(1) * pn + (1 - nu).unsqueeze(1) * p_used; ok = ~fraud & (can_new | any_used); new[ok] = pr[ok]; counter["card_rows_normal"] += int(ok.sum())
-                if do["fraud"] and fraud.any():
+                if do_fc and fraud.any():
                     fc = st[:, 2]; has = fraud & fc.ge(0); oh = torch.zeros_like(new); oh[ar, fc.clamp(min=0)] = 1.0; new[has] = oh[has]
                     first = fraud & fc.lt(0) & any_used; fa = params.get("fraud_card_alpha")      # 2026-12-12 (PROTOCOL section 18): a separate exponent for the first fraud card; absent = the card exponent, as before
                     if fa is None:
@@ -216,13 +216,13 @@ def place_module(stats, params, parts=PARTS, home_codes=None):
                     else:
                         cf = torch.where(used, cc.clamp(min=1.0) ** float(fa), torch.zeros_like(cc)); p_first = cf / cf.sum(1, keepdim=True).clamp(min=1e-300)
                     new[first] = p_first[first]; counter["card_rows_fraud"] += int(fraud.sum())
-            elif sub == place_key and (do["place"] or do["fraud"]) and self.pl_u is not None:
+            elif sub == place_key and (do["place"] or do_fp) and self.pl_u is not None:
                 online = self.pl_u.eq(on_u); oh_on = torch.zeros_like(new); oh_on[:, on_p] = 1.0; new[online] = oh_on[online]; counter["place_rows_online"] += int(online.sum())
                 pres = ~online; nb_ = back.clone(); nb_[:, on_p] = 0.0; nb_ = nb_ / nb_.sum(1, keepdim=True).clamp(min=1e-300); new[pres] = nb_[pres]              # a card-present row is never ONLINE
                 if do["place"]:
                     zp = self.pl_zp; rows = pres & ~fraud & zp.ge(0); oh = torch.zeros_like(new); oh[ar, zp.clamp(min=0)] = 1.0; new[rows] = oh[rows]
                     counter["place_rows_from_state"] += int(rows.sum()); counter["place_rows_from_backbone"] += int((pres & ~fraud & zp.lt(0)).sum())
-                if do["fraud"]:
+                if do_fp:
                     rows = pres & fraud
                     if rows.any():
                         fpl = st[:, 3]; oh = torch.zeros_like(new); oh[ar, fpl.clamp(min=0)] = 1.0; r = torch.where(fpl.ge(0), torch.full((B,), params["r_same"], dtype=torch.float64, device=dev), torch.zeros(B, dtype=torch.float64, device=dev))
