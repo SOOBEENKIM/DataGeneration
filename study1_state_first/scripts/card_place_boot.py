@@ -21,16 +21,19 @@ CMP = ["CTG", "PAR"]      # section 21: with --cmp these two arms and six pairs 
 PAIRS = [("LfA", "BA"), ("LgA", "LfA"), ("LgA", "BA"), ("RLf", "R"), ("RLg", "RLf"), ("RLg", "R"), ("LfA", "R"), ("LgA", "R"), ("LfA", "RLf"), ("LgA", "RLg"), ("real_train", "LgA")]
 PAIRS_CMP = [("LfA", "CTG"), ("LfA", "PAR"), ("BA", "CTG"), ("BA", "PAR"), ("R", "CTG"), ("R", "PAR")]
 USE_CMP = False
+ABL = ["LncA", "LnfA", "LnpA"]      # section 23: with --abl only BA, LfA and these three arms are read (same backbone and fits, 12 tables per fit); reports get the suffix _abl and the earlier files are kept
+PAIRS_ABL = [("LfA", "BA"), ("LfA", "LncA"), ("LfA", "LnfA"), ("LfA", "LnpA"), ("LncA", "BA"), ("LnfA", "BA"), ("LnpA", "BA")]
+USE_ABL = False
 DET = "stable"      # section 22: --detector logistic scores the same tables with the second detector; its files get their own folder and the suffix _logistic, the files of `stable` are kept
 
 
 def tables():
     out = []
-    for arm in OURS + RTF + (CMP if USE_CMP else []):
+    for arm in (["BA", "LfA"] + ABL if USE_ABL else OURS + RTF + (CMP if USE_CMP else [])):
         for i, fs in enumerate(FITS):
-            for gs in (ce.seeds_of(fs) if arm in OURS else [20261100 + 10 * i, 20261101 + 10 * i]):
+            for gs in (ce.seeds_of(fs) if arm in OURS + ABL else [20261100 + 10 * i, 20261101 + 10 * i]):
                 p = ce.table_path(arm, fs, gs); assert p.exists(), p; out.append((arm, fs, gs, str(p)))
-    return out + [("real_train", 0, 0, str(ce.TRAIN))]
+    return out + ([] if USE_ABL else [("real_train", 0, 0, str(ce.TRAIN))])
 
 
 def _score(job):
@@ -56,7 +59,7 @@ def _score(job):
 
 def cmd_scores(a):
     from concurrent.futures import ProcessPoolExecutor
-    BOOT.mkdir(parents=True, exist_ok=True); jobs = [j for j in tables() if not USE_CMP or j[0] in CMP or DET != "stable"]      # --cmp: only the new tables are scored; the stored scores of the other tables (checked in BOOT_SCORES_5runs.json) are used as they are. Another detector: every table
+    BOOT.mkdir(parents=True, exist_ok=True); jobs = [j for j in tables() if (j[0] in ABL if USE_ABL else (not USE_CMP or j[0] in CMP or DET != "stable"))]      # --cmp: only the new tables are scored; the stored scores of the other tables (checked in BOOT_SCORES_5runs.json) are used as they are. Another detector: every table
     jobs = [j + (DET, str(BOOT)) for j in jobs][:a.limit or None]
     with ProcessPoolExecutor(max_workers=a.jobs, initializer=ce._init, initargs=(a.threads,)) as pool:
         rows = list(pool.map(_score, jobs))
@@ -69,14 +72,14 @@ def cmd_scores(a):
         m.loc[m.arm.eq("real_train"), f"{s}_auprc_stored"] = real[f"{s}_auprc"]
     assert m.v2_auprc_stored.notna().all(); worst = {s: float((m[f"{s}_auprc"] - m[f"{s}_auprc_stored"]).abs().max()) for s in SETS}
     ce._init(a.threads); t0 = ce._TEST; meta = pd.DataFrame(dict(entity_id=t0.entity_id.to_numpy(), y=t0.y.to_numpy().astype(np.int8), online=(t0[f"chan_{ce.ONLINE}"].to_numpy() == 1))); meta.to_parquet(BOOT / "meta.parquet", index=False)
-    rep = dict(section=("PROTOCOL 19.2" if NF == 3 else "PROTOCOL 20") + (" + 21" if USE_CMP else ""), training_runs=NF, tables=len(t), max_abs_difference_from_the_stored_auprc=worst, same_as_the_stored_scores=bool(max(worst.values()) < 1e-9)); (REPORTS / f"BOOT_SCORES{SUF}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8"); print(json.dumps(rep))
+    rep = dict(section=("PROTOCOL 19.2" if NF == 3 else "PROTOCOL 20") + (" + 21" if USE_CMP else "") + (" + 23" if USE_ABL else ""), training_runs=NF, tables=len(t), max_abs_difference_from_the_stored_auprc=worst, same_as_the_stored_scores=bool(max(worst.values()) < 1e-9)); (REPORTS / f"BOOT_SCORES{SUF}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8"); print(json.dumps(rep))
 
 
 def scores_other(a, t):
     """Section 22: no stored value to compare with; the per-table values and the table (mean and std over the fits) are written instead."""
-    t.to_csv(REPORTS / f"UTILITY_det_{DET}.csv", index=False); ce._init(a.threads); t0 = ce._TEST; meta = pd.DataFrame(dict(entity_id=t0.entity_id.to_numpy(), y=t0.y.to_numpy().astype(np.int8), online=(t0[f"chan_{ce.ONLINE}"].to_numpy() == 1))); meta.to_parquet(BOOT / "meta.parquet", index=False)
+    t.to_csv(REPORTS / f"UTILITY_det_{DET}{'_abl' if USE_ABL else ''}.csv", index=False); ce._init(a.threads); t0 = ce._TEST; meta = pd.DataFrame(dict(entity_id=t0.entity_id.to_numpy(), y=t0.y.to_numpy().astype(np.int8), online=(t0[f"chan_{ce.ONLINE}"].to_numpy() == 1))); meta.to_parquet(BOOT / "meta.parquet", index=False)
     K = ["v2_auprc", "old_auprc", "v2_caught_card_present", "v2_caught_online"]; g = t[t.arm.ne("real_train")].groupby(["arm", "fit_seed"])[K].mean(); tab = {arm: dict(runs=int(len(d)), tables=int((t.arm == arm).sum()), **{k: dict(mean=float(d[k].mean()), std=float(d[k].std(ddof=1)), per_run=[float(x) for x in d[k]]) for k in K}) for arm, d in g.groupby(level=0)}
-    real = t[t.arm.eq("real_train")]; rep = dict(section="PROTOCOL 22", detector=DET, training_runs=NF, tables=int(len(t)), tables_with_a_convergence_warning={s: int(t[f"{s}_convergence_warning"].sum()) for s in SETS}, seconds_per_table_median=float(t.seconds.median()), real_train={k: float(real[k].iloc[0]) for k in K} if len(real) else None, table=tab)
+    real = t[t.arm.eq("real_train")]; rep = dict(section="PROTOCOL 22" + (" + 23" if USE_ABL else ""), detector=DET, training_runs=NF, tables=int(len(t)), tables_with_a_convergence_warning={s: int(t[f"{s}_convergence_warning"].sum()) for s in SETS}, seconds_per_table_median=float(t.seconds.median()), real_train={k: float(real[k].iloc[0]) for k in K} if len(real) else None, table=tab)
     (REPORTS / f"TABLE3{SUF}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8"); print(json.dumps({k: v for k, v in rep.items() if k != "table"}))
     for arm, v in tab.items():
         print(arm, {k: (round(v[k]["mean"], 3), round(v[k]["std"], 3)) for k in K})
@@ -95,22 +98,46 @@ def stat(o, ends, w, y, cp, on, frac=.01):
     return ap, float((a * wc).sum() / wc.sum()) if wc.sum() > 0 else np.nan, float((a * wo).sum() / wo.sum()) if wo.sum() > 0 else np.nan
 
 
-def cmd_boot(a):
+_CTX = None
+
+
+def _boot_init(ctx, threads):
+    global _CTX
+    from threadpoolctl import threadpool_limits
+    threadpool_limits(threads); _CTX = ctx
+
+
+def _boot_one(job):
+    """One table: the statistics under each of the B customer resamples and at the point (all weights 1). The same lines that cmd_boot ran in its loop."""
     from sklearn.metrics import average_precision_score
+    arm, fs, gs = job; W, inv, y, cp, on, folder = _CTX; one = np.ones(len(y))
+    z = np.load(Path(folder) / f"{arm}_{fs}_{gs}.npz"); pre = {s: prep(z[s], y) for s in SETS}; nb = len(W); r = np.empty((nb, 4)); ap0, c0, o0 = stat(*pre["v2"], one, y, cp, on); ap1 = stat(*pre["old"], one, y, cp, on)[0]      # nb = B (taken from W: a worker process does not see a changed B)
+    assert abs(ap0 - average_precision_score(y, z["v2"])) < 1e-9 and abs(ap1 - average_precision_score(y, z["old"])) < 1e-9
+    for b in range(nb):
+        w = W[b][inv]; r[b, 0], r[b, 2], r[b, 3] = stat(*pre["v2"], w, y, cp, on); r[b, 1] = stat(*pre["old"], w, y, cp, on)[0]
+    return r, np.array([ap0, ap1, c0, o0])
+
+
+def cmd_boot(a):
     meta = pd.read_parquet(BOOT / "meta.parquet"); y = meta.y.to_numpy().astype(float); online = meta.online.to_numpy(); cp = y * (~online); on = y * online; cust, inv = np.unique(meta.entity_id.to_numpy(), return_inverse=True); n = len(cust); jobs = tables()
     per = meta.assign(y=y).groupby("entity_id").y.sum(); side = dict(development_customers=int(n), development_rows=int(len(meta)), fraud_rows=int(y.sum()), card_present_fraud_rows=int(cp.sum()), online_fraud_rows=int(on.sum()), customers_with_fraud=int((per > 0).sum()), largest_share_of_fraud_rows_in_one_customer=float(per.max() / per.sum()), share_of_fraud_rows_in_the_top_5_customers=float(per.sort_values().tail(5).sum() / per.sum()))
     rng = np.random.default_rng(SEED); W = rng.multinomial(n, np.full(n, 1 / n), size=B).astype(float); FI = rng.integers(0, NF, size=(B, NF)); FJ = rng.integers(0, NF, size=(B, NF)); K = ["v2_auprc", "old_auprc", "recall_cp", "recall_online"]; FC = {arm: rng.integers(0, NF, size=(B, NF)) for arm in CMP}
     val = {}; point = {}      # (arm, fit index) -> array [B, 4] = mean over that fit's tables
-    acc = {}; one = np.ones(len(meta)); cnt = {}
-    for arm, fs, gs, _ in jobs:
-        z = np.load(BOOT / f"{arm}_{fs}_{gs}.npz"); pre = {s: prep(z[s], y) for s in SETS}; r = np.empty((B, 4)); ap0, c0, o0 = stat(*pre["v2"], one, y, cp, on); ap1 = stat(*pre["old"], one, y, cp, on)[0]
-        assert abs(ap0 - average_precision_score(y, z["v2"])) < 1e-9 and abs(ap1 - average_precision_score(y, z["old"])) < 1e-9
-        for b in range(B):
-            w = W[b][inv]; r[b, 0], r[b, 2], r[b, 3] = stat(*pre["v2"], w, y, cp, on); r[b, 1] = stat(*pre["old"], w, y, cp, on)[0]
-        k = (arm, FITS.index(fs) if fs else 0); acc[k] = acc.get(k, 0) + r; cnt[k] = cnt.get(k, 0) + 1; point[k] = point.get(k, 0) + np.array([ap0, ap1, c0, o0]); print(arm, fs, gs, flush=True)
+    acc = {}; cnt = {}
+    global _CTX
+    _CTX = (W, inv, y, cp, on, str(BOOT))
+    if a.jobs > 1 and USE_ABL:      # section 23: the tables are independent; worker processes compute them and the sums below are taken in the same order as before
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=a.jobs, initializer=_boot_init, initargs=(_CTX, a.threads)) as pool:
+            results = pool.map(_boot_one, [j[:3] for j in jobs])
+            results = list(results)
+    else:
+        results = map(_boot_one, [j[:3] for j in jobs])
+    for (arm, fs, gs, _), (r, p4) in zip(jobs, results):
+        k = (arm, FITS.index(fs) if fs else 0); acc[k] = acc.get(k, 0) + r; cnt[k] = cnt.get(k, 0) + 1; point[k] = point.get(k, 0) + p4; print(arm, fs, gs, flush=True)
     for k in acc:
         val[k] = acc[k] / cnt[k]; point[k] = point[k] / cnt[k]
-    arms = OURS + RTF + (CMP if USE_CMP else []) + ["real_train"]; fits = lambda arm: [0] if arm == "real_train" else list(range(NF))
+    arms = (["BA", "LfA"] + ABL) if USE_ABL else OURS + RTF + (CMP if USE_CMP else []) + ["real_train"]; fits = lambda arm: [0] if arm == "real_train" else list(range(NF))
 
     def arm_i(arm):
         return np.mean([val[(arm, i)] for i in fits(arm)], axis=0)
@@ -118,16 +145,16 @@ def cmd_boot(a):
     def arm_ii(arm):      # fits resampled too: the same draw for arms on the same backbone, another draw for the other backbone
         if arm == "real_train":
             return val[(arm, 0)]
-        idx = FI if arm in OURS else FJ if arm in RTF else FC[arm]; st = np.stack([val[(arm, i)] for i in range(NF)], axis=0)      # [NF, B, 4]; CTG and PAR are separate fits: each gets its own draw (drawn after W, FI, FJ, so the earlier draws are unchanged)
+        idx = FI if arm in OURS + ABL else FJ if arm in RTF else FC[arm]; st = np.stack([val[(arm, i)] for i in range(NF)], axis=0)      # [NF, B, 4]; CTG and PAR are separate fits: each gets its own draw (drawn after W, FI, FJ, so the earlier draws are unchanged)
         return np.mean([st[idx[:, j], np.arange(B)] for j in range(NF)], axis=0)
 
     def summ(x, p):
         lo, hi = np.nanpercentile(x, [2.5, 97.5], axis=0)
         return {k: dict(point=float(p[i]), boot_mean=float(np.nanmean(x[:, i])), boot_sd=float(np.nanstd(x[:, i], ddof=1)), ci95=[float(lo[i]), float(hi[i])], share_above_0=float(np.mean(x[:, i] > 0))) for i, k in enumerate(K)}
-    pt = {arm: np.mean([point[(arm, i)] for i in fits(arm)], axis=0) for arm in arms}; res = dict(section=("PROTOCOL 19.2" if NF == 3 else "PROTOCOL 20") + (" + 21" if USE_CMP else "") + (" + 22" if DET != "stable" else ""), detector=DET, training_runs=NF, replicates=B, seed=SEED, evaluation_side=side, arms_customers_only={}, arms_customers_and_fits={}, pairs_customers_only={}, pairs_customers_and_fits={})
+    pt = {arm: np.mean([point[(arm, i)] for i in fits(arm)], axis=0) for arm in arms}; res = dict(section=("PROTOCOL 19.2" if NF == 3 else "PROTOCOL 20") + (" + 21" if USE_CMP else "") + (" + 22" if DET != "stable" else "") + (" + 23" if USE_ABL else ""), detector=DET, training_runs=NF, replicates=B, seed=SEED, evaluation_side=side, arms_customers_only={}, arms_customers_and_fits={}, pairs_customers_only={}, pairs_customers_and_fits={})
     for arm in arms:
         res["arms_customers_only"][arm] = summ(arm_i(arm), pt[arm]); res["arms_customers_and_fits"][arm] = summ(arm_ii(arm), pt[arm])
-    for x, z in PAIRS + (PAIRS_CMP if USE_CMP else []):
+    for x, z in (PAIRS_ABL if USE_ABL else PAIRS + (PAIRS_CMP if USE_CMP else [])):
         res["pairs_customers_only"][f"{x}-{z}"] = summ(arm_i(x) - arm_i(z), pt[x] - pt[z]); res["pairs_customers_and_fits"][f"{x}-{z}"] = summ(arm_ii(x) - arm_ii(z), pt[x] - pt[z])
     (REPORTS / f"BOOT{SUF}.json").write_text(json.dumps(res, indent=1), encoding="utf-8"); print(json.dumps(side))
     for name in ("pairs_customers_only", "pairs_customers_and_fits"):
@@ -137,9 +164,11 @@ def cmd_boot(a):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["scores", "boot"]); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=3); ap.add_argument("--cmp", action="store_true"); ap.add_argument("--detector", choices=["stable", "logistic"], default="stable"); ap.add_argument("--limit", type=int, default=0); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["scores", "boot"]); ap.add_argument("--jobs", type=int, default=4); ap.add_argument("--threads", type=int, default=3); ap.add_argument("--cmp", action="store_true"); ap.add_argument("--abl", action="store_true"); ap.add_argument("--detector", choices=["stable", "logistic"], default="stable"); ap.add_argument("--limit", type=int, default=0); a = ap.parse_args()
     if a.cmp:
         USE_CMP = True; SUF = SUF + "_cmp"
+    if a.abl:
+        assert not a.cmp; USE_ABL = True; SUF = SUF + "_abl"
     if a.detector != "stable":
         DET = a.detector; BOOT = ce.OUT / f"boot_{DET}"; SUF = SUF + f"_{DET}"
     {"scores": cmd_scores, "boot": cmd_boot}[a.command](a)
