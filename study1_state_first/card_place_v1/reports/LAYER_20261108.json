@@ -1,0 +1,67 @@
+{
+ "seed": 20261108,
+ "rows": {
+  "trn": {
+   "normal": 1007404,
+   "fraud": 1133
+  },
+  "val": {
+   "normal": 112238,
+   "fraud": 134
+  }
+ },
+ "backbone_val_ce": {
+  "normal": 1.0458091148942426,
+  "fraud": 1.24112951933448
+ },
+ "card_normal": {
+  "best_epoch": 35,
+  "val_ce": 0.7984671454298009
+ },
+ "card_fraud": {
+  "best_step": 1180,
+  "val_ce": 0.140758599807967
+ },
+ "fraud_place": {
+  "trn_rows": 183,
+  "val_rows": 16,
+  "backbone_val_ce": 4.527518272399902,
+  "backbone_trn_ce": 5.5160722732543945,
+  "l2": 1.0,
+  "steps": 500,
+  "trn_ce": 0.39876389503479004,
+  "val_ce": 0.9430297613143921,
+  "same_place_weight": 3.8245341777801514,
+  "bias_abs_max": 7.827116966247559
+ },
+ "trainable_parameters": 2767,
+ "seconds": 34.1,
+ "hidden": 32,
+ "proj": 16,
+ "lr": 0.001,
+ "batch": 8192,
+ "patience": 3,
+ "fit_seed": 20261108,
+ "base_weights_sha256": "c8112b86be72f3123e0a08edc764a92650d313c03f9eb60c6ab315c135e3e3b3",
+ "layer_sha256": "6aadab8a3229152376e6175e5e78aab35f961eba6293f5b6b9d734a1f715f78c",
+ "alignment": {
+  "trn": {
+   "rows": 1008537,
+   "cut_sequences": 5,
+   "shifted_sequences": 0
+  },
+  "val": {
+   "rows": 112372,
+   "cut_sequences": 0,
+   "shifted_sequences": 0
+  }
+ },
+ "fitted_rule_val_ce": {
+  "card_normal": 0.8091863344667152,
+  "card_fraud": 0.10461608725710479,
+  "card_fraud_rows_on_another_card": 0,
+  "fraud_place": 1.004535004588148
+ },
+ "epochs_card_normal": 38,
+ "development_or_test_rows_read": 0
+}

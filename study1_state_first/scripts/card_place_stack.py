@@ -82,6 +82,7 @@ REGISTERED = {fs: [20261100 + 10 * i + j for j in range(4)] + [20261200 + 100 * 
 PLACE_PARAMS = OUT / "stack/place_state.json"
 ARM_PARTS = {"L": ("place", "merchant", "fraud", "card"), "Lp": ("place", "merchant"), "Lf": ("fraud", "card"), "Lg": ("fraud", "card"),
              "Lnc": ("fraud",), "Lnf": ("card", "fraud_place"), "Lnp": ("card", "fraud_card")}      # section 23 (ablation of Lf): without the card memory of normal rows / without the fraud-card rule / without the place side
+LAYER = OUT / "stack/layer"      # section 24: arm Lt = the same memory read by a layer trained by backpropagation (benchmarks/argn_card_layer.py), one layer per fit
 FRAUD_CARD = OUT / "stack/fraud_card.json"      # section 18: arm Lg = Lf with the first fraud card drawn by usage ** alpha_F (fitted on train, card_place_fraud_card.py)   # B = none
 
 
@@ -115,6 +116,27 @@ def place_extra(arm):
     return enter
 
 
+def cmd_layer(a):
+    """Section 24, train customers only: the frozen fit's card / place outputs for its own train rows, the layer trained on them by backpropagation,
+    and the cross-entropy of the backbone, of the adopted fitted rule and of the layer on the fit's internal-validation customers."""
+    import json
+    import torch
+    from mostlyai.engine._workspace import Workspace
+    from benchmarks.argn_card_layer import cache_fit, train_layer, rule_val_ce
+    L = Layout(); fs = a.seed; ws = Workspace(L.wsdir(fs)); weights = ay.digest(ws.model_tabular_weights_path); cache = cache_fit(ws); layer, rep = train_layer(cache, fs)
+    LAYER.mkdir(parents=True, exist_ok=True); dest = LAYER / f"layer_{fs}.pt"; torch.save(dict(state=layer.state_dict(), meta=cache["meta"]), dest); assert ay.digest(ws.model_tabular_weights_path) == weights
+    hist = rep.pop("history"); rep.update(fit_seed=fs, base_weights_sha256=weights, layer_sha256=ay.digest(dest), alignment={p: cache[p]["totals"] for p in ("trn", "val")}, fitted_rule_val_ce=rule_val_ce(cache, json.loads(PLACE_PARAMS.read_text())),
+               epochs_card_normal=sum(h["part"] == "card_normal" for h in hist), development_or_test_rows_read=0)
+    ay.write(ROOT / "study1_state_first/card_place_v1/reports" / f"LAYER_{fs}.json", rep); ay.write(LAYER / f"history_{fs}.json", hist); print(json.dumps(rep, indent=1))
+
+
+def layer_extra(fs):
+    import torch
+    from benchmarks.argn_card_layer import layer_module
+    saved = torch.load(LAYER / f"layer_{fs}.pt", map_location="cpu", weights_only=True)
+    return lambda st, stats: st.enter_context(layer_module(stats, saved["state"], saved["meta"]))
+
+
 def table_path(arm, fs, gs):
     return OUT / "stack/gen" / f"{arm}_{fs}" / f"generated_validation_{gs}.parquet"
 
@@ -126,7 +148,7 @@ def cmd_generate(a):
             dest = table_path(arm, a.seed, gs)
             if dest.exists():
                 continue
-            f = generate_one(L, arm, a.seed, gs, dest, extra=None if arm == "B" else place_extra(arm))
+            f = generate_one(L, arm, a.seed, gs, dest, extra=None if arm == "B" else layer_extra(a.seed) if arm == "Lt" else place_extra(arm))
             print(f"GENERATED {arm} {a.seed} {gs}: events={f['events']} frauds={f['frauds']} fraud customers={f['fraud_customers']} first visit normal={f['first_visit_rate_normal']:.3f} {f['seconds']}s", flush=True)
 
 
@@ -149,7 +171,7 @@ def cmd_check(a):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["setup", "tables", "heads", "fit_place", "generate", "check"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--arms", nargs="*"); ap.add_argument("--registered", action="store_true"); ap.add_argument("--tag", default=""); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("command", choices=["setup", "tables", "heads", "fit_place", "layer", "generate", "check"]); ap.add_argument("--seed", type=int, default=FITS[0]); ap.add_argument("--gens", nargs="*", type=int); ap.add_argument("--arms", nargs="*"); ap.add_argument("--registered", action="store_true"); ap.add_argument("--tag", default=""); a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if a.command == "setup":
         cmd_setup()
@@ -159,6 +181,8 @@ if __name__ == "__main__":
         ay.cmd_heads(Layout(), a.seed)
     elif a.command == "fit_place":
         cmd_fit_place(a)
+    elif a.command == "layer":
+        cmd_layer(a)
     elif a.command == "generate":
         cmd_generate(a)
     else:
