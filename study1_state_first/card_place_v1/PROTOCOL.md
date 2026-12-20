@@ -492,3 +492,32 @@ C2 등록([c2_other_families/PROTOCOL.md](../c2_other_families/PROTOCOL.md))의 
 - **등록 전 점검(탐지 수치 없음)**: (1) 바꾼 모듈로 `Lf`의 등록 표 하나(fit 20261108, seed 20261100)를 임시 폴더에 다시 생성해 저장된 표와 sha256이 같은지 본다. (2) 새 팔 셋을 등록 목록에 없는 seed(20269901)로 임시 폴더에 한 번씩 생성해 끝까지 도는지와 모듈의 행 수 세기(뺀 조각이 0행에 작용하는지)만 본다. 탐지기는 돌리지 않는다. (3) `--abl` 경로는 이미 있는 팔(`LgA`)을 대신 넣고 재표본 3회·표 30개로 여러 프로세스와 한 프로세스의 결과가 같은지만 본다(값은 보지 않음).
 - **예상 시간(앞의 기록에서)**: 표 하나 생성 약 3.1분 → 180개 약 9.5시간. 금액 단계·채점 약 1시간, 구간 계산(두 탐지기) 약 1 – 2시간. 모두 약 12 – 13시간. GPU는 하나씩 차례로 쓴다.
 - **실행**: 팔마다 fit 다섯을 차례로 `card_place_stack.py generate --seed {fit} --arms {팔} --registered` → `card_place_eval.py decode --seed {fit} --arms Lnc Lnf Lnp --tag abl` → `evaluate --seed {fit} --arms LncA LnfA LnpA --tag abl` → `card_place_table3.py` → `card_place_boot.py scores --abl` → `boot --abl` → `scores --abl --detector logistic` → `boot --abl --detector logistic` → `card_place_stack.py check --arms B Lf Lnc Lnf Lnp --registered --tag abl`(구조 통계는 마지막에; 여기서 실패해도 앞의 채점은 남는다). 어느 단계가 실패하면 거기서 멈추고 기록한다. 점수 파일은 180개가 모두 채점된 뒤에 처음 읽는다.
+
+## 25. 같은 크기의 실제 자료 기준: train 고객 240명으로 학습한 탐지기 (2026-12-20 추가; 이 값은 한 번도 계산한 적 없음 — 앞 절은 고치지 않음)
+
+사용자 결정(2026-12-20): "지금 등록하고 재."
+
+번호에 대해: §24는 2026-12-20에 준비만 해 둔 "학습되는 층" 실험을 코드(`benchmarks/argn_card_layer.py` 등)가 가리키는 번호다. 그 실험은 등록하지 않았고 실행하지 않았다(실행하게 되면 그때 그 번호로 등록한다). 그래서 이 절은 §25다.
+
+- **묻는 것**: 지금까지의 참고 행 "실제 train"(`stable` AUPRC .771, `logistic` .744)은 train 고객 1,000명(1,123,517행, 사기 1,303행)으로 학습한 탐지기의 값이다. 생성 표는 고객 240명분이다(우리 모델의 표 60개 평균 272,112행, 사기 평균 426행; §14.1의 생성 규칙). 그래서 "실제 − 생성"의 차이에는 학습 자료의 크기가 섞여 있다(2026-12-20 감사 기록의 항목 7). **같은 고객 수의 실제 자료로 학습하면 같은 탐지기가 얼마를 내는가.**
+- **선행의 형식**: 2026-12-20에 결과 절을 읽은 여덟 편 가운데 TSTR을 쓰는 논문("REaLTabFormer: Generating Realistic Relational and Tabular Data using Transformers", "TabDDPM: Modelling Tabular Data with Diffusion Models", "Mixed-Type Tabular Data Synthesis with Score-based Diffusion in Latent Space", "Modeling Tabular data using Conditional GAN")은 실제 자료로 학습한 값을 참고 행(Original / Real / Identity)으로 둔다. 그 논문들이 생성 표와 실제 학습 표의 크기를 맞췄는지는 이번에 확인하지 않았다.
+- **하는 일**: train 고객 1,000명에서 240명을 비복원으로 뽑은 부분표 20개. `np.random.default_rng(20261220)`으로, 정렬한 고객 번호에서 `choice(ids, 240, replace=False)`를 20번 차례로 뽑는다. 240 = development 고객 수 = 생성 표의 고객 수. 20 = 구조 통계의 "train 고객 240명 부분표" 띠(§4)와 같은 수. 부분표는 뽑힌 고객의 2013년 실제 거래 전부이며, 생성 표와 같은 길로 채점한다(`card_place_eval.feats_v2` → 탐지기 학습 → development 고객에서 평가).
+- **탐지기·특성·지표(바꾸지 않음)**: `stable`(등록 탐지기, 주)과 `logistic`(§22의 설정 그대로). 특성 `v2`(주)와 `old`. AUPRC(주), Recall@1% (card-present 사기), Recall@1% (online 사기). test는 열지 않는다.
+- **보고**: 뽑기 20번의 평균 ± 표준편차(n − 1), 최소·최대, 뽑기별 값. 부분표의 행 수·사기 행 수(card-present / online)·사기 고객 수를 생성 표의 저장된 값(행 수, 사기 행 수)과 나란히 적는다. 결과 표에는 "실제 train (고객 240명)" 행을 기존 "실제 train (고객 1,000명)" 행 옆에 더한다. 기존 행과 기존 값은 그대로 둔다.
+- **어떻게 읽는가(미리 적음)**: 판정 규칙은 두지 않는다.
+  - (1,000명의 값 − 240명의 평균) = 학습 자료 크기의 몫. (240명의 평균 − 생성 방법의 값) = 같은 크기에서 남는 차이.
+  - 어느 쪽으로 나와도 그대로 적는다. 240명의 값이 1,000명의 값과 거의 같으면 "크기의 몫은 작다"고 적는다.
+  - 우리 모델의 값이 240명 기준보다 높게 나오더라도 "실제 자료보다 낫다"고 쓰지 않는다. 생성 모델은 1,000명 전부로 학습했으므로 생성 표 240명분에는 1,000명의 정보가 들어 있다.
+  - 채택 모델, 주 지표, 등록 탐지기, 지금까지의 값은 어느 경우에도 바꾸지 않는다.
+- **한계(미리 적음)**
+  - 뽑기 20번은 같은 1,000명에서 나오므로 서로 겹친다(한 번에 24%). 표준편차는 독립 표본의 것이 아니다.
+  - 크기는 고객 수로 맞춘다. 행 수와 사기 행 수는 맞추지 않고 나란히 적는다(생성 표의 사기 행 수는 방법마다 다르다: 우리 모델 평균 426, REaLTabFormer 251, CTGAN 16,165, CPAR 3,702).
+  - 생성 표는 development 고객의 고객 정보를 받아 만든 것이고, 부분표는 train 고객의 거래다.
+  - 평균 ± 표준편차만 낸다. development 고객 재표집 구간(§19.2)은 이 행에 대해 내지 않는다.
+  - 자료 한 벌, development 고객 240명을 여러 번 본 뒤의 값이다. test 확인을 대신하지 않는다.
+- **분류**: 평가의 참고 기준(진단용 대조). 모델 변경 없음, 새 후보 없음, 새로움 주장의 근거 아님. 새 생성·생성 모델의 새 학습 없음(CPU).
+- **점검**
+  1. 같은 스크립트로 train 전체(1,000명)를 채점한 값이 저장된 값과 같아야 한다(`stable`: `reports/UTILITY_REAL.json`, `logistic`: `reports/UTILITY_det_logistic.csv`의 `real_train` 행; AUPRC와 두 Recall, `v2`·`old`). 다르면 부분표의 값을 쓰지 않고 원인을 먼저 적는다.
+  2. 등록 전 점검은 없다. 등록 뒤 본 실행 전에, 등록 목록에 없는 seed(20269901)의 부분표 1개로 끝까지 도는지와 행 수·시간만 본다(탐지 값은 출력하지도 저장하지도 않는다).
+- **예상 시간**: train 전체의 채점이 202초(`stable`, 특성 묶음 4개)였으므로 부분표 하나 약 1분, 4개씩 나란히 돌려 20개와 전체 1개에 10 – 15분.
+- **실행**: `card_place_real240.py check` → `card_place_real240.py run`. 기록 `reports/UTILITY_real240.csv`(뽑기별 값), `reports/REAL240.json`.
