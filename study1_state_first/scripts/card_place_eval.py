@@ -24,7 +24,7 @@ import card_place_stack as cs  # noqa: E402
 
 OUT = cs.OUT; REPORTS = ROOT / "study1_state_first/card_place_v1/reports"; DEV = OUT / "task/prepared/validation.parquet"; TRAIN = OUT / "task/prepared/train.parquet"; ONLINE = "Online Transaction"
 PLACE_F = ["away", "same_state_prev", "same_state_5", "away_5"]; CARD_F = ["seen_merchant_card", "same_card_prev", "card_share_past", "rows_since_card", "same_card_5"]
-DECODED = {"BA": "B", "LA": "L", "LpA": "Lp", "LfA": "Lf", "LgA": "Lg", "LncA": "Lnc", "LnfA": "Lnf", "LnpA": "Lnp"}; FITS = cs.FITS      # LncA, LnfA, LnpA: PROTOCOL section 23
+DECODED = {"BA": "B", "LA": "L", "LpA": "Lp", "LfA": "Lf", "LgA": "Lg", "LncA": "Lnc", "LnfA": "Lnf", "LnpA": "Lnp", "LtA": "Lt"}; FITS = cs.FITS      # LncA, LnfA, LnpA: PROTOCOL section 23; LtA: section 24
 
 
 def seeds_of(fs):

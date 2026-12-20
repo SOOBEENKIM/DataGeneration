@@ -15,12 +15,12 @@
   "fraud": 1.24112951933448
  },
  "card_normal": {
-  "best_epoch": 35,
-  "val_ce": 0.7984671454298009
+  "best_epoch": 39,
+  "val_ce": 0.7982714814167217
  },
  "card_fraud": {
-  "best_step": 1180,
-  "val_ce": 0.140758599807967
+  "best_step": 80,
+  "val_ce": 0.10311418504857306
  },
  "fraud_place": {
   "trn_rows": 183,
@@ -34,16 +34,17 @@
   "same_place_weight": 3.8245341777801514,
   "bias_abs_max": 7.827116966247559
  },
- "trainable_parameters": 2767,
- "seconds": 34.1,
+ "trainable_parameters": 2831,
+ "seconds": 39.9,
  "hidden": 32,
  "proj": 16,
  "lr": 0.001,
+ "fraud_lr": 0.01,
  "batch": 8192,
  "patience": 3,
  "fit_seed": 20261108,
  "base_weights_sha256": "c8112b86be72f3123e0a08edc764a92650d313c03f9eb60c6ab315c135e3e3b3",
- "layer_sha256": "6aadab8a3229152376e6175e5e78aab35f961eba6293f5b6b9d734a1f715f78c",
+ "layer_sha256": "360855d9e04dcce4c2709dd48db7de355b5909a7bf97f9d8fdcca3f839cb3caf",
  "alignment": {
   "trn": {
    "rows": 1008537,
@@ -62,6 +63,18 @@
   "card_fraud_rows_on_another_card": 0,
   "fraud_place": 1.004535004588148
  },
- "epochs_card_normal": 38,
+ "fraud_rows_after_the_first": {
+  "trn": {
+   "rows": 1033,
+   "on_the_first_fraud_card": 0.9283639788627625,
+   "on_the_card_of_the_previous_fraud_row": 0.9951597452163696
+  },
+  "val": {
+   "rows": 121,
+   "on_the_first_fraud_card": 1.0,
+   "on_the_card_of_the_previous_fraud_row": 1.0
+  }
+ },
+ "epochs_card_normal": 40,
  "development_or_test_rows_read": 0
 }

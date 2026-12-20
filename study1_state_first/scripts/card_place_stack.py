@@ -125,9 +125,16 @@ def cmd_layer(a):
     from benchmarks.argn_card_layer import cache_fit, train_layer, rule_val_ce
     L = Layout(); fs = a.seed; ws = Workspace(L.wsdir(fs)); weights = ay.digest(ws.model_tabular_weights_path); cache = cache_fit(ws); layer, rep = train_layer(cache, fs)
     LAYER.mkdir(parents=True, exist_ok=True); dest = LAYER / f"layer_{fs}.pt"; torch.save(dict(state=layer.state_dict(), meta=cache["meta"]), dest); assert ay.digest(ws.model_tabular_weights_path) == weights
-    hist = rep.pop("history"); rep.update(fit_seed=fs, base_weights_sha256=weights, layer_sha256=ay.digest(dest), alignment={p: cache[p]["totals"] for p in ("trn", "val")}, fitted_rule_val_ce=rule_val_ce(cache, json.loads(PLACE_PARAMS.read_text())),
+    hist = rep.pop("history"); rep.update(fit_seed=fs, base_weights_sha256=weights, layer_sha256=ay.digest(dest), alignment={p: cache[p]["totals"] for p in ("trn", "val")}, fitted_rule_val_ce=rule_val_ce(cache, json.loads(PLACE_PARAMS.read_text())), fraud_rows_after_the_first=fraud_card_shares(cache),
                epochs_card_normal=sum(h["part"] == "card_normal" for h in hist), development_or_test_rows_read=0)
     ay.write(ROOT / "study1_state_first/card_place_v1/reports" / f"LAYER_{fs}.json", rep); ay.write(LAYER / f"history_{fs}.json", hist); print(json.dumps(rep, indent=1))
+
+
+def fraud_card_shares(cache):
+    out = {}
+    for part in ("trn", "val"):
+        d = cache[part]; r = d["y"].bool() & d["fcard"].ge(0); out[part] = dict(rows=int(r.sum()), on_the_first_fraud_card=float((d["card"][r] == d["fcard"][r]).float().mean()), on_the_card_of_the_previous_fraud_row=float((d["card"][r] == d["lcard"][r]).float().mean()))
+    return out
 
 
 def layer_extra(fs):

@@ -4,7 +4,7 @@ The adopted model (arm Lf, benchmarks/argn_place_state.py) reads a per-customer 
 TabularARGN backbone and REPLACES the output there by a rule with four values fitted on train. Here the same memory is read by a
 layer whose weights are trained by backpropagation on the model's own loss (cross-entropy of the card / place column), backbone frozen:
 
-    card   score(c) = backbone logit(c) + f_k( logit(c), log1p(n_c), used_c, is_fraud_card_c, has_fraud_card, cards used, position, W_k x )
+    card   score(c) = backbone logit(c) + f_k( logit(c), log1p(n_c), used_c, is_first_fraud_card_c, is_last_fraud_card_c, has_fraud_card, cards used, position, W_k x )
            n_c = earlier normal rows of the customer on card c, x = the input of the backbone's card predictor (32 values),
            k = normal row / fraud row (two copies of the scorer, as the fraud-only output heads); f is a small MLP shared by the cards
     place  card-present fraud rows only:  score(p) = backbone logit(p) + b_p + w * [p = place of the customer's previous card-present fraud]
@@ -12,8 +12,8 @@ layer whose weights are trained by backpropagation on the model's own loss (cros
     masks  (not trained, as in the adopted model) an online row's place is ONLINE, a card-present row's place is never ONLINE;
            the card is never the rare token
 
-The memory is exactly the adopted one (card counts of normal rows, the card of the first fraud row, the place of the last
-card-present fraud row). Training reads TRAIN customers only (the fit's own internal split: 900 to train, 100 for early stopping).
+The memory is the adopted one (card counts of normal rows, the card of the first fraud row, the place of the last card-present
+fraud row) plus the card of the customer's previous fraud row (train: where a customer's fraud moves to another card it stays there). Training reads TRAIN customers only (the fit's own internal split: 900 to train, 100 for early stopping).
 """
 import json
 import time
@@ -35,16 +35,16 @@ class MemoryLayer(nn.Module):
     def __init__(self, n_cards, n_places, d_card, hidden=HIDDEN, proj=PROJ):
         super().__init__()
         self.proj = nn.ModuleList([nn.Linear(d_card, proj) for _ in range(2)])      # 0: normal rows, 1: fraud rows
-        self.score = nn.ModuleList([nn.Sequential(nn.Linear(4 + 3 + proj, hidden), nn.ReLU(), nn.Linear(hidden, 1)) for _ in range(2)])
+        self.score = nn.ModuleList([nn.Sequential(nn.Linear(5 + 3 + proj, hidden), nn.ReLU(), nn.Linear(hidden, 1)) for _ in range(2)])
         self.place_bias = nn.Parameter(torch.zeros(n_places)); self.place_same = nn.Parameter(torch.zeros(()))
         for s in self.score:      # the layer starts as the backbone itself
             nn.init.zeros_(s[2].weight); nn.init.zeros_(s[2].bias)
 
-    def card_delta(self, k, logits, x, cc, fcard, pos):
+    def card_delta(self, k, logits, x, cc, fcard, lcard, pos):
         """k: 0 normal rows, 1 fraud rows. logits (N,C) backbone logits, x (N,d), cc (N,C) earlier normal rows per card, fcard (N,) code or -1, pos (N,) rows so far."""
         N, C = logits.shape; used = cc.gt(0).float(); isf = torch.zeros_like(logits); has = fcard.ge(0)
-        isf[torch.arange(N, device=logits.device)[has], fcard[has]] = 1.0
-        phi = torch.stack([torch.log_softmax(logits, -1).clamp(min=-20.0) / 4.0, torch.log1p(cc) / 4.0, used, isf], -1)                     # (N,C,4)
+        ar = torch.arange(N, device=logits.device); isf[ar[has], fcard[has]] = 1.0; isl = torch.zeros_like(logits); isl[ar[has], lcard[has]] = 1.0
+        phi = torch.stack([torch.log_softmax(logits, -1).clamp(min=-20.0) / 4.0, torch.log1p(cc) / 4.0, used, isf, isl], -1)                # (N,C,5)
         psi = torch.stack([has.float(), used.sum(1) / 8.0, torch.log1p(pos.float()) / 8.0], -1)                                            # (N,3)
         h = self.proj[k](x)
         return self.score[k](torch.cat([phi, psi.unsqueeze(1).expand(N, C, 3), h.unsqueeze(1).expand(N, C, h.shape[-1])], -1)).squeeze(-1)
@@ -66,22 +66,23 @@ def memory_rows(raw, stats):
     cm, pm, um = _codes(stats, CARD), _codes(stats, PLACE), _codes(stats, CHANNEL); C = len(cm); on_u, on_p = um[ONLINE], pm[ONLINE_PLACE]
     card = raw[CARD].astype(str).map(lambda s: cm.get(s, cm[RARE])).to_numpy(); place = raw[PLACE].astype(str).map(lambda s: pm.get(s, pm[RARE])).to_numpy()
     u = raw[CHANNEL].astype(str).map(lambda s: um.get(s, um[RARE])).to_numpy(); y = pd.to_numeric(raw[LABEL], errors="coerce").fillna(0).astype(int).eq(1).to_numpy()
-    n = len(raw); cc = np.zeros((n, C), dtype=np.float32); fcard = np.full(n, -1, dtype=np.int64); fplace = np.full(n, -1, dtype=np.int64); pos = np.zeros(n, dtype=np.int64)
+    n = len(raw); cc = np.zeros((n, C), dtype=np.float32); fcard = np.full(n, -1, dtype=np.int64); lcard = np.full(n, -1, dtype=np.int64); fplace = np.full(n, -1, dtype=np.int64); pos = np.zeros(n, dtype=np.int64)
     ids = raw["customer_id"].to_numpy(); start = np.r_[0, np.flatnonzero(ids[1:] != ids[:-1]) + 1]; end = np.r_[start[1:], n]
     assert len(start) == raw["customer_id"].nunique(), "the rows of a customer are not contiguous"
     for a, b in zip(start, end):
-        cnt = np.zeros(C, dtype=np.float32); fc = -1; fp = -1
+        cnt = np.zeros(C, dtype=np.float32); fc = -1; lc = -1; fp = -1
         for t in range(a, b):
-            cc[t] = cnt; fcard[t] = fc; fplace[t] = fp; pos[t] = t - a
+            cc[t] = cnt; fcard[t] = fc; lcard[t] = lc; fplace[t] = fp; pos[t] = t - a
             if y[t]:
                 if fc < 0:
                     fc = card[t]
+                lc = card[t]
                 if u[t] != on_u and place[t] != on_p:
                     fp = place[t]
             else:
                 cnt[card[t]] += 1
     present = (u != on_u) & (place != on_p)
-    return dict(cc=cc, fcard=fcard, fplace=fplace, pos=pos, card=card, place=place, online=(u == on_u), present=present, y=y, start=start, end=end)
+    return dict(cc=cc, fcard=fcard, lcard=lcard, fplace=fplace, pos=pos, card=card, place=place, online=(u == on_u), present=present, y=y, start=start, end=end)
 
 
 def side_records(ws, stats, part):
@@ -134,7 +135,7 @@ def cache_fit(ws, device="cuda", batch_size=4):
                 x, out = grab[ckey]; rid.append(r); lc.append(out[v].float().cpu()); xc.append(x[v].float().cpu())
                 fp = torch.as_tensor(mem["y"][r] & mem["present"][r]); lp.append(grab[pkey][1][v].float().cpu()[fp])      # place logits are kept for card-present fraud rows only
         rid = np.concatenate(rid); assert len(np.unique(rid)) == len(rid) == totals["rows"]; fp = mem["y"][rid] & mem["present"][rid]; t = torch.as_tensor
-        res[part] = dict(logits=torch.cat(lc), x=torch.cat(xc), cc=t(mem["cc"][rid]), fcard=t(mem["fcard"][rid]), pos=t(mem["pos"][rid]), card=t(mem["card"][rid]), y=t(mem["y"][rid]),
+        res[part] = dict(logits=torch.cat(lc), x=torch.cat(xc), cc=t(mem["cc"][rid]), fcard=t(mem["fcard"][rid]), lcard=t(mem["lcard"][rid]), pos=t(mem["pos"][rid]), card=t(mem["card"][rid]), y=t(mem["y"][rid]),
                          place_logits=torch.cat(lp), fplace=t(mem["fplace"][rid][fp]), place=t(mem["place"][rid][fp]), totals=totals)
     pm = _codes(ts, PLACE); cm = _codes(ts, CARD)
     res["meta"] = dict(n_cards=len(cm), n_places=len(pm), d_card=int(res["trn"]["x"].shape[1]), online_place=pm[ONLINE_PLACE], real_cards=[i for s, i in cm.items() if s.isdigit()])
@@ -142,7 +143,7 @@ def cache_fit(ws, device="cuda", batch_size=4):
 
 
 def card_scores(layer, d, rows, k, real):
-    logits = d["logits"][rows]; s = logits + layer.card_delta(k, logits, d["x"][rows], d["cc"][rows], d["fcard"][rows], d["pos"][rows])
+    logits = d["logits"][rows]; s = logits + layer.card_delta(k, logits, d["x"][rows], d["cc"][rows], d["fcard"][rows], d["lcard"][rows], d["pos"][rows])
     return s.masked_fill(~real.unsqueeze(0), -1e9)
 
 
@@ -151,7 +152,7 @@ def place_scores(layer, logits, g, on_p):
     return s
 
 
-def train_layer(cache, seed, device="cuda", lr=1e-3, batch=8192, max_epochs=40, patience=3, fraud_steps=3000, fraud_every=20, fraud_patience=10, place_steps=500, place_lr=0.05, log=print):
+def train_layer(cache, seed, device="cuda", lr=1e-3, batch=8192, max_epochs=40, patience=3, fraud_lr=1e-2, fraud_steps=3000, fraud_every=20, fraud_patience=10, place_steps=500, place_lr=0.05, log=print):
     """Backpropagation of the column's cross-entropy into the layer only (the backbone's outputs are fixed).
     normal-row card scorer: minibatches over all normal rows, early stopping on the internal-validation customers;
     fraud-row card scorer: full batch, early stopping on the validation customers' fraud rows;
@@ -184,7 +185,7 @@ def train_layer(cache, seed, device="cuda", lr=1e-3, batch=8192, max_epochs=40, 
                 break
     layer.load_state_dict(best_state)
     # fraud rows
-    params = list(layer.proj[1].parameters()) + list(layer.score[1].parameters()); opt = torch.optim.Adam(params, lr=lr); best, bad, best_state = val_ce(1), 0, {n: p.detach().clone() for n, p in layer.state_dict().items()}; rows = idx["trn"][1]; rep["card_fraud"] = dict(best_step=0, val_ce=best)
+    params = list(layer.proj[1].parameters()) + list(layer.score[1].parameters()); opt = torch.optim.Adam(params, lr=fraud_lr); best, bad, best_state = val_ce(1), 0, {n: p.detach().clone() for n, p in layer.state_dict().items()}; rows = idx["trn"][1]; rep["card_fraud"] = dict(best_step=0, val_ce=best)
     for step in range(1, fraud_steps + 1):
         loss = ce(card_scores(layer, D["trn"], rows, 1, real), D["trn"]["card"][rows]); opt.zero_grad(); loss.backward(); opt.step()
         if step % fraud_every == 0:
@@ -209,7 +210,7 @@ def train_layer(cache, seed, device="cuda", lr=1e-3, batch=8192, max_epochs=40, 
         opt.zero_grad(); loss.backward(); opt.step()
     rep["fraud_place"].update(trn_ce=place_ce(T), val_ce=place_ce(D["val"]), same_place_weight=float(layer.place_same), bias_abs_max=float(layer.place_bias.abs().max()))
     log(f"layer seed={seed} fraud place trn={rep['fraud_place']['trn_ce']:.4f} val={rep['fraud_place']['val_ce']} w={rep['fraud_place']['same_place_weight']:.3f}")
-    rep.update(trainable_parameters=int(sum(p.numel() for p in layer.parameters())), seconds=round(time.time() - t0, 1), hidden=HIDDEN, proj=PROJ, lr=lr, batch=batch, patience=patience)
+    rep.update(trainable_parameters=int(sum(p.numel() for p in layer.parameters())), seconds=round(time.time() - t0, 1), hidden=HIDDEN, proj=PROJ, lr=lr, fraud_lr=fraud_lr, batch=batch, patience=patience)
     return layer.cpu(), rep
 
 
@@ -252,7 +253,7 @@ def layer_module(stats, layer_state, meta):
             self.cl_layer = [MemoryLayer(C, P, meta["d_card"])]      # in a list: not a sub-module, so the engine's strict weight loader does not see it
             self.cl_layer[0].load_state_dict(layer_state); self.cl_layer[0].to(self.device).eval()
             self.cl_real = torch.zeros(C, dtype=torch.bool, device=self.device); self.cl_real[meta["real_cards"]] = True
-            self.cl_label = self.cl_u = None; self.cl_hooked = False
+            self.cl_label = self.cl_u = None; self.cl_hooked = False; self.cl_n = torch.zeros(3, dtype=torch.long, device=self.device); counter["tensor"] = self.cl_n      # fraud card rows, fraud place rows, online rows (read once at the end)
             self.embedders.get(label_key).register_forward_pre_hook(lambda mod, a: self._cl_capture("cl_label", a))
             self.embedders.get(u_key).register_forward_pre_hook(lambda mod, a: self._cl_capture("cl_u", a))
 
@@ -268,19 +269,14 @@ def layer_module(stats, layer_state, meta):
             layer = self.cl_layer[0]; fraud = self.cl_label.eq(c1); logits = output[:, -1, :].float(); st = self.cl_st
             with torch.no_grad():
                 if sub == card_key:
-                    xx = (x[:, -1, :] if x.dim() == 3 else x).float(); s = logits.clone()
-                    for k in (0, 1):
-                        rows = fraud.eq(bool(k))
-                        if rows.any():
-                            s[rows] = logits[rows] + layer.card_delta(k, logits[rows], xx[rows], self.cl_ccount[rows], st[rows, 0], st[rows, 2])
-                    s = s.masked_fill(~self.cl_real.unsqueeze(0), -1e9); counter["card_rows_normal"] += int((~fraud).sum()); counter["card_rows_fraud"] += int(fraud.sum())
+                    xx = (x[:, -1, :] if x.dim() == 3 else x).float(); d = [layer.card_delta(k, logits, xx, self.cl_ccount, st[:, 0], st[:, 3], st[:, 2]) for k in (0, 1)]      # both scorers for every row, then the row's own one (no row selection on the GPU)
+                    s = (logits + torch.where(fraud.unsqueeze(1), d[1], d[0])).masked_fill(~self.cl_real.unsqueeze(0), -1e9); self.cl_n[0] += fraud.sum()
                 else:
                     if self.cl_u is None:
                         return output
-                    online = self.cl_u.eq(on_u); s = logits.clone(); rows = fraud & ~online
-                    if rows.any():
-                        s[rows] = logits[rows] + layer.place_delta(st[rows, 1]); counter["fraud_place_rows"] += int(rows.sum())
-                    s[~online, on_p] = -1e9; keep = s[online, on_p].clone(); s[online] = -1e9; s[online, on_p] = keep; counter["place_rows_online"] += int(online.sum())
+                    online = self.cl_u.eq(on_u); rows = fraud & ~online; s = torch.where(rows.unsqueeze(1), logits + layer.place_delta(st[:, 1]), logits)
+                    only = torch.zeros_like(s, dtype=torch.bool); only[:, on_p] = True; s = s.masked_fill(only ^ online.unsqueeze(1), -1e9)      # online row: ONLINE only; card-present row: never ONLINE
+                    self.cl_n[1] += rows.sum(); self.cl_n[2] += online.sum()
                 new = torch.softmax(s.double(), -1)
             out = output.clone(); out[:, -1, :] = new.clamp(min=1e-12).log().to(output.dtype)
             return out
@@ -290,7 +286,7 @@ def layer_module(stats, layer_state, meta):
                 return super().forward(x, mode, **kwargs)
             state = kwargs.get("history_state")
             if state is None:
-                B = kwargs["batch_size"]; dev = self.device; st = torch.full((B, 3), -1, dtype=torch.long, device=dev); st[:, 2] = 0      # fraud card, fraud place, rows so far
+                B = kwargs["batch_size"]; dev = self.device; st = torch.full((B, 4), -1, dtype=torch.long, device=dev); st[:, 2] = 0      # first fraud card, fraud place, rows so far, last fraud card
                 ccount = torch.zeros((B, C), dtype=torch.float32, device=dev)
             else:
                 st, ccount = (s[0] for s in state[-2:]); kwargs["history_state"] = tuple(state[:-2])
@@ -301,11 +297,14 @@ def layer_module(stats, layer_state, meta):
             lab = outputs[label_key].reshape(-1).eq(c1); u = outputs[u_key].reshape(-1).long(); cd = outputs[card_key].reshape(-1).long(); pl = outputs[place_key].reshape(-1).long()
             B = len(cd); ar = torch.arange(B, device=cd.device); pres = u.ne(on_u) & pl.ne(on_p); counter["rows"] += B
             st = st.clone(); ccount = ccount.clone(); ccount[ar, cd] += (~lab).float()
-            st[:, 0] = torch.where(lab & st[:, 0].lt(0), cd, st[:, 0]); st[:, 1] = torch.where(lab & pres, pl, st[:, 1]); st[:, 2] = st[:, 2] + 1
+            st[:, 0] = torch.where(lab & st[:, 0].lt(0), cd, st[:, 0]); st[:, 1] = torch.where(lab & pres, pl, st[:, 1]); st[:, 2] = st[:, 2] + 1; st[:, 3] = torch.where(lab, cd, st[:, 3])
             return outputs, history, (*recurrent, st.unsqueeze(0), ccount.unsqueeze(0))
 
     generation.SequentialModel = LayerModel
+    info = dict(keys=dict(label=label_key, channel=u_key, card=card_key, place=place_key), counter=counter)
     try:
-        yield dict(keys=dict(label=label_key, channel=u_key, card=card_key, place=place_key), counter=counter)
+        yield info
     finally:
-        generation.SequentialModel = parent_model
+        generation.SequentialModel = parent_model; n = counter.pop("tensor", None)
+        if n is not None:
+            counter.update(card_rows_fraud=int(n[0]), card_rows_normal=counter["rows"] - int(n[0]), fraud_place_rows=int(n[1]), place_rows_online=int(n[2]))
