@@ -22,4 +22,4 @@
 
 ## 이전 연구
 
-2026-11-07 이전의 코드와 기록(TabDiff 기반 CoF-SeqGen, CS-SAF, Sparkov 자료의 TabularARGN 실험)은 2026-12-21에 현재 상태에서 지웠다. git 이력에는 그대로 있고, 마지막으로 모두 들어 있는 커밋은 `46c9a2d`다. 내역은 `docs/RESEARCH_DECISIONS.md`의 2026-12-21 항목에 있다.
+2026-11-07 이전의 코드와 기록(TabDiff 기반 CoF-SeqGen, CS-SAF, Sparkov 자료의 TabularARGN 실험)은 2026-12-21에 현재 상태에서 지웠다. git 이력에는 그대로 있고, 마지막으로 모두 들어 있는 커밋은 `ef012ce`다. 내역은 `docs/RESEARCH_DECISIONS.md`의 2026-12-21 항목에 있다.
