@@ -2189,3 +2189,17 @@ habit_scorer_v1의 "이득 없음" 뒤, explore_state_v1·fraud_cue_screen_v1이
 - **맞는 짝**: 사기 거래마다 그 고객의 정상 거래 카드 비율대로 카드를 뽑을 때 모든 사기가 한 장에 놓일 확률의 고객 평균. 116명 전체: 실제 95.7% 대 16.3%. 99명: 실제 94.9% 대 1.9%(앞 기록의 모의 2,000회 값 2.0%와 같은 양).
 - **조치**: PPT 4쪽의 문장과 Figure 1 (b)의 회색 막대를 16.3%로 고치고, 그림 설명에 99명 기준(94.9% 대 약 2%)을 덧붙였다. 결론(사기가 카드 한 장에 몰린다)과 다른 수치는 달라지지 않는다. 저장소의 그림 파일은 건드리지 않았다.
 - 분류: 보고 자료의 정정.
+
+### 저장소 정리: 2026-11-07 이전 연구의 파일 삭제 — 2026-12-21 (사용자 지시; 실험·생성·채점 없음, 모델·결과·등록 변경 없음)
+
+사용자: "그 github 지금까지 되어있는게 제대로 된거잖아. 그걸로 main 해줄 수 있나? 이전꺼 잘못된거 github 에서 지우고?" → "지금 진행하고 있는 연구 처음부터 끝까지 만 남기고 지우라는 소리야. 옛날꺼 쓸데없는거 이제 안쓰는거는 지우면돼."
+
+- **기준**: 남기는 것은 지금의 연구 질문을 세운 2026-11-07부터의 기록과 코드, 그리고 그 코드가 불러 쓰는 파일이다. 그 전의 연구는 저장소의 현재 상태에서 지운다. 기준은 내가 잡은 것이다(사용자 말은 "지금 진행하고 있는 연구 처음부터 끝까지만", "이제 안 쓰는 것").
+- **지운 것**(추적 파일 6,457개 중 4,975개): TabDiff 기반 CoF-SeqGen과 CS-SAF의 코드(`tabdiff/`, `src/`, `models/`, `generators/`, `eval/`, `experiments/`, `data/`, `images/`, 루트의 TabDiff 파일과 `REPO_MAP.md`, `IMPLEMENTATION_DIRECTIVE_V2.md`, `environment.yml`, `requirements-freeze.txt`), 그 설정(`configs/benchmark_v2/`와 `configs/`의 옛 설정 16개), 그 기록(`docs/cs_saf/`, `docs/benchmark_v2/`, `docs/cof_seqgen_saf/`, `docs/audit/`, `docs/meld_*`, `docs/lbdtpp_sparkov_v1/`), Sparkov 자료의 TabularARGN 실험 기록(`docs/argn_*` 32개 폴더, `docs/sparkov_argn_control_v2/`, `docs/comparison_completion_v1/`, `docs/cpar_adequacy_v1/`), 2026-09-27 – 10-02의 검토·정리 문서, 그리고 이것들에만 쓰이던 `scripts/` 304개, `benchmarks/` 23개, `tests/` 135개. `docs/`에서 4,184개가 빠졌다.
+- **남긴 것**(1,482개): `study1_state_first/` 전부(341), `docs/RESEARCH_DECISIONS.md`, `docs/ibm_*` 전부와 `research_review_20261107`, `rare_state_persistence_v1`, `native_argn_episode_probe_v1`, `realtabformer_sparkov_v1`, `fraud_utility_v1`, `fraud_structure_v1`, `sparkov_transfer_v1`, `aml_screen_v1`, `data_candidates_v1`, `contribution_review_v1`, `reference_reread_20261129`, `history_rewrite_20261216`(docs 합계 1,031), 2026-11-07 이후의 `scripts/`와 `benchmarks/`, 그리고 그 코드가 불러 쓰는 옛 파일(`scripts/run_sparkov_argn_control.py`, `scripts/probe_sparkov_argn_control.py`, `benchmarks/argn_fraud_audit.py`, `benchmarks/argn_state_evaluation.py`, `benchmarks/temporal_coupling_v2.py`와 그것이 부르는 세 파일, `configs/sparkov_argn_control_v2.json`, `configs/ibm_tabformer_v1.json`).
+- **확인**: 남은 코드 160개 파일에서 지운 파일을 불러오는 import 0건, 지운 파일을 가리키는 경로 0건, 문법 오류 0건. 지금 연구의 공용 모듈 17개(`benchmarks/argn_place_state.py`, `argn_card_layer.py`, `fraud_utility.py`, `rtf_card_state.py` 등)를 이 PC의 두 환경에서 불러와 실패 0건. 남은 테스트 7개 통과. 학습·생성·채점은 다시 돌리지 않았다.
+- **지워지지 않은 것**: git 이력은 고치지 않았다(강제 push 없음). 지운 파일은 모두 이 정리 직전 커밋 `46c9a2d`에 그대로 있고 `git show 46c9a2d:<경로>`로 볼 수 있다. 이 PC의 `artifacts/`(자료, 모델, 생성 표)와 두 백업 폴더는 건드리지 않았다. 이 기록의 2026-11-07 이전 블록과 `research_review_20261107/REVIEW.md` 등이 가리키는 옛 경로는 이제 현재 상태에 없고 위 커밋에서 열린다.
+- **AGENTS.md와의 관계**: "실패한 적합과 출처의 보존"은 이력에 남기는 것으로 지킨다. 등록된 프로토콜, 저장된 수치, 지금 연구의 실패 기록(`study1_state_first/`의 채택하지 않은 실험 포함)은 하나도 지우지 않았다.
+- **GitHub**: `main`을 연구 브랜치와 같은 커밋으로 옮겼다(이어 붙이기, 강제 push 아님). 9월의 브랜치 넷(`research/argn-fraud-audit-v1`, `research/argn-relation-pilot-v1`, `research/cs-saf`, `research/cs-saf-external-audit-v1`)은 지우기로 했다 — 그 커밋은 모두 `main`의 이력에 들어 있어 이름만 없어진다.
+- 루트 `README.md`는 옛 연구(CoF-SeqGen)의 안내였으므로 지금 저장소의 안내로 바꿨다. 결과 수치와 주장은 적지 않았다.
+- 분류: 저장소 정리. 모델 변경 없음, 새 후보 없음, 새로움 주장과 무관.
